@@ -1,0 +1,400 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #090e1f;
+  --bg-secondary: #0f172a;
+  --bg-card: #131c33;
+  --bg-elevated: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.22);
+  --border-light: rgba(148, 163, 184, 0.12);
+
+  --primary: #38bdf8;
+  --primary-light: rgba(56, 189, 248, 0.14);
+  --primary-text: #7dd3fc;
+
+  --accent: #10b981;
+  --accent-light: rgba(16, 185, 129, 0.14);
+  --accent-text: #6ee7b7;
+
+  --warning: #f59e0b;
+  --warning-light: rgba(245, 158, 11, 0.14);
+  --warning-text: #fcd34d;
+
+  --danger: #f43f5e;
+  --danger-light: rgba(244, 63, 94, 0.14);
+  --danger-text: #fda4af;
+
+  --purple: #a855f7;
+  --purple-light: rgba(168, 85, 247, 0.14);
+  --purple-text: #d8b4fe;
+}
+
+body {
+  background-color: #060913;
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Lesson Prose & Textbook Typography inside React Stage */
+.lesson-prose {
+  color: #e2e8f0;
+  line-height: 1.75;
+  font-size: 0.98rem;
+}
+
+.lesson-prose h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 2rem 0 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.lesson-prose h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin: 1.4rem 0 0.5rem;
+}
+
+.lesson-prose p {
+  margin-bottom: 1rem;
+  color: #cbd5e1;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  margin: 0.75rem 0 1.25rem 1.5rem;
+  color: #cbd5e1;
+}
+
+.lesson-prose ul {
+  list-style-type: disc;
+}
+
+.lesson-prose ol {
+  list-style-type: decimal;
+}
+
+.lesson-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.lesson-prose strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.lesson-prose code {
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 0.85em;
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  padding: 0.15rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.lesson-prose pre {
+  background: #050811;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+}
+
+/* Callout Boxes */
+.lesson-prose .callout {
+  border-radius: 12px;
+  padding: 1.15rem 1.35rem;
+  margin: 1.25rem 0;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.lesson-prose .callout-header {
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lesson-prose .callout-def {
+  border-left-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+}
+.lesson-prose .callout-def .callout-header {
+  color: #7dd3fc;
+}
+
+.lesson-prose .callout-formula {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+.lesson-prose .callout-formula .callout-header {
+  color: #6ee7b7;
+}
+
+.lesson-prose .callout-example {
+  border-left-color: #a855f7;
+  background: rgba(168, 85, 247, 0.08);
+}
+.lesson-prose .callout-example .callout-header {
+  color: #d8b4fe;
+}
+
+.lesson-prose .callout-warn {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+.lesson-prose .callout-warn .callout-header {
+  color: #fcd34d;
+}
+
+/* Semantic Math Typography */
+.math-display {
+  display: block;
+  text-align: center;
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 1.22rem;
+  padding: 0.9rem 1.25rem;
+  margin: 1rem 0;
+  background: rgba(6, 9, 19, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+  color: #f8fafc;
+  overflow-x: auto;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 1.04em;
+  color: #7dd3fc;
+  padding: 0 2px;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  padding: 0 0.35rem;
+  line-height: 1.1;
+  font-size: 0.92em;
+}
+
+.math-num {
+  border-bottom: 1.5px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.math-denom {
+  padding-top: 2px;
+}
+
+/* SVG Figures & Interactive Controls */
+.lesson-prose .svg-figure {
+  background: rgba(9, 14, 31, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.lesson-prose .svg-container {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.lesson-prose .figure-caption {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-align: center;
+  margin-top: 0.85rem;
+}
+
+.lesson-prose .figure-notice {
+  font-size: 0.8rem;
+  color: #38bdf8;
+  text-align: center;
+  margin-top: 0.35rem;
+}
+
+.lesson-prose .fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  align-items: center;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.lesson-prose .btn-primary,
+.lesson-prose .btn-secondary {
+  padding: 0.45rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.lesson-prose .btn-primary {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  color: white;
+  border: none;
+}
+
+.lesson-prose .btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+}
+
+.lesson-prose .fig-step-badge {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc !important;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-family: monospace;
+}
+
+/* Tables inside lessons */
+.lesson-prose .table-wrapper {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.lesson-prose table,
+.lesson-prose .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.lesson-prose th {
+  background: rgba(30, 41, 59, 0.95);
+  color: #7dd3fc;
+  font-weight: 800;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.lesson-prose td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  color: #e2e8f0;
+}
+
+/* Interactive Cards & Inputs inside Legacy Calculators */
+.lesson-prose .interactive-card {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 14px;
+  padding: 1.35rem;
+  margin: 1.35rem 0;
+}
+
+.lesson-prose .interactive-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.lesson-prose .interactive-title {
+  font-weight: 800;
+  color: #38bdf8;
+  font-size: 1rem;
+}
+
+.lesson-prose .interactive-badge {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.lesson-prose .calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.lesson-prose .calc-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 0.3rem;
+}
+
+.lesson-prose .calc-field input,
+.lesson-prose .calc-field select {
+  width: 100%;
+  background: #060913;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.lesson-prose .calc-result {
+  background: #050811;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+}
+
+.lesson-prose .solution-box {
+  background: rgba(6, 9, 19, 0.92);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 10px;
+  padding: 1.1rem;
+  margin-top: 0.75rem;
+}
+
+/* Search Keyword Bold Highlight */
+.search-highlight {
+  font-weight: 900 !important;
+  color: #000000 !important;
+  background: #fde047 !important;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+}

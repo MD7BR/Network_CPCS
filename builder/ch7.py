@@ -6,9 +6,9 @@ worked problems, and interactive simulators.
 CH7_DATA = {
     "id": "ch7",
     "num": 7,
-    "title": "Multimedia Networking",
-    "subtitle": "Streaming Video, DASH, CDNs, Voice-over-IP (VoIP), RTP/SIP, and QoS Token Bucket Scheduling",
-    "layer": "Multimedia & QoS",
+    "title": "Multimedia Networking [BOOK EXCLUSIVE]",
+    "subtitle": "[BOOK EXCLUSIVE: Kurose & Ross — Not in Lecture Slides!] Streaming Video, DASH, CDNs, Voice-over-IP (VoIP), RTP/SIP, and QoS Token Bucket Scheduling",
+    "layer": "Multimedia & QoS (Textbook Exclusive)",
     "color": "#ec4899",
     "objectives": [
         "Contrast video/audio properties: spatial vs temporal compression, I/P/B frames, and CBR vs VBR",
@@ -28,6 +28,17 @@ CH7_DATA = {
             "title": "Multimedia Networking Applications",
             "subtitle": "Properties of video/audio, compression techniques, and application classes",
             "content": r"""
+<div style="background:#fff7ed; border-left:5px solid #f97316; padding:1.1rem 1.35rem; border-radius:6px; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+  <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+    <span style="font-size:1.1rem;">⚠️</span>
+    <strong style="color:#c2410c; font-size:1rem;">Curriculum Notice — Book Exclusive Chapter</strong>
+    <span style="background:#ffedd5; color:#9a3412; font-size:0.75rem; font-weight:700; padding:0.15rem 0.5rem; border-radius:4px; border:1px solid #fdba74;">Not in Lecture Slides</span>
+  </div>
+  <p style="margin:0; font-size:0.9rem; color:#431407; line-height:1.5;">
+    This chapter is drawn directly from <em>Computer Networking: A Top-Down Approach</em> (Kurose & Ross) and is <strong>not part of the semester lecture slide decks</strong>. Some students have reported questions from this topic appearing only for deep-dive textbook reference. It is included here for complete textbook fidelity and comprehensive study.
+  </p>
+</div>
+
 <p>Multimedia applications (streaming video, video conferencing, audio streaming) now account for over 70% of total Internet traffic. Unlike traditional text and web browsing applications (which demand 100% loss-free transmission but tolerate variable delays), multimedia applications exhibit unique transmission characteristics:</p>
 <ul>
   <li><strong>High Bandwidth Demand:</strong> High-definition video streams require hundreds of kilobits to multiple megabits per second.</li>

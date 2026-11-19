@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 .user_uploaded/
+node_modules/
+bun.lock
+bun.lockb
