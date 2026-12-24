@@ -473,6 +473,34 @@ code {
   100% { filter: drop-shadow(0 0 0 rgba(56,189,248,0)); }
 }
 .svg-node-pulse { animation: nodeArrive 520ms var(--ease-kinetic); }
+
+/* Pen-and-Paper Ruled Exam Worksheet (Checksum & CRC Long Division) */
+.exam-paper {
+  direction: ltr;
+  background-color: #101926;
+  background-image:
+    linear-gradient(to bottom, rgba(148, 184, 224, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 184, 224, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid rgba(148, 184, 224, 0.16);
+  border-radius: var(--r-ctrl);
+  padding: 14px 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-theme="paper"] .exam-paper {
+  background-color: #f4efe4;
+  background-image:
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  border-color: rgba(26, 36, 48, 0.16);
+}
+.exam-paper svg { display: block; margin-inline: auto; max-width: 100%; height: auto; }
+@keyframes drawInk {
+  from { stroke-dashoffset: 600; }
+  to   { stroke-dashoffset: 0; }
+}
+.ink-draw { stroke-dasharray: 600; animation: drawInk 680ms var(--ease-kinetic) forwards; }
 .ctrl-btn.primary { background: var(--accent-bright); color: var(--navy-950); border-color: var(--accent-bright); font-weight: 600; }
 .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .stage-input {

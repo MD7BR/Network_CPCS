@@ -15,6 +15,7 @@
     if (theme === 'paper') document.documentElement.setAttribute('data-theme', 'paper');
     else document.documentElement.removeAttribute('data-theme');
     try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    window.dispatchEvent(new CustomEvent('net:theme', { detail: theme }));
     const btn = document.getElementById('net-theme-toggle');
     if (btn) {
       const isPaper = theme === 'paper';

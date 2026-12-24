@@ -15,6 +15,15 @@
   let crcRem = '';
   let crcFrame = '';
   let crcDiyIdx = 0;
+  let crcPlaying = false;
+  let crcTimer = null;
+
+  function stopCrcPlay() {
+    crcPlaying = false;
+    if (crcTimer) { clearTimeout(crcTimer); crcTimer = null; }
+    const pb = document.getElementById('crc-play');
+    if (pb) pb.innerHTML = `<span data-ar-only>▶ تشغيل</span><span data-en-only>▶ Play</span>`;
+  }
 
   function xorBits(a, b) {
     let out = '';
@@ -60,32 +69,142 @@
   }
 
   function renderCRCBoard(limitSteps, showFinal) {
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    const ink = isPaper ? '#1a2430' : '#e6edf6';
+    const muted = isPaper ? '#64748b' : '#7f95b0';
+    const divCol = isPaper ? '#b91c1c' : '#f87171';
+    const qCol = isPaper ? '#0369a1' : '#38bdf8';
+    const zeroCol = isPaper ? '#b45309' : '#fbbf24';
+    const okCol = isPaper ? '#047857' : '#34d399';
+    const barCol = isPaper ? '#1a2430' : '#cbd8e8';
+    const boxFill = isPaper ? 'rgba(4,120,87,0.10)' : 'rgba(52,211,153,0.12)';
+    const hiFill = isPaper ? 'rgba(3,105,161,0.09)' : 'rgba(56,189,248,0.10)';
+
     const r = crcG.length - 1;
     const dividend = crcD + '0'.repeat(r);
-    const quotient = crcSteps.map((s, idx) => (idx < limitSteps ? s.qBit : '·')).join('');
-    let lines = [];
-    lines.push(`G = ${crcG}  (r = ${r})   |   Quotient: ${quotient}`);
-    lines.push(`D·2^r = ${crcD} + ${'0'.repeat(r)}  →  ${dividend}`);
-    lines.push('─'.repeat(Math.max(36, dividend.length + 14)));
+    const colW = 30;
+    const gWidth = crcG.length * colW;
+    const leftPad = 32 + gWidth + 24; // x where dividend bit 0 starts
+    const colX = idx => leftPad + idx * colW + colW / 2;
 
+    const rowQ = 34;       // Quotient on top of vinculum
+    const barY = 48;       // Horizontal long-division vinculum
+    const rowDiv = 74;     // Dividend row
+    const stepH = 54;      // Vertical height per XOR step
+    const totalW = Math.max(540, leftPad + dividend.length * colW + 145);
+    const lastY = rowDiv + Math.max(0, limitSteps) * stepH;
+    const totalH = lastY + (showFinal ? 78 : 34);
+
+    let svg = `<div class="exam-paper"><svg viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, 'IBM Plex Mono', monospace">
+      <defs>
+        <marker id="crc-drop-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="${zeroCol}"/>
+        </marker>
+      </defs>`;
+
+    // Left Divisor G
+    for (let j = 0; j < crcG.length; j++) {
+      const gx = 24 + j * colW + colW / 2;
+      svg += `<text x="${gx}" y="${rowDiv}" text-anchor="middle" fill="${divCol}" font-size="18" font-weight="700">${crcG[j]}</text>`;
+    }
+    svg += `<text x="${24 + gWidth / 2}" y="${rowDiv + 20}" text-anchor="middle" fill="${muted}" font-size="10">G (r=${r})</text>`;
+
+    // Authentic curved long-division bracket ")" + horizontal vinculum bar
+    const brX = leftPad - 10;
+    const endX = leftPad + dividend.length * colW + 6;
+    svg += `<path d="M ${brX - 6} ${rowDiv + 8} Q ${brX + 6} ${(rowDiv + barY) / 2 + 2} ${brX} ${barY} L ${endX} ${barY}" fill="none" stroke="${barCol}" stroke-width="2.4" stroke-linecap="round"/>`;
+
+    // Quotient bits directly ABOVE vinculum bar
+    for (let i = 0; i < crcSteps.length; i++) {
+      const qx = colX(i + crcG.length - 1);
+      if (i < limitSteps) {
+        const isFresh = i === limitSteps - 1;
+        svg += `<text x="${qx}" y="${rowQ}" text-anchor="middle" fill="${isFresh ? zeroCol : qCol}" font-size="17" font-weight="700">${crcSteps[i].qBit}</text>`;
+      } else {
+        svg += `<text x="${qx}" y="${rowQ}" text-anchor="middle" fill="${muted}" font-size="15" opacity="0.4">·</text>`;
+      }
+    }
+    svg += `<text x="${endX + 12}" y="${rowQ}" fill="${qCol}" font-size="10.5" font-weight="600">Quotient</text>`;
+
+    // Dividend D + appended r zeros inside bracket
+    for (let j = 0; j < dividend.length; j++) {
+      const isAppended = j >= crcD.length;
+      svg += `<text x="${colX(j)}" y="${rowDiv}" text-anchor="middle" fill="${isAppended ? zeroCol : ink}" font-size="18" font-weight="700">${dividend[j]}</text>`;
+    }
+    // Small bracket cue for appended r zeros
+    if (r > 0) {
+      const z1 = colX(crcD.length) - 10;
+      const z2 = colX(dividend.length - 1) + 10;
+      svg += `<text x="${(z1 + z2) / 2}" y="${rowQ - 16}" text-anchor="middle" fill="${zeroCol}" font-size="9.5" font-weight="600">+${r} zeros</text>`;
+    }
+
+    // Staircase of XOR long-division steps
     for (let i = 0; i < limitSteps; i++) {
       const s = crcSteps[i];
-      const pad = ' '.repeat(i);
       const isLast = i === limitSteps - 1;
-      const wCls = isLast ? 'crc-win' : '';
-      lines.push(`${pad}<span class="${wCls}">${s.window}</span>   (step ${i + 1}, q=${s.qBit})`);
-      lines.push(`${pad}<span class="crc-div">${s.divisor}</span>   ⊕ XOR`);
-      lines.push(`${pad}${'-'.repeat(crcG.length)}`);
-      const resText = s.xored.slice(1) + (s.drop ? s.drop : '');
-      lines.push(`${pad} <span class="crc-res">${resText}</span>${s.drop ? '  (bring down ' + s.drop + ')' : ''}`);
+      const winY = rowDiv + i * stepH;
+      const xorY = winY + 24;
+      const lineY = xorY + 8;
+      const resY = lineY + 22;
+
+      // Soft pencil highlight on active step
+      if (isLast && !showFinal) {
+        svg += `<rect x="${colX(i) - 24}" y="${winY - 17}" width="${crcG.length * colW + 34}" height="${stepH + 14}" rx="6" fill="${hiFill}"/>`;
+      }
+
+      // ⊕ operator left of divisor
+      svg += `<text x="${colX(i) - 18}" y="${xorY}" text-anchor="middle" fill="${s.qBit === '1' ? divCol : muted}" font-size="14" font-weight="700">⊕</text>`;
+
+      // Aligned XOR divisor bits
+      for (let j = 0; j < s.divisor.length; j++) {
+        svg += `<text x="${colX(i + j)}" y="${xorY}" text-anchor="middle" fill="${s.qBit === '1' ? divCol : muted}" font-size="17" font-weight="700">${s.divisor[j]}</text>`;
+      }
+
+      // Crisp horizontal XOR bar directly under these G.length columns
+      const xBar1 = colX(i) - 13;
+      const xBar2 = colX(i + s.divisor.length - 1) + 13;
+      svg += `<line x1="${xBar1}" y1="${lineY}" x2="${xBar2}" y2="${lineY}" stroke="${barCol}" stroke-width="2" stroke-linecap="round"/>`;
+
+      // Leading cancelled 0 (muted + light strike)
+      const c0x = colX(i);
+      svg += `<text x="${c0x}" y="${resY}" text-anchor="middle" fill="${muted}" font-size="15" opacity="0.45">0</text>`;
+      svg += `<line x1="${c0x - 6}" y1="${resY - 1}" x2="${c0x + 6}" y2="${resY - 11}" stroke="${muted}" stroke-width="1.2" opacity="0.55"/>`;
+
+      // Remaining r XOR result bits
+      const remPart = s.xored.slice(1);
+      const isFinalRemRow = i === crcSteps.length - 1;
+      for (let j = 0; j < remPart.length; j++) {
+        svg += `<text x="${colX(i + 1 + j)}" y="${resY}" text-anchor="middle" fill="${isFinalRemRow ? okCol : ink}" font-size="17.5" font-weight="700">${remPart[j]}</text>`;
+      }
+
+      // Bring-down arrow ↓ from dividend top row into next column!
+      if (s.drop) {
+        const dropCol = i + crcG.length;
+        const dx = colX(dropCol);
+        svg += `<line class="${isLast ? 'ink-draw' : ''}" x1="${dx}" y1="${rowDiv + 6}" x2="${dx}" y2="${resY - 17}" stroke="${zeroCol}" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#crc-drop-arr)" opacity="${isLast ? 0.95 : 0.45}"/>`;
+        svg += `<text x="${dx}" y="${resY}" text-anchor="middle" fill="${zeroCol}" font-size="17.5" font-weight="700">${s.drop}</text>`;
+      }
+
+      // Step annotation on the right margin
+      svg += `<text x="${endX + 12}" y="${xorY}" fill="${muted}" font-size="10.5">Step ${i + 1} (q=${s.qBit})</text>`;
     }
 
-    if (showFinal) {
-      lines.push('─'.repeat(Math.max(36, dividend.length + 14)));
-      lines.push(`Remainder R = <span class="crc-rem">${crcRem}</span>`);
-      lines.push(`Transmitted Frame <D, R> = <span class="crc-rem">${crcFrame}</span>`);
+    // Final Remainder R box + Transmitted Frame
+    if (showFinal && crcSteps.length > 0) {
+      const remStartCol = crcSteps.length;
+      const rx1 = colX(remStartCol) - 14;
+      const rx2 = colX(remStartCol + r - 1) + 14;
+      const remY = rowDiv + crcSteps.length * stepH;
+      svg += `<rect x="${rx1}" y="${remY - 18}" width="${rx2 - rx1}" height="28" rx="6" fill="${boxFill}" stroke="${okCol}" stroke-width="2"/>`;
+      svg += `<text x="${rx2 + 12}" y="${remY}" fill="${okCol}" font-size="12" font-weight="700">← Remainder R = ${crcRem}</text>`;
+
+      const footY = remY + 42;
+      svg += `<rect x="24" y="${footY - 22}" width="${totalW - 48}" height="34" rx="8" fill="${boxFill}" stroke="${okCol}" stroke-width="1.6"/>`;
+      svg += `<text x="${totalW / 2}" y="${footY}" text-anchor="middle" fill="${okCol}" font-size="14" font-weight="700">Transmitted Frame &lt;D, R&gt; = ${crcD} ${crcRem}</text>`;
     }
-    return lines.join('\n');
+
+    svg += '</svg></div>';
+    return svg;
   }
 
   function renderCRCDiy() {
@@ -222,21 +341,38 @@
       : `Receiver Check: ${crcFrame} mod ${crcG} → Remainder = ${cur} (${ok ? '0 → Valid frame!' : 'Non-zero → Error detected!'})`;
   });
 
+  function stepCrcAuto() {
+    if (!crcPlaying) return;
+    const maxStep = crcSteps.length + 1;
+    if (crcStep >= maxStep) { stopCrcPlay(); return; }
+    crcStep++;
+    renderCRC();
+    crcTimer = setTimeout(crcStep < maxStep ? stepCrcAuto : stopCrcPlay, 950);
+  }
+
   document.getElementById('crc-mode-demo')?.addEventListener('click', () => {
-    crcMode = 'demo';
+    stopCrcPlay(); crcMode = 'demo';
     document.getElementById('crc-mode-demo').classList.add('active');
     document.getElementById('crc-mode-diy').classList.remove('active');
     renderCRC();
   });
   document.getElementById('crc-mode-diy')?.addEventListener('click', () => {
-    crcMode = 'diy';
+    stopCrcPlay(); crcMode = 'diy';
     document.getElementById('crc-mode-diy').classList.add('active');
     document.getElementById('crc-mode-demo').classList.remove('active');
     renderCRC();
   });
-  document.getElementById('crc-prev')?.addEventListener('click', () => { crcStep = Math.max(0, crcStep - 1); renderCRC(); });
-  document.getElementById('crc-next')?.addEventListener('click', () => { crcStep = Math.min(crcSteps.length + 1, crcStep + 1); renderCRC(); });
-  document.getElementById('crc-reset')?.addEventListener('click', () => { crcStep = 0; crcDiyIdx = 0; renderCRC(); });
+  document.getElementById('crc-prev')?.addEventListener('click', () => { stopCrcPlay(); crcStep = Math.max(0, crcStep - 1); renderCRC(); });
+  document.getElementById('crc-next')?.addEventListener('click', () => { stopCrcPlay(); crcStep = Math.min(crcSteps.length + 1, crcStep + 1); renderCRC(); });
+  document.getElementById('crc-play')?.addEventListener('click', () => {
+    if (crcPlaying) { stopCrcPlay(); return; }
+    if (crcStep >= crcSteps.length + 1) { crcStep = 0; renderCRC(); }
+    crcPlaying = true;
+    const pb = document.getElementById('crc-play');
+    if (pb) pb.innerHTML = `<span data-ar-only>⏸ إيقاف</span><span data-en-only>⏸ Pause</span>`;
+    stepCrcAuto();
+  });
+  document.getElementById('crc-reset')?.addEventListener('click', () => { stopCrcPlay(); crcStep = 0; crcDiyIdx = 0; renderCRC(); });
 
   /* ==================== STAR SIMULATOR 2: MULTI-HOP PACKET TRANSIT ==================== */
   const NET = {
@@ -555,6 +691,7 @@
   });
 
   window.addEventListener('net:lang', () => { renderCRC(); renderHop(); });
+  window.addEventListener('net:theme', () => { renderCRC(); });
   buildCRC();
   renderHop();
 })();

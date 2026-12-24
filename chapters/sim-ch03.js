@@ -49,29 +49,66 @@
     });
   });
 
-  /* ==================== SIM 1: 16-BIT INTERNET CHECKSUM ==================== */
+  /* ==================== SIM 1: PEN-AND-PAPER 16-BIT INTERNET CHECKSUM ==================== */
   const toBin16 = n => (n & 0xffff).toString(2).padStart(16, '0');
   const fmt16 = s => s.replace(/(.{4})(?=.)/g, '$1 ');
 
+  // Steps: 0=setup, 1=nibble0(R), 2=nibble1, 3=nibble2, 4=nibble3(L)+carryOut, 5=wrap-around, 6=1's comp
   let csState = {
     mode: 'demo',
     w1: 0b1110011001100110,
     w2: 0b1101010101010101,
     step: 0,
-    revealed: false
+    revealed: false,
+    playing: false,
+    timer: null
   };
 
+  function stopCsPlay() {
+    csState.playing = false;
+    if (csState.timer) { clearTimeout(csState.timer); csState.timer = null; }
+    const pb = document.getElementById('cs-play-btn');
+    if (pb) pb.innerHTML = `<span data-ar-only>▶ تشغيل</span><span data-en-only>▶ Play</span>`;
+  }
+
   function calcChecksum(w1, w2) {
-    const raw = w1 + w2;
-    const carry = raw > 0xffff ? 1 : 0;
-    const sum16 = raw & 0xffff;
-    const wrapped = (sum16 + carry) & 0xffff;
+    const s1 = toBin16(w1);
+    const s2 = toBin16(w2);
+    // Exact column-by-column right-to-left carries (index 0 = MSB bit 15, index 15 = LSB bit 0)
+    const carryIn = new Array(16).fill(0);
+    const sumBits = new Array(16).fill(0);
+    let c = 0;
+    for (let i = 15; i >= 0; i--) {
+      carryIn[i] = c;
+      const tot = Number(s1[i]) + Number(s2[i]) + c;
+      sumBits[i] = tot & 1;
+      c = tot >> 1;
+    }
+    const carryOut = c;
+    const sum16 = (w1 + w2) & 0xffff;
+    // Wrap-around column-by-column
+    const wrapCarryIn = new Array(16).fill(0);
+    const wrapBits = new Array(16).fill(0);
+    let wc = carryOut;
+    for (let i = 15; i >= 0; i--) {
+      const addBit = i === 15 ? carryOut : 0;
+      const prevC = i === 15 ? 0 : wc;
+      wrapCarryIn[i] = prevC;
+      const tot = sumBits[i] + addBit + prevC;
+      wrapBits[i] = tot & 1;
+      wc = tot >> 1;
+    }
+    const wrapped = (sum16 + carryOut) & 0xffff;
     const checksum = (~wrapped) & 0xffff;
-    return { raw, carry, sum16, wrapped, checksum };
+    return {
+      s1, s2, carryIn, sumBits, carry: carryOut, sum16,
+      wrapCarryIn, wrapBits, wrapped, checksum,
+      sWrap: toBin16(wrapped), sChk: toBin16(checksum)
+    };
   }
 
   function randomChecksumWords() {
-    // Bias toward generating a carry bit ~75% of the time so students practice wraparound
+    stopCsPlay();
     let w1 = Math.floor(Math.random() * 0xffff);
     let w2 = Math.floor(Math.random() * 0xffff);
     if (Math.random() < 0.75) {
@@ -85,6 +122,122 @@
     renderChecksum();
   }
 
+  // Column x-coordinate for bit index i (0=MSB left .. 15=LSB right), grouped in 4 nibbles
+  function bitColX(i) {
+    const nibble = Math.floor(i / 4);
+    return 152 + i * 28 + nibble * 16;
+  }
+
+  function buildChecksumPaperSVG(r, step) {
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    const ink = isPaper ? '#1a2430' : '#e6edf6';
+    const muted = isPaper ? '#5c6c7e' : '#8ea3bd';
+    const carryCol = isPaper ? '#b45309' : '#fbbf24';
+    const okCol = isPaper ? '#047857' : '#34d399';
+    const invCol = isPaper ? '#0369a1' : '#38bdf8';
+    const barCol = isPaper ? '#1a2430' : '#cbd8e8';
+    const hiFill = isPaper ? 'rgba(3,105,161,0.10)' : 'rgba(56,189,248,0.12)';
+    const boxFill = isPaper ? 'rgba(4,120,87,0.10)' : 'rgba(52,211,153,0.12)';
+
+    const h = step >= 6 ? 336 : (step >= 5 ? 268 : 178);
+    // Visible sum columns: step 1 -> 12..15, step 2 -> 8..15, step 3 -> 4..15, step >=4 -> 0..15
+    const minSolved = step >= 4 ? 0 : (step === 3 ? 4 : (step === 2 ? 8 : (step === 1 ? 12 : 16)));
+    const activeNibbleStart = (step >= 1 && step <= 4) ? (16 - step * 4) : -1;
+
+    let svg = `<svg viewBox="0 0 680 ${h}" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, 'IBM Plex Mono', monospace">
+      <defs>
+        <marker id="cs-wrap-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="${carryCol}"/>
+        </marker>
+      </defs>
+      <!-- Margin vertical rule -->
+      <line x1="112" y1="6" x2="112" y2="${h - 6}" stroke="rgba(220,38,38,0.32)" stroke-width="1.2"/>
+    `;
+
+    // Highlight active nibble column band during steps 1..4
+    if (activeNibbleStart >= 0) {
+      const xStart = bitColX(activeNibbleStart) - 13;
+      const xEnd = bitColX(activeNibbleStart + 3) + 13;
+      svg += `<rect x="${xStart}" y="14" width="${xEnd - xStart}" height="132" rx="6" fill="${hiFill}"/>`;
+    }
+
+    // Row labels in left margin
+    svg += `<text x="102" y="34" text-anchor="end" fill="${carryCol}" font-size="10.5" font-weight="600">Carry</text>`;
+    svg += `<text x="102" y="64" text-anchor="end" fill="${muted}" font-size="11.5" font-weight="600">Word 1</text>`;
+    svg += `<text x="102" y="96" text-anchor="end" fill="${muted}" font-size="11.5" font-weight="600">+ Word 2</text>`;
+    if (step >= 1) {
+      svg += `<text x="102" y="136" text-anchor="end" fill="${ink}" font-size="11.5" font-weight="700">Raw Sum</text>`;
+    }
+
+    // Plus sign & horizontal addition bar
+    svg += `<text x="128" y="96" text-anchor="middle" fill="${carryCol}" font-size="16" font-weight="700">+</text>`;
+    svg += `<line x1="122" y1="110" x2="646" y2="110" stroke="${barCol}" stroke-width="2" stroke-linecap="round"/>`;
+
+    // Draw all 16 bit columns
+    for (let i = 0; i < 16; i++) {
+      const x = bitColX(i);
+      // Carry-in written ABOVE Word 1 (only show when that column's right neighbor has been added)
+      if (i >= minSolved && r.carryIn[i] === 1) {
+        svg += `<text x="${x}" y="35" text-anchor="middle" fill="${carryCol}" font-size="12" font-weight="700">1</text>`;
+        svg += `<circle cx="${x}" cy="31" r="9" fill="none" stroke="${carryCol}" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>`;
+      }
+      // Word 1 & Word 2
+      svg += `<text x="${x}" y="65" text-anchor="middle" fill="${ink}" font-size="16" font-weight="600">${r.s1[i]}</text>`;
+      svg += `<text x="${x}" y="97" text-anchor="middle" fill="${ink}" font-size="16" font-weight="600">${r.s2[i]}</text>`;
+      // Raw Sum bits (revealed right-to-left)
+      if (i >= minSolved) {
+        const isFresh = activeNibbleStart >= 0 && i >= activeNibbleStart && i < activeNibbleStart + 4;
+        svg += `<text x="${x}" y="137" text-anchor="middle" fill="${isFresh ? invCol : ink}" font-size="16.5" font-weight="700">${r.sumBits[i]}</text>`;
+      }
+    }
+
+    // Overflow Carry-Out at bit 16 (left of MSB) when step >= 4
+    if (step >= 4 && r.carry === 1) {
+      svg += `<circle cx="128" cy="131" r="13" fill="none" stroke="${carryCol}" stroke-width="2"/>`;
+      svg += `<text x="128" y="137" text-anchor="middle" fill="${carryCol}" font-size="16" font-weight="700">1</text>`;
+    }
+
+    // Step 5: Wrap-Around Carry Arrow + Second Addition
+    if (step >= 5) {
+      if (r.carry === 1) {
+        const lsbX = bitColX(15);
+        // Curved hand-drawn loop arrow from circled Carry-Out (128,144) down and right to LSB (+ 1)
+        svg += `<path class="ink-draw" d="M 128 145 C 128 192, 220 198, ${lsbX - 24} 188" fill="none" stroke="${carryCol}" stroke-width="2.2" marker-end="url(#cs-wrap-arr)"/>`;
+        svg += `<text x="350" y="176" text-anchor="middle" fill="${carryCol}" font-size="11" font-weight="700">Wrap-around carry (+1 to LSB)</text>`;
+        svg += `<text x="102" y="196" text-anchor="end" fill="${carryCol}" font-size="11" font-weight="700">+ Carry</text>`;
+        svg += `<text x="${lsbX - 18}" y="196" text-anchor="middle" fill="${carryCol}" font-size="15" font-weight="700">+</text>`;
+        svg += `<text x="${lsbX}" y="196" text-anchor="middle" fill="${carryCol}" font-size="16.5" font-weight="700">1</text>`;
+        svg += `<line x1="122" y1="208" x2="646" y2="208" stroke="${barCol}" stroke-width="2" stroke-linecap="round"/>`;
+      } else {
+        svg += `<text x="380" y="182" text-anchor="middle" fill="${okCol}" font-size="12" font-weight="700">Carry-out = 0 (No wrap-around needed)</text>`;
+        svg += `<line x1="122" y1="208" x2="646" y2="208" stroke="${barCol}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      }
+      svg += `<text x="102" y="236" text-anchor="end" fill="${okCol}" font-size="11.5" font-weight="700">Wrapped</text>`;
+      for (let i = 0; i < 16; i++) {
+        const x = bitColX(i);
+        svg += `<text x="${x}" y="237" text-anchor="middle" fill="${okCol}" font-size="16.5" font-weight="700">${r.wrapBits[i]}</text>`;
+      }
+    }
+
+    // Step 6: 1's Complement Flip (0 <-> 1) + Final Exam Answer Box
+    if (step >= 6) {
+      svg += `<text x="102" y="274" text-anchor="end" fill="${muted}" font-size="10.5">Flip 0↔1</text>`;
+      for (let n = 0; n < 4; n++) {
+        const midX = (bitColX(n * 4) + bitColX(n * 4 + 3)) / 2;
+        svg += `<text x="${midX}" y="274" text-anchor="middle" fill="${invCol}" font-size="13" font-weight="700">↓ 1's comp</text>`;
+      }
+      svg += `<rect x="132" y="286" width="516" height="38" rx="8" fill="${boxFill}" stroke="${invCol}" stroke-width="2"/>`;
+      svg += `<text x="102" y="311" text-anchor="end" fill="${invCol}" font-size="11.5" font-weight="700">Checksum</text>`;
+      for (let i = 0; i < 16; i++) {
+        const x = bitColX(i);
+        svg += `<text x="${x}" y="311" text-anchor="middle" fill="${invCol}" font-size="17" font-weight="700">${r.sChk[i]}</text>`;
+      }
+    }
+
+    svg += '</svg>';
+    return svg;
+  }
+
   function renderChecksum() {
     const vp = document.getElementById('cs-viewport');
     const st = document.getElementById('cs-status');
@@ -93,46 +246,32 @@
     if (!vp) return;
 
     const r = calcChecksum(csState.w1, csState.w2);
-    const b1 = fmt16(toBin16(csState.w1));
-    const b2 = fmt16(toBin16(csState.w2));
-    const bSum = fmt16(toBin16(r.sum16));
-    const bWrap = fmt16(toBin16(r.wrapped));
-    const bChk = fmt16(toBin16(r.checksum));
-
     demoCtrls.hidden = csState.mode !== 'demo';
     diyCtrls.hidden = csState.mode !== 'diy';
 
-    let html = `
-      <div class="bit-row"><span class="bit-label">Word 1</span><span class="bit-val">${b1}</span></div>
-      <div class="bit-row"><span class="bit-label">+ Word 2</span><span class="bit-val">${b2}</span></div>
-    `;
-
     if (csState.mode === 'demo') {
-      if (csState.step >= 1) {
-        html += `<div class="bit-row"><span class="bit-label">1. Raw Sum</span><span class="bit-val ${r.carry ? 'hi-carry' : ''}">${r.carry ? '[Carry=1] ' : '[Carry=0] '}${bSum}</span></div>`;
-      }
-      if (csState.step >= 2) {
-        html += `<div class="bit-row"><span class="bit-label">2. Wrap-Around</span><span class="bit-val hi-ok">${bWrap}</span></div>`;
-      }
-      if (csState.step >= 3) {
-        html += `<div class="bit-row"><span class="bit-label">3. 1's Comp (Checksum)</span><span class="bit-val hi-inv">${bChk}</span></div>`;
-      }
-      vp.innerHTML = html;
-
+      vp.innerHTML = `<div class="exam-paper">${buildChecksumPaperSVG(r, csState.step)}</div>`;
       const msgs = [
-        t('اضغط "الخطوة التالية" عشان نجمع الكلمتين بالنظام الثنائي.', 'Click "Next Step" to add the two 16-bit words in binary.'),
+        t('ورقة الحل جاهزة: الكلمتين مصفوفة عمود تحت عمود. اضغط «الخطوة التالية» أو «▶ تشغيل» للجمع من اليمين لليسار مثل الورقة والقلم.', 'Exam worksheet ready: both words stacked column-by-column. Click "Next Step" or "▶ Play" to add right-to-left by hand.'),
+        t('العمود 0–3 (أقصى اليمين): نجمع بت بت، وكل حمل (1+1=0 وباليد 1) نكتبه فوق العمود اللي يساره.', 'Nibble 1 (rightmost 4 bits): add bit-by-bit; every carry (1+1=0 carry 1) is written above the next column left.'),
+        t('العمود 4–7: نكمّل الجمع مع إضافة أي حمل جاي من اليمين.', 'Nibble 2 (bits 4–7): continue right-to-left including any carry from the right.'),
+        t('العمود 8–11: نكمّل الجمع عمود بعمود ونكتب الحمل فوق العمود التالي.', 'Nibble 3 (bits 8–11): keep adding column-by-column with carries written on top.'),
         r.carry
-          ? t('الخطوة 1: طلع عندنا حمل فائض (Carry = 1) في البت الـ 17! لازم نلفّه ونضيفه لليمين.', 'Step 1: Overflow Carry = 1! We must wrap it around to the LSB.')
-          : t('الخطوة 1: ما فيه حمل فائض (Carry = 0)، فالمجموع يبقى كما هو.', 'Step 1: No overflow carry (Carry = 0), so the sum stays as-is.'),
-        t('الخطوة 2: هذا المجموع بعد لفّ الحمل (Wrap-Around). باقي نقلب كل بت (0↔1).', 'Step 2: Sum after wrap-around carry. Next, flip every bit (0↔1).'),
-        t('الخطوة 3 (تم!): هذا هو الـ 16-bit Checksum النهائي اللي ينحط في هيدر UDP.', 'Step 3 (Done!): Final 16-bit Checksum placed into the UDP header.')
+          ? t('العمود 12–15 (أقصى اليسار): طلع معنا حمل فائض Carry = 1 (عليه دائرة يسار)! في الخطوة الجاية بنلفّه لليمين.', 'Nibble 4 (leftmost): overflow Carry = 1 (circled on the left)! Next we wrap it around to the LSB.')
+          : t('العمود 12–15 (أقصى اليسار): ما طلع حمل فائض (Carry = 0)، فالمجموع جاهز مباشرة.', 'Nibble 4 (leftmost): no overflow carry (Carry = 0), so no wrap-around is needed.'),
+        r.carry
+          ? t('لفّ الحمل (Wrap-Around): أخذنا الـ 1 الفائض بسهم للعمود الأيمن (+1) وجمعنا من جديد لنحصل على المجموع النهائي.', 'Wrap-Around: looped the overflow 1 around to the rightmost bit (+1) and added to get the wrapped sum.')
+          : t('لا يوجد حمل للفّ، فالمجموع يبقى كما هو. الخطوة الأخيرة: قلب البتات (1\'s Complement).', 'No carry to wrap, so the sum stays as-is. Final step: flip all bits (1\'s Complement).'),
+        t('الخطوة الأخيرة (تم!): قلبنا كل 0→1 وكل 1→0 (1\'s Complement) — هذا الجواب النهائي اللي تكتبه بالاختبار!', 'Done! Flipped every bit (0↔1, 1\'s Complement) — this boxed 16-bit Checksum is your final exam answer!')
       ];
-      st.className = 'stage-status' + (csState.step === 3 ? ' ok' : '');
+      st.className = 'stage-status' + (csState.step === 6 ? ' ok' : '');
       st.textContent = msgs[csState.step];
     } else {
+      const paperStep = csState.revealed ? 6 : 0;
+      let html = `<div class="exam-paper">${buildChecksumPaperSVG(r, paperStep)}</div>`;
       html += `
-        <div class="bit-row" style="flex-direction:column; align-items:flex-start; gap:8px;">
-          <span class="bit-label">${t('أدخل الـ Checksum النهائي (4 مجموعات × 4 بت):', 'Enter Final 16-Bit Checksum (four 4-bit nibbles):')}</span>
+        <div class="bit-row" style="flex-direction:column; align-items:flex-start; gap:8px; margin-block-start:12px;">
+          <span class="bit-label">${t('احسبها على ورقتك ثم أدخل الـ Checksum النهائي (4 مجموعات × 4 بت):', 'Solve on paper, then enter the final 16-Bit Checksum (four 4-bit nibbles):')}</span>
           <div class="nibble-grid">
             <input type="text" maxlength="4" class="stage-input nibble-in" id="cs-n0" placeholder="?" aria-label="Nibble 1" />
             <input type="text" maxlength="4" class="stage-input nibble-in" id="cs-n1" placeholder="?" aria-label="Nibble 2" />
@@ -141,20 +280,23 @@
           </div>
         </div>
       `;
-      if (csState.revealed) {
-        html += `
-          <div class="bit-row"><span class="bit-label">Wrap-Around Sum</span><span class="bit-val hi-ok">${bWrap}</span></div>
-          <div class="bit-row"><span class="bit-label">Final Checksum</span><span class="bit-val hi-inv">${bChk}</span></div>
-        `;
-      }
       vp.innerHTML = html;
       st.className = 'stage-status';
-      st.textContent = t('اجمع الكلمتين، لفّ الحمل لو موجود، واقلب البتات (1\'s Complement) ثم اضغط تحقق.', 'Add both words, wrap any carry bit, flip all bits (1\'s complement), then click Check.');
+      st.textContent = t('اجمع الكلمتين من اليمين لليسار، لفّ الحمل لو طلع 1، واقلب البتات (0↔1) ثم اضغط تحقق.', 'Add right-to-left, wrap any overflow carry, flip every bit (0↔1), then click Check.');
     }
+  }
+
+  function stepCsAuto() {
+    if (!csState.playing) return;
+    if (csState.step >= 6) { stopCsPlay(); return; }
+    csState.step++;
+    renderChecksum();
+    csState.timer = setTimeout(csState.step < 6 ? stepCsAuto : stopCsPlay, 1150);
   }
 
   document.querySelectorAll('[data-cs-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
+      stopCsPlay();
       csState.mode = btn.dataset.csMode;
       csState.step = 0;
       csState.revealed = false;
@@ -164,10 +306,20 @@
   });
 
   document.getElementById('cs-step-btn')?.addEventListener('click', () => {
-    csState.step = (csState.step + 1) % 4;
+    stopCsPlay();
+    csState.step = (csState.step + 1) % 7;
     renderChecksum();
   });
+  document.getElementById('cs-play-btn')?.addEventListener('click', () => {
+    if (csState.playing) { stopCsPlay(); return; }
+    if (csState.step >= 6) { csState.step = 0; renderChecksum(); }
+    csState.playing = true;
+    const pb = document.getElementById('cs-play-btn');
+    if (pb) pb.innerHTML = `<span data-ar-only>⏸ إيقاف</span><span data-en-only>⏸ Pause</span>`;
+    stepCsAuto();
+  });
   document.getElementById('cs-reset-btn')?.addEventListener('click', () => {
+    stopCsPlay();
     csState.step = 0;
     renderChecksum();
   });
@@ -187,6 +339,8 @@
       return;
     }
     if (user === expected) {
+      csState.revealed = true;
+      renderChecksum();
       st.className = 'stage-status ok';
       st.textContent = t('بطل! الـ 16-bit Checksum صحيح 100%.', 'Spot on! Your 16-bit Checksum is 100% correct.');
     } else {
@@ -391,7 +545,8 @@
     }
   });
 
-  window.addEventListener('net:lang', () => { renderChecksum(); renderTcp(); });
+  window.addEventListener('net:lang', () => { renderChecksum(); renderTcp(false); });
+  window.addEventListener('net:theme', () => { renderChecksum(); });
   renderChecksum();
   renderTcp();
 })();
