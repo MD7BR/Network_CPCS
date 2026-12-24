@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 371 · Ch 02 — E-mail, DNS &amp; P2P</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .dns-svg { width: 100%; height: auto; display: block; }
+  .dns-node { cursor: pointer; transition: opacity 150ms ease; }
+  .dns-node:hover rect { stroke: #38bdf8; stroke-width: 2.5; }
+  .dns-node.active rect { stroke: #fbbf24; stroke-width: 3; }
+  .dns-node.ok rect { stroke: #34d399; stroke-width: 3; }
+  .dns-node.bad rect { stroke: #f87171; stroke-width: 3; }
+  .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 10px; }
+  .calc-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--chalk-secondary); }
+  .calc-field input { width: 140px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · الفصل 02</span>
+    <span data-en-only>CPCS 371 · Chapter 02</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link active" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l5">L5 · APPLICATION</span>
+        <span data-ar-only>الفصل 02 · البريد و DNS و P2P</span>
+        <span data-en-only>Chapter 02 · E-mail, DNS &amp; P2P</span>
+      </div>
+      <h1 data-ar-only>طبقة التطبيقات: <bdi dir="ltr">SMTP/IMAP</bdi> و <bdi dir="ltr">DNS</bdi> و <bdi dir="ltr">P2P</bdi></h1>
+      <h1 data-en-only>Application Layer: E-mail, DNS &amp; P2P</h1>
+      <p data-ar-only>كيف يوصل الإيميل بين السيرفرات؟ وكيف يحول <bdi dir="ltr">DNS</bdi> اسم الموقع لعنوان <bdi dir="ltr">IP</bdi> بالاستعلام المتكرر والعودي؟ وليش <bdi dir="ltr">P2P</bdi> أسرع بكثير من <bdi dir="ltr">Client-Server</bdi> لما يكبر عدد المستخدمين؟</p>
+      <p data-en-only>How does SMTP push mail while IMAP pulls it? How does DNS resolve names via Iterated vs Recursive queries? And why does P2P self-scale compared to Client-Server?</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-dns-sim"><span data-ar-only>محاكي DNS التفاعلي</span><span data-en-only>Launch DNS Animator</span></a>
+        <a class="btn-secondary" href="#sec-p2p-sim"><span data-ar-only>ورشة حساب P2P</span><span data-en-only>P2P Time Workbench</span></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="135" y="18" width="110" height="38" rx="7" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="190" y="42" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Root DNS</text>
+        <rect x="35" y="96" width="110" height="38" rx="7" fill="#192a45" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="90" y="120" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">TLD (.edu)</text>
+        <rect x="235" y="96" width="120" height="38" rx="7" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="295" y="120" text-anchor="middle" fill="#eef4fb" font-size="11" font-weight="700">Authoritative</text>
+        <rect x="125" y="172" width="130" height="38" rx="7" fill="#78350f" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="190" y="196" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Local DNS</text>
+        <line x1="190" y1="56" x2="190" y2="172" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <line x1="145" y1="115" x2="190" y2="172" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="235" y1="115" x2="190" y2="172" stroke="#34d399" stroke-width="1.8"/>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-email"><span class="num">01</span><span data-ar-only>البريد SMTP/IMAP</span><span data-en-only>E-mail (SMTP/IMAP)</span></a>
+    <a class="section-chip" href="#sec-dns"><span class="num">02</span><span data-ar-only>نظام DNS والسجلات</span><span data-en-only>DNS &amp; Records</span></a>
+    <a class="section-chip" href="#sec-dns-sim"><span class="num">03</span><span data-ar-only>محاكي DNS</span><span data-en-only>DNS Animator</span></a>
+    <a class="section-chip" href="#sec-p2p"><span class="num">04</span><span data-ar-only>P2P و BitTorrent</span><span data-en-only>P2P &amp; BitTorrent</span></a>
+    <a class="section-chip" href="#sec-p2p-sim"><span class="num">05</span><span data-ar-only>ورشة P2P</span><span data-en-only>P2P Workbench</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
+  </nav>
+
+  <!-- SECTION 1: E-MAIL -->
+  <section id="sec-email" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>1. البريد الإلكتروني: <bdi dir="ltr">SMTP</bdi> مقابل <bdi dir="ltr">IMAP / POP3</bdi></h2>
+      <h2 data-en-only>1. E-mail: SMTP (Push) vs IMAP / POP3 (Pull)</h2>
+      <span class="sheet-tag">Port 25 · TCP · ASCII</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>الفرق الذهبي</h3>
+      <h3 data-en-only>Key Distinction</h3>
+      <p data-ar-only><bdi dir="ltr">SMTP</bdi> بروتوكول <strong>دفع (<bdi dir="ltr">Push</bdi>)</strong> يشتغل على <bdi dir="ltr">TCP Port 25</bdi> عشان يرسل الإيميل من سيرفر المرسل لسيرفر المستقبل. أما عشان المستقبل يسحب رسايله من صندوقه، يستخدم بروتوكول <strong>سحب (<bdi dir="ltr">Pull</bdi>)</strong> مثل <bdi dir="ltr">IMAP</bdi> أو <bdi dir="ltr">POP3</bdi> أو <bdi dir="ltr">HTTP</bdi>.</p>
+      <p data-en-only><strong>SMTP</strong> is a <strong>push</strong> protocol (TCP port 25) that delivers mail to the receiver's mail server. Retrieving mail from the mailbox requires a <strong>pull</strong> access protocol such as <strong>IMAP</strong>, <strong>POP3</strong>, or <strong>HTTP</strong>.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>خصائص <bdi dir="ltr">SMTP (RFC 5321)</bdi></h3>
+        <h3 data-en-only>SMTP Characteristics (RFC 5321)</h3>
+        <ul>
+          <li data-ar-only>يستخدم اتصال <bdi dir="ltr">TCP</bdi> موثوق ومستمر (<bdi dir="ltr">Persistent Connection</bdi>) على المنفذ <code>25</code>.</li>
+          <li data-en-only>Uses reliable persistent TCP connections on port <code>25</code>.</li>
+          <li data-ar-only>يشترط إن الرسالة (الهيدر والمحتوى) تكون بترميز <bdi dir="ltr">7-bit ASCII</bdi>.</li>
+          <li data-en-only>Requires header and body to be encoded in <code>7-bit ASCII</code>.</li>
+          <li data-ar-only>نهاية الرسالة تتحدد بالرمز <code>CRLF.CRLF</code> (نقطة بسطر لحالها).</li>
+          <li data-en-only>Uses <code>CRLF.CRLF</code> to mark the end of a message.</li>
+          <li data-ar-only>الأوامر الأساسية: <code>HELO</code>، <code>MAIL FROM:</code>، <code>RCPT TO:</code>، <code>DATA</code>، <code>QUIT</code>.</li>
+          <li data-en-only>Core commands: <code>HELO</code>, <code>MAIL FROM:</code>, <code>RCPT TO:</code>, <code>DATA</code>, <code>QUIT</code>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>مقارنة <bdi dir="ltr">SMTP</bdi> مع <bdi dir="ltr">HTTP</bdi> و <bdi dir="ltr">IMAP</bdi></h3>
+        <h3 data-en-only>SMTP vs HTTP &amp; Mail Access</h3>
+        <ul>
+          <li data-ar-only><bdi dir="ltr">HTTP</bdi> بروتوكول سحب (<bdi dir="ltr">Pull</bdi>) وكل عنصر فيه بملف رد مستقل، أما <bdi dir="ltr">SMTP</bdi> دفع (<bdi dir="ltr">Push</bdi>) ويحط كل المرفقات برسالة وحدة متعددة الأجزاء.</li>
+          <li data-en-only>HTTP is pull (each object in its own response); SMTP is push (multiple objects in one multipart message).</li>
+          <li data-ar-only><bdi dir="ltr">IMAP</bdi> يحفظ الرسايل والمجلدات على السيرفر وتقدر تفتحها من أي جهاز.</li>
+          <li data-en-only><strong>IMAP</strong> keeps all messages and folders synchronized on the server.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: DNS HIERARCHY & RECORDS -->
+  <section id="sec-dns" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>2. نظام أسماء النطاقات (<bdi dir="ltr">DNS</bdi>) والسجلات</h2>
+      <h2 data-en-only>2. DNS Hierarchy, Caching &amp; Resource Records</h2>
+      <span class="sheet-tag">Root → TLD → Auth · A / NS / CNAME / MX</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>ليش <bdi dir="ltr">DNS</bdi> موزع وهرمي؟</h3>
+        <h3 data-en-only>Why Distributed &amp; Hierarchical?</h3>
+        <ul>
+          <li data-ar-only>لو كان سيرفر واحد مركزي بيصير نقطة فشل وحدة (<bdi dir="ltr">Single Point of Failure</bdi>) وزحمة هائلة وصيانة مستحيلة.</li>
+          <li data-en-only>A centralized DNS would suffer from single point of failure, traffic volume, distance, and maintenance issues.</li>
+          <li data-ar-only>الهرم: <strong><bdi dir="ltr">Root</bdi></strong> (المرجع الأخير) ← <strong><bdi dir="ltr">TLD</bdi></strong> (مثل <code>.com</code> و <code>.edu</code>) ← <strong><bdi dir="ltr">Authoritative</bdi></strong> (سيرفر المؤسسة نفسها).</li>
+          <li data-en-only>Hierarchy: <strong>Root</strong> → <strong>TLD</strong> (<code>.com</code>, <code>.edu</code>) → <strong>Authoritative</strong> (organization's own server).</li>
+          <li data-ar-only><strong>التخزين المؤقت (<bdi dir="ltr">Caching</bdi>):</strong> السيرفر المحلي يخزن الإجابات مؤقتا لين ينتهي وقت <bdi dir="ltr">TTL</bdi> عشان ما يروح للـ <bdi dir="ltr">Root</bdi> كل مرة.</li>
+          <li data-en-only><strong>Caching:</strong> Local DNS caches mappings until <code>TTL</code> expires, bypassing Root servers most of the time.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>أنواع سجلات <bdi dir="ltr">DNS (Resource Records)</bdi></h3>
+        <h3 data-en-only>DNS Resource Record Types</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Type</th><th data-ar-only>الاسم (Name)</th><th data-en-only>Name</th><th data-ar-only>القيمة (Value)</th><th data-en-only>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>A</code></td><td data-ar-only>اسم الجهاز</td><td data-en-only>Hostname</td><td data-ar-only>عنوان <bdi dir="ltr">IP</bdi></td><td data-en-only>IP address</td></tr>
+            <tr><td><code>NS</code></td><td data-ar-only>النطاق (Domain)</td><td data-en-only>Domain</td><td data-ar-only>اسم سيرفر <bdi dir="ltr">Authoritative</bdi></td><td data-en-only>Authoritative server name</td></tr>
+            <tr><td><code>CNAME</code></td><td data-ar-only>الاسم المستعار (Alias)</td><td data-en-only>Alias name</td><td data-ar-only>الاسم الحقيقي (Canonical)</td><td data-en-only>Canonical name</td></tr>
+            <tr><td><code>MX</code></td><td data-ar-only>النطاق</td><td data-en-only>Domain</td><td data-ar-only>اسم سيرفر البريد</td><td data-en-only>Mail server name</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SIMULATOR 1 (DNS ANIMATOR) -->
+  <section id="sec-dns-sim" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>3. محاكي استعلام <bdi dir="ltr">DNS</bdi> (<bdi dir="ltr">Iterated vs Recursive</bdi>)</h2>
+      <h2 data-en-only>3. Interactive DNS Resolution Animator</h2>
+      <span class="sheet-tag">Sim 01 · Dual Mode</span>
+    </div>
+
+    <div class="kinetic-stage" id="sim1-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>البحث عن <bdi dir="ltr">gaia.cs.umass.edu</bdi></div>
+          <div class="stage-title" data-en-only>Resolving gaia.cs.umass.edu</div>
+          <div class="stage-subtitle" id="dns-sub">Iterated Query: Local DNS asks each server in turn</div>
+        </div>
+        <div class="mode-chooser">
+          <button type="button" class="mode-btn active" id="dns-mode-demo">
+            <span data-ar-only>ورّني أول</span><span data-en-only>Show Me First</span>
+          </button>
+          <button type="button" class="mode-btn" id="dns-mode-diy">
+            <span data-ar-only>جرّب بيدك</span><span data-en-only>Try It Yourself</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:12px;">
+        <div class="ctrl-group" id="dns-type-group">
+          <button type="button" class="ctrl-btn primary" id="dns-type-iter">
+            <span data-ar-only>متكرر (Iterated)</span><span data-en-only>Iterated</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="dns-type-rec">
+            <span data-ar-only>عودي (Recursive)</span><span data-en-only>Recursive</span>
+          </button>
+        </div>
+        <div class="ctrl-group" id="dns-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="dns-step">
+            <span data-ar-only>القفزة التالية ←</span><span data-en-only>Next Hop →</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="dns-play">
+            <span data-ar-only>▶ تشغيل تلقائي</span><span data-en-only>▶ Auto-Play</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="dns-reset">
+            <span data-ar-only>إعادة</span><span data-en-only>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="track-viewport">
+        <div class="svg-legend">
+          <span class="legend-item"><span class="legend-swatch query"></span><span data-ar-only>طلب استعلام رايح (Query)</span><span data-en-only>Outgoing Query</span></span>
+          <span class="legend-item"><span class="legend-swatch reply"></span><span data-ar-only>رد راجع (Reply)</span><span data-en-only>Returning Reply</span></span>
+        </div>
+        <svg class="dns-svg" id="dns-svg" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="dns-arr-q" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="dns-arr-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#34d399"/>
+            </marker>
+            <marker id="dns-arr-act" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+              <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#fbbf24"/>
+            </marker>
+          </defs>
+          <g id="dns-edges"></g>
+          <g class="dns-node" data-node="host" transform="translate(20,204)">
+            <rect width="110" height="50" rx="9" fill="#172435" stroke="#60a5fa" stroke-width="1.8"/>
+            <text x="55" y="30" text-anchor="middle" fill="#e6edf6" font-size="12" font-weight="700">Host</text>
+          </g>
+          <g class="dns-node" data-node="local" transform="translate(235,204)">
+            <rect width="124" height="50" rx="9" fill="#3b2610" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="62" y="30" text-anchor="middle" fill="#e6edf6" font-size="12" font-weight="700">Local DNS</text>
+          </g>
+          <g class="dns-node" data-node="root" transform="translate(235,22)">
+            <rect width="124" height="50" rx="9" fill="#192e54" stroke="#60a5fa" stroke-width="1.8"/>
+            <text x="62" y="30" text-anchor="middle" fill="#e6edf6" font-size="12" font-weight="700">Root DNS</text>
+          </g>
+          <g class="dns-node" data-node="tld" transform="translate(530,22)">
+            <rect width="142" height="50" rx="9" fill="#262459" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="71" y="30" text-anchor="middle" fill="#e6edf6" font-size="12" font-weight="700">TLD (.edu)</text>
+          </g>
+          <g class="dns-node" data-node="auth" transform="translate(530,204)">
+            <rect width="142" height="50" rx="9" fill="#0d3a2f" stroke="#34d399" stroke-width="1.8"/>
+            <text x="71" y="30" text-anchor="middle" fill="#e6edf6" font-size="11.5" font-weight="700">Authoritative</text>
+          </g>
+          <g id="dns-pkt" visibility="hidden">
+            <rect x="-15" y="-11" width="30" height="22" rx="11" fill="#fbbf24" stroke="#0c131d" stroke-width="1.8"/>
+            <text id="dns-pkt-lbl" x="0" y="4" text-anchor="middle" fill="#0c131d" font-size="10" font-weight="700">1</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-status" id="dns-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: P2P & BITTORRENT -->
+  <section id="sec-p2p" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>4. توزيع الملفات: <bdi dir="ltr">Client-Server</bdi> مقابل <bdi dir="ltr">P2P</bdi> و <bdi dir="ltr">BitTorrent</bdi></h2>
+      <h2 data-en-only>4. File Distribution: Client-Server vs P2P &amp; BitTorrent</h2>
+      <span class="sheet-tag">D_cs · D_P2P · Tit-for-Tat</span>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>قوانين زمن توزيع ملف حجمه F لعدد N من الأجهزة</div>
+      <div class="formula-title" data-en-only>File Distribution Time Formulas</div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi class="term-tip" data-tip-title="D_cs" data-tip-ar="أقل زمن لتوزيع الملف بنظام Client-Server (يزيد خطيا مع N)." data-tip-en="Minimum distribution time in Client-Server (grows linearly with N).">D</mi><mtext>cs</mtext></msub>
+          <mo>≥</mo>
+          <mo>max</mo>
+          <mo>(</mo>
+          <mfrac>
+            <mrow><mi class="term-tip" data-tip-title="N" data-tip-ar="عدد الأجهزة (Peers) اللي تبغى تحمل الملف." data-tip-en="Number of peers downloading the file.">N</mi><mi class="term-tip" data-tip-title="F" data-tip-ar="حجم الملف بالبتات." data-tip-en="File size in bits.">F</mi></mrow>
+            <msub><mi class="term-tip" data-tip-title="u_s" data-tip-ar="سرعة الرفع عند السيرفر." data-tip-en="Server upload rate.">u</mi><mi>s</mi></msub>
+          </mfrac>
+          <mo>,</mo>
+          <mfrac>
+            <mi>F</mi>
+            <msub><mi class="term-tip" data-tip-title="d_min" data-tip-ar="أبطأ سرعة تحميل بين كل الأجهزة." data-tip-en="Minimum peer download rate.">d</mi><mtext>min</mtext></msub>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+        <math display="block">
+          <msub><mi class="term-tip" data-tip-title="D_P2P" data-tip-ar="أقل زمن لتوزيع الملف بنظام P2P (الأجهزة تساعد في الرفع!)." data-tip-en="Minimum distribution time in P2P (peers contribute upload bandwidth!).">D</mi><mtext>P2P</mtext></msub>
+          <mo>≥</mo>
+          <mo>max</mo>
+          <mo>(</mo>
+          <mfrac><mi>F</mi><msub><mi>u</mi><mi>s</mi></msub></mfrac>
+          <mo>,</mo>
+          <mfrac><mi>F</mi><msub><mi>d</mi><mtext>min</mtext></msub></mfrac>
+          <mo>,</mo>
+          <mfrac>
+            <mrow><mi>N</mi><mi>F</mi></mrow>
+            <mrow><msub><mi>u</mi><mi>s</mi></msub><mo>+</mo><mo>∑</mo><msub><mi class="term-tip" data-tip-title="u_i" data-tip-ar="سرعة الرفع عند كل جهاز مشارك (Peer)." data-tip-en="Upload rate of each participating peer.">u</mi><mi>i</mi></msub></mrow>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>F</code> — <span data-ar-only>حجم الملف</span><span data-en-only>File size</span></div>
+        <div><code>N</code> — <span data-ar-only>عدد الأجهزة</span><span data-en-only>Number of peers</span></div>
+        <div><code>u_s</code> — <span data-ar-only>سرعة رفع السيرفر</span><span data-en-only>Server upload rate</span></div>
+        <div><code>d_min</code> — <span data-ar-only>أبطأ سرعة تحميل</span><span data-en-only>Slowest peer download</span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>كيف يشتغل <bdi dir="ltr">BitTorrent</bdi>؟</h3>
+        <h3 data-en-only>How BitTorrent Works</h3>
+        <ul>
+          <li data-ar-only>الملف يتقسم إلى قطع (<bdi dir="ltr">Chunks</bdi>) حجم كل وحدة <code>256 Kb</code>.</li>
+          <li data-en-only>File is divided into <code>256 Kb</code> chunks exchanged in a <strong>torrent</strong>.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Tracker</bdi>:</strong> يعطي الجهاز الجديد قائمة بالأجهزة المشاركة.</li>
+          <li data-en-only><strong>Tracker:</strong> tracks participating peers and returns a neighbor list.</li>
+          <li data-ar-only><strong>طلب القطع (<bdi dir="ltr">Rarest First</bdi>):</strong> الجهاز يطلب أندر قطعة بالشبكة أول شي.</li>
+          <li data-en-only><strong>Requesting:</strong> peer requests missing chunks <strong>rarest first</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>آلية <bdi dir="ltr">Tit-for-Tat</bdi></h3>
+        <h3 data-en-only>Tit-for-Tat Incentive</h3>
+        <ul>
+          <li data-ar-only>الجهاز يرسل قطع لأعلى <strong>4 أجهزة</strong> قاعدة ترفع له حاليا (يعمل لهم <bdi dir="ltr">Unchoke</bdi>) ويوقف الباقين (<bdi dir="ltr">Choke</bdi>)، ويعيد التقييم كل 10 ثواني.</li>
+          <li data-en-only>Alice sends chunks to the <strong>top 4</strong> peers currently sending to her at highest rate (re-evaluated every 10 sec).</li>
+          <li data-ar-only>كل 30 ثانية يختار جهاز عشوائي ويعطيه فرصة (<bdi dir="ltr">Optimistically Unchoke</bdi>) عشان يكتشف شركاء أسرع.</li>
+          <li data-en-only>Every 30 sec, Alice <strong>optimistically unchokes</strong> a random peer to discover better trading partners.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SIMULATOR 2 (P2P WORKBENCH) -->
+  <section id="sec-p2p-sim" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>5. ورشة حساب <bdi dir="ltr">D_cs</bdi> و <bdi dir="ltr">D_P2P</bdi></h2>
+      <h2 data-en-only>5. Client-Server vs P2P Distribution Time Workbench</h2>
+      <span class="sheet-tag">Sim 02 · Dual Mode</span>
+    </div>
+
+    <div class="kinetic-stage" id="sim2-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>احسب وقارن زمن التوزيع بالثواني</div>
+          <div class="stage-title" data-en-only>Compute &amp; Compare Distribution Time (seconds)</div>
+          <div class="stage-subtitle" id="p2p-params"></div>
+        </div>
+        <div class="mode-chooser">
+          <button type="button" class="mode-btn active" id="p2p-mode-demo">
+            <span data-ar-only>ورّني أول</span><span data-en-only>Show Me First</span>
+          </button>
+          <button type="button" class="mode-btn" id="p2p-mode-diy">
+            <span data-ar-only>جرّب بيدك</span><span data-en-only>Try It Yourself</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="p2p-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="p2p-step">
+            <span data-ar-only>الخطوة التالية ←</span><span data-en-only>Next Step →</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="p2p-reset">
+            <span data-ar-only>إعادة</span><span data-en-only>Reset</span>
+          </button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="p2p-rand">
+            <span data-ar-only>🎲 أرقام عشوائية</span><span data-en-only>🎲 Random Numbers</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="calc-row" id="p2p-diy-ctrls" hidden>
+        <label class="calc-field">
+          <span data-ar-only>D_cs (ثانية)</span><span data-en-only>D_cs (sec)</span>
+          <input type="number" step="0.1" class="stage-input" id="p2p-in-cs" placeholder="?" />
+        </label>
+        <label class="calc-field">
+          <span data-ar-only>D_P2P (ثانية)</span><span data-en-only>D_P2P (sec)</span>
+          <input type="number" step="0.1" class="stage-input" id="p2p-in-p2p" placeholder="?" />
+        </label>
+        <button type="button" class="ctrl-btn primary" id="p2p-check" style="align-self:flex-end;">
+          <span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span>
+        </button>
+      </div>
+
+      <div class="stage-status" id="p2p-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: PRACTICE MCQS -->
+  <section id="sec-practice" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>6. اختبر فهمك السريع (3 أسئلة)</h2>
+      <h2 data-en-only>6. Quick Knowledge Check (3 MCQs)</h2>
+      <span class="sheet-tag">Instant Feedback</span>
+    </div>
+
+    <div class="mcq-card" data-answer="c">
+      <div class="mcq-q">
+        <span data-ar-only>1) أي بروتوكول يُستخدم لسحب (<bdi dir="ltr">Pull</bdi>) الرسايل من سيرفر البريد إلى جهاز المستخدم؟</span>
+        <span data-en-only>1) Which protocol is used to pull e-mail messages from a mail server to the receiver's user agent?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">SMTP</button>
+        <button type="button" class="mcq-opt" data-opt="b">DNS</button>
+        <button type="button" class="mcq-opt" data-opt="c">IMAP</button>
+        <button type="button" class="mcq-opt" data-opt="d">BitTorrent</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح عليك! IMAP (و POP3) بروتوكولات سحب، أما SMTP فهو دفع فقط." data-ok-en="Correct! IMAP (and POP3) are pull protocols; SMTP is strictly push." data-bad-ar="انتبه: SMTP للدفع (Push) بس، أما السحب من الصندوق يكون بـ IMAP أو POP3." data-bad-en="Watch out: SMTP is push only; retrieving from the mailbox uses IMAP or POP3."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="a">
+      <div class="mcq-q">
+        <span data-ar-only>2) في <bdi dir="ltr">DNS</bdi>، أي نوع سجل يربط الاسم المستعار (<bdi dir="ltr">Alias</bdi>) بالاسم الحقيقي (<bdi dir="ltr">Canonical Name</bdi>)؟</span>
+        <span data-en-only>2) Which DNS Resource Record type maps an alias hostname to its canonical hostname?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">CNAME</button>
+        <button type="button" class="mcq-opt" data-opt="b">A</button>
+        <button type="button" class="mcq-opt" data-opt="c">NS</button>
+        <button type="button" class="mcq-opt" data-opt="d">MX</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! CNAME يعني Canonical Name للأسماء المستعارة." data-ok-en="Spot on! CNAME maps an alias to its canonical name." data-bad-ar="تذكّر: A للـ IP، NS للـ Authoritative، MX للبريد، و CNAME للاسم المستعار." data-bad-en="Remember: A is IP, NS is Authoritative server, MX is mail, and CNAME is alias."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="b">
+      <div class="mcq-q">
+        <span data-ar-only>3) في <bdi dir="ltr">BitTorrent</bdi>، أي قطعة يطلبها الجهاز أول شي من جيرانه؟</span>
+        <span data-en-only>3) In BitTorrent, which missing chunk does a peer request first from its neighbors?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>أول قطعة بالترتيب</span><span data-en-only>First sequential chunk</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>أندر قطعة (Rarest First)</span><span data-en-only>Rarest First</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>أكبر قطعة</span><span data-en-only>Largest chunk</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>أكثر قطعة متوفرة</span><span data-en-only>Most common chunk</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! سياسة Rarest First عشان تنتشر القطع النادرة بسرعة وما تختفي من الشبكة." data-ok-en="Correct! Rarest First quickly replicates scarce chunks across the swarm." data-bad-ar="لا، BitTorrent يستخدم Rarest First عشان يضمن توفر القطع النادرة بالشبكة." data-bad-en="Nope — BitTorrent uses Rarest First to keep scarce chunks alive in the swarm."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch02.js"></script>
+</body>
+</html>

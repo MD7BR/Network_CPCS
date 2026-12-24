@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 371 · Ch 01 — Delay, Throughput &amp; 5-Layer Stack</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .rail-svg { width: 100%; height: auto; display: block; }
+  .encap-stack { display: grid; gap: 8px; margin-block: 10px; }
+  .encap-layer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 14px; border-radius: var(--r-ctrl);
+    border: 1.5px solid var(--navy-line); background: var(--navy-800);
+    color: var(--chalk-primary); cursor: pointer; transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  }
+  .encap-layer:hover { border-color: var(--accent-bright); transform: translateY(-1px); }
+  .encap-layer.active { border-color: var(--accent-bright); box-shadow: 0 0 0 2px rgba(56,189,248,0.22); }
+  .encap-layer.done { border-color: var(--ok-bright); background: rgba(5,150,105,0.16); }
+  .encap-layer.wrong { border-color: var(--err-bright); background: rgba(220,38,38,0.18); }
+  .pdu-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
+    padding: 12px; border-radius: var(--r-ctrl); background: var(--navy-950);
+    border: 1px dashed var(--navy-line); font-family: var(--font-mono); font-size: 0.85rem; direction: ltr;
+  }
+  .pdu-seg { padding: 5px 10px; border-radius: 5px; font-weight: 700; color: #fff; }
+  .pdu-m { background: var(--l5-app); }
+  .pdu-ht { background: var(--l4-trans); }
+  .pdu-hn { background: var(--l3-net); }
+  .pdu-hl { background: var(--l2-link); }
+  .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 10px; }
+  .calc-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--chalk-secondary); }
+  .calc-field input { width: 130px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · الفصل 01</span>
+    <span data-en-only>CPCS 371 · Chapter 01</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link active" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l5">L5</span>
+        <span class="layer-badge layer-l4">L4</span>
+        <span class="layer-badge layer-l3">L3</span>
+        <span class="layer-badge layer-l2">L2</span>
+        <span class="layer-badge layer-l1">SEC</span>
+        <span data-ar-only>الفصل 01 · الأداء والطبقات والأمن</span>
+        <span data-en-only>Chapter 01 · Performance, Layers &amp; Security</span>
+      </div>
+      <h1 data-ar-only>التأخير الأربعة، الإنتاجية، وطبقات الإنترنت</h1>
+      <h1 data-en-only>4 Delay Sources, Throughput &amp; Protocol Layers</h1>
+      <p data-ar-only>وش اللي يأخر الحزمة وهي ماشية بالشبكة؟ هنا بتفهم مصادر التأخير الأربعة، مثال القافلة، اختناق الإنتاجية، كيف تتغلف البيانات من الطبقة الخامسة للثانية، وأشهر هجمات الشبكات.</p>
+      <p data-en-only>Why do packets stall or drop? Master the 4 nodal delay sources, caravan analogy, traffic intensity, bottleneck throughput, 5-layer encapsulation, and core network security threats.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-delay-sim"><span data-ar-only>جرّب محاكي التأخير</span><span data-en-only>Launch Delay Simulator</span></a>
+        <a class="btn-secondary" href="#sec-encap-sim"><span data-ar-only>محاكي التغليف 5 طبقات</span><span data-en-only>5-Layer Encapsulation Lab</span></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="16" y="82" width="76" height="54" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="54" y="114" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Host A</text>
+        <rect x="150" y="72" width="80" height="74" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="190" y="106" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Router</text>
+        <text x="190" y="124" text-anchor="middle" fill="#fbbf24" font-size="10">Queue + R</text>
+        <rect x="288" y="82" width="76" height="54" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="326" y="114" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Host B</text>
+        <line x1="92" y1="109" x2="150" y2="109" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="230" y1="109" x2="288" y2="109" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="190" y="34" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">d_nodal = d_proc + d_queue + L/R + d/s</text>
+        <text x="190" y="185" text-anchor="middle" fill="#b7c8de" font-size="11">Throughput = min(R_s, R_c, R/N)</text>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-delays"><span class="num">01</span><span data-ar-only>مصادر التأخير الأربعة</span><span data-en-only>4 Delay Sources</span></a>
+    <a class="section-chip" href="#sec-delay-sim"><span class="num">02</span><span data-ar-only>محاكي التأخير</span><span data-en-only>Delay Simulator</span></a>
+    <a class="section-chip" href="#sec-queue-thru"><span class="num">03</span><span data-ar-only>الازدحام والإنتاجية</span><span data-en-only>Queueing &amp; Throughput</span></a>
+    <a class="section-chip" href="#sec-encap-sim"><span class="num">04</span><span data-ar-only>الطبقات والتغليف</span><span data-en-only>5 Layers &amp; Encapsulation</span></a>
+    <a class="section-chip" href="#sec-security"><span class="num">05</span><span data-ar-only>أمن الشبكات</span><span data-en-only>Network Security</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
+  </nav>
+
+  <!-- SECTION 1: 4 DELAY SOURCES -->
+  <section id="sec-delays" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>1. مصادر التأخير الأربعة ومثال القافلة</h2>
+      <h2 data-en-only>1. Four Nodal Delay Sources &amp; Caravan Analogy</h2>
+      <span class="sheet-tag">d_nodal · Caravan</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>الفكرة ببساطة</h3>
+      <h3 data-en-only>Core Intuition</h3>
+      <p data-ar-only>تخيل قافلة من 10 سيارات (<bdi dir="ltr">10-bit packet</bdi>) تمر ببوابة رسوم (<bdi dir="ltr">Router</bdi>). الوقت اللي تاخذه البوابة عشان تدف كل السيارات للخط هو <bdi dir="ltr">Transmission Delay (L/R)</bdi>، والوقت اللي تاخذه السيارة وهي تمشي بالخط لين البوابة الجاية هو <bdi dir="ltr">Propagation Delay (d/s)</bdi>. انتبه تخلط بينهم بالاختبار!</p>
+      <p data-en-only>Picture a 10-car caravan (a 10-bit packet) crossing a toll booth (router). Pushing all 10 cars through the booth is <strong>Transmission Delay (L/R)</strong>; driving down the highway to the next booth is <strong>Propagation Delay (d/s)</strong>.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>معادلة التأخير الكلي عند الراوتر (Nodal Delay)</div>
+      <div class="formula-title" data-en-only>Total Nodal Delay Equation</div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi class="term-tip" data-tip-title="d_nodal" data-tip-ar="إجمالي التأخير اللي تواجهه الحزمة عند راوتر واحد." data-tip-en="Total delay experienced by a packet at a single router.">d</mi><mtext>nodal</mtext></msub>
+          <mo>=</mo>
+          <msub><mi class="term-tip" data-tip-title="d_proc" data-tip-ar="تأخير المعالجة: فحص أخطاء البتات وتحديد المنفذ (عادة أقل من مللي ثانية)." data-tip-en="Processing delay: bit error check and output link lookup (typically < ms).">d</mi><mtext>proc</mtext></msub>
+          <mo>+</mo>
+          <msub><mi class="term-tip" data-tip-title="d_queue" data-tip-ar="تأخير الانتظار بالطابور: يعتمد على الزحمة في ذاكرة الراوتر." data-tip-en="Queueing delay: time waiting in output buffer; depends on congestion.">d</mi><mtext>queue</mtext></msub>
+          <mo>+</mo>
+          <mfrac>
+            <mi class="term-tip" data-tip-title="L (bits)" data-tip-ar="حجم الحزمة بالبتات (تأكد تحوّل البايت لبت بالضرب في 8!)." data-tip-en="Packet length in bits (multiply bytes by 8!).">L</mi>
+            <mi class="term-tip" data-tip-title="R (bps)" data-tip-ar="سرعة الخط أو الباندويدث بالبت في الثانية (bps)." data-tip-en="Link transmission rate / bandwidth in bits per second (bps).">R</mi>
+          </mfrac>
+          <mo>+</mo>
+          <mfrac>
+            <mi class="term-tip" data-tip-title="d (m)" data-tip-ar="طول السلك أو المسافة الفيزيائية بالمتر." data-tip-en="Physical length of the link in meters.">d</mi>
+            <mi class="term-tip" data-tip-title="s (m/s)" data-tip-ar="سرعة انتشار الإشارة بالسلك (تقريبا 2×10^8 m/s)." data-tip-en="Propagation speed in medium (~2×10^8 m/s).">s</mi>
+          </mfrac>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>d_proc</code> — <span data-ar-only>معالجة الراوتر (&lt; msec)</span><span data-en-only>Nodal processing (&lt; msec)</span></div>
+        <div><code>d_queue</code> — <span data-ar-only>الانتظار بالطابور (حسب الزحمة)</span><span data-en-only>Buffer waiting (congestion)</span></div>
+        <div><code>d_trans = L/R</code> — <span data-ar-only>زمن دفع البتات على الخط</span><span data-en-only>Time to push all bits onto link</span></div>
+        <div><code>d_prop = d/s</code> — <span data-ar-only>زمن سفر الإشارة بالمسافة</span><span data-en-only>Signal travel time over distance</span></div>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary>
+        <span data-ar-only>فخ الاختبار في مثال القافلة (Caravan Analogy)</span>
+        <span data-en-only>Exam Trap: Caravan Analogy</span>
+      </summary>
+      <p data-ar-only>لو القافلة 10 سيارات والبوابة تاخذ 12 ثانية لكل سيارة (يعني 120 ثانية للكل = 2 دقيقة) والخط 100 كم بسرعة 100 كم/ساعة (ساعة كاملة)، المجموع 62 دقيقة. أما لو صارت السرعة 1000 كم/ساعة (6 دقائق للخط) والبوابة دقيقة لكل سيارة، هنا أول سيارة توصل للبوابة الثانية بعد 7 دقائق قبل ما تخلص البوابة الأولى من دفع آخر سيارة!</p>
+      <p data-en-only>With 10 cars, 12 sec/car (2 min transmission) and 100 km at 100 km/h (60 min propagation), total = 62 min. If cars move at 1000 km/h (6 min prop) and toll takes 1 min/car, the 1st car arrives at booth 2 after 7 min—before the 10th car even leaves booth 1!</p>
+    </details>
+  </section>
+
+  <!-- SECTION 2: SIMULATOR 1 (DELAY RAIL) -->
+  <section id="sec-delay-sim" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>2. محاكي التأخير التفاعلي (End-to-End Delay Rail)</h2>
+      <h2 data-en-only>2. Interactive Delay Rail Simulator</h2>
+      <span class="sheet-tag">Sim 01 · Dual Mode</span>
+    </div>
+
+    <div class="kinetic-stage" id="sim1-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>مسار الحزمة: <bdi dir="ltr">Host A → Router → Host B</bdi></div>
+          <div class="stage-title" data-en-only>Packet Rail: Host A → Router → Host B</div>
+          <div class="stage-subtitle" id="sim1-params">L = 12,000 bits · R = 10 Mbps · d = 2,000 km · s = 2×10⁸ m/s</div>
+        </div>
+        <div class="mode-chooser">
+          <button type="button" class="mode-btn active" id="sim1-mode-demo">
+            <span data-ar-only>ورّني أول</span><span data-en-only>Show Me First</span>
+          </button>
+          <button type="button" class="mode-btn" id="sim1-mode-diy">
+            <span data-ar-only>جرّب بيدك</span><span data-en-only>Try It Yourself</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="track-viewport">
+        <svg class="rail-svg" viewBox="0 0 680 140" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+          <defs>
+            <marker id="rail-arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="rail-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="#34d399"/>
+            </marker>
+          </defs>
+          <!-- Base wires -->
+          <line x1="100" y1="70" x2="306" y2="70" stroke="rgba(56,189,248,0.28)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="100" y1="70" x2="306" y2="70" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#rail-arr-c)"/>
+          <line x1="370" y1="70" x2="576" y2="70" stroke="rgba(52,211,153,0.28)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="370" y1="70" x2="576" y2="70" stroke="#34d399" stroke-width="2.2" marker-end="url(#rail-arr-g)"/>
+          <!-- Active trail -->
+          <line id="sim1-trail" x1="100" y1="70" x2="100" y2="70" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <!-- Nodes -->
+          <rect x="18" y="42" width="82" height="56" rx="9" fill="#192e54" stroke="#60a5fa" stroke-width="1.8"/>
+          <text x="59" y="75" text-anchor="middle" fill="#e6edf6" font-size="13" font-weight="700">Host A</text>
+          <rect id="sim1-r1" x="310" y="38" width="60" height="64" rx="9" fill="#3b2610" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="340" y="75" text-anchor="middle" fill="#e6edf6" font-size="12" font-weight="700">R1</text>
+          <rect id="sim1-hb" x="580" y="42" width="82" height="56" rx="9" fill="#0d3a2f" stroke="#34d399" stroke-width="1.8"/>
+          <text x="621" y="75" text-anchor="middle" fill="#e6edf6" font-size="13" font-weight="700">Host B</text>
+          <text x="205" y="46" text-anchor="middle" fill="#38bdf8" font-size="11" id="sim1-svg-link">R, d, s</text>
+          <text x="475" y="46" text-anchor="middle" fill="#34d399" font-size="11">Next Hop</text>
+          <text id="sim1-phase-lbl" x="340" y="124" text-anchor="middle" fill="#a8bad0" font-size="11">Ready</text>
+          <!-- Animated Bit-Train Packet -->
+          <g id="sim1-pkt-grp" transform="translate(104, 70)">
+            <rect id="sim1-pkt-bar" x="-16" y="-11" width="32" height="22" rx="6" fill="#fbbf24" stroke="#0c131d" stroke-width="1.8"/>
+            <text x="0" y="4" text-anchor="middle" fill="#0c131d" font-size="9.5" font-weight="700">PKT</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="sim1-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="sim1-step">
+            <span data-ar-only>الخطوة التالية ←</span><span data-en-only>Next Step →</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="sim1-play">
+            <span data-ar-only>▶ تشغيل</span><span data-en-only>▶ Play</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="sim1-reset">
+            <span data-ar-only>إعادة</span><span data-en-only>Reset</span>
+          </button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="sim1-rand">
+            <span data-ar-only>🎲 مثال عشوائي</span><span data-en-only>🎲 Random Example</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="calc-row" id="sim1-diy-ctrls" hidden>
+        <label class="calc-field">
+          <span data-ar-only>d_trans (بالـ ms)</span><span data-en-only>d_trans (ms)</span>
+          <input type="number" step="0.01" class="stage-input" id="sim1-in-trans" placeholder="?" />
+        </label>
+        <label class="calc-field">
+          <span data-ar-only>d_prop (بالـ ms)</span><span data-en-only>d_prop (ms)</span>
+          <input type="number" step="0.01" class="stage-input" id="sim1-in-prop" placeholder="?" />
+        </label>
+        <button type="button" class="ctrl-btn primary" id="sim1-check" style="align-self:flex-end;">
+          <span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span>
+        </button>
+      </div>
+
+      <div class="stage-status" id="sim1-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: TRAFFIC INTENSITY, LOSS & THROUGHPUT -->
+  <section id="sec-queue-thru" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>3. شدة الترافيك، فقدان الحزم، واختناق الإنتاجية</h2>
+      <h2 data-en-only>3. Traffic Intensity, Packet Loss &amp; Bottleneck Throughput</h2>
+      <span class="sheet-tag">La/R · min(R_s, R_c, R/N)</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>شدة الترافيك (<bdi dir="ltr">La/R</bdi>) وفقدان الحزم</h3>
+        <h3 data-en-only>Traffic Intensity (La/R) &amp; Packet Loss</h3>
+        <ul>
+          <li data-ar-only><bdi dir="ltr">La/R ≈ 0</bdi>: طابور الانتظار صغير مرة (<bdi dir="ltr">d_queue</bdi> شبه صفر).</li>
+          <li data-en-only><code>La/R ≈ 0</code>: average queueing delay is small.</li>
+          <li data-ar-only><bdi dir="ltr">La/R → 1</bdi>: التأخير يطير لفوق بشكل كبير.</li>
+          <li data-en-only><code>La/R → 1</code>: average queueing delay grows very large.</li>
+          <li data-ar-only><bdi dir="ltr">La/R &gt; 1</bdi>: الشغل اللي يوصل أكثر من طاقة الخط، التأخير يصير لا نهائي!</li>
+          <li data-en-only><code>La/R &gt; 1</code>: arrival exceeds capacity — average delay becomes infinite!</li>
+          <li data-ar-only><strong>فقدان الحزم (<bdi dir="ltr">Packet Loss</bdi>):</strong> ذاكرة الراوتر (<bdi dir="ltr">Buffer</bdi>) محدودة؛ إذا وصلت حزمة والطابور مليان، الراوتر يرميها (<bdi dir="ltr">dropped/lost</bdi>).</li>
+          <li data-en-only><strong>Packet Loss:</strong> router buffer has finite capacity; a packet arriving to a full queue is dropped.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>الإنتاجية (<bdi dir="ltr">Throughput</bdi>) وخط الاختناق</h3>
+        <h3 data-en-only>End-to-End Throughput &amp; Bottleneck Link</h3>
+        <ul>
+          <li data-ar-only>الإنتاجية هي معدل وصول البتات للمستقبل (<bdi dir="ltr">bits/sec</bdi>) وتتحكم فيها أبطأ وصلة بالطريق (<bdi dir="ltr">Bottleneck Link</bdi>).</li>
+          <li data-en-only>Throughput is constrained by the slowest link on the end-to-end path (the <strong>bottleneck link</strong>).</li>
+          <li data-ar-only>إذا فيه <bdi dir="ltr">N</bdi> اتصال يتشاركون خط رئيسي سرعته <bdi dir="ltr">R</bdi> بالتساوي، نصيب كل واحد <bdi dir="ltr">R/N</bdi>.</li>
+          <li data-en-only>When <code>N</code> connections share a core link <code>R</code> fairly, each gets <code>R/N</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>معادلة الإنتاجية لعدد N من الاتصالات المتشاركة</div>
+      <div class="formula-title" data-en-only>Per-Connection End-to-End Throughput</div>
+      <div class="formula-math">
+        <math display="block">
+          <mtext>Throughput</mtext>
+          <mo>=</mo>
+          <mo>min</mo>
+          <mo>(</mo>
+          <msub><mi class="term-tip" data-tip-title="R_s" data-tip-ar="سرعة خط السيرفر." data-tip-en="Server access link rate.">R</mi><mi>s</mi></msub>
+          <mo>,</mo>
+          <msub><mi class="term-tip" data-tip-title="R_c" data-tip-ar="سرعة خط العميل." data-tip-en="Client access link rate.">R</mi><mi>c</mi></msub>
+          <mo>,</mo>
+          <mfrac>
+            <mi class="term-tip" data-tip-title="R" data-tip-ar="سرعة الخط المشترك بالشبكة." data-tip-en="Shared backbone link capacity.">R</mi>
+            <mi class="term-tip" data-tip-title="N" data-tip-ar="عدد الاتصالات اللي تتشارك الخط R." data-tip-en="Number of connections sharing link R.">N</mi>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 5-LAYER STACK & SIMULATOR 2 -->
+  <section id="sec-encap-sim" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>4. طبقات الإنترنت الخمس ومحاكاة التغليف (Encapsulation)</h2>
+      <h2 data-en-only>4. 5-Layer Internet Stack &amp; Encapsulation Lab</h2>
+      <span class="sheet-tag">Sim 02 · L5 → L1</span>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th data-ar-only>الطبقة</th><th data-en-only>Layer</th>
+          <th data-ar-only>اسم الوحدة (PDU)</th><th data-en-only>PDU Name</th>
+          <th data-ar-only>أمثلة بروتوكولات</th><th data-en-only>Protocols</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="layer-badge layer-l5">L5</span> <span data-ar-only>التطبيقات (Application)</span><span data-en-only>Application</span></td><td><code>Message (M)</code></td><td><code>HTTP, SMTP, IMAP, DNS</code></td></tr>
+        <tr><td><span class="layer-badge layer-l4">L4</span> <span data-ar-only>النقل (Transport)</span><span data-en-only>Transport</span></td><td><code>Segment (H_t | M)</code></td><td><code>TCP, UDP</code></td></tr>
+        <tr><td><span class="layer-badge layer-l3">L3</span> <span data-ar-only>الشبكة (Network)</span><span data-en-only>Network</span></td><td><code>Datagram (H_n | H_t | M)</code></td><td><code>IP, Routing</code></td></tr>
+        <tr><td><span class="layer-badge layer-l2">L2</span> <span data-ar-only>الربط (Link)</span><span data-en-only>Link</span></td><td><code>Frame (H_l | H_n | H_t | M)</code></td><td><code>Ethernet, WiFi (802.11)</code></td></tr>
+        <tr><td><span class="layer-badge layer-l1">L1</span> <span data-ar-only>الفيزيائية (Physical)</span><span data-en-only>Physical</span></td><td><code>Bits on wire</code></td><td><code>Signals / Fiber / Copper</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="kinetic-stage" id="sim2-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي التغليف (<bdi dir="ltr">Encapsulation Stack</bdi>)</div>
+          <div class="stage-title" data-en-only>5-Layer Encapsulation Stack Simulator</div>
+          <div class="stage-subtitle" data-ar-only>شوف كيف كل طبقة تضيف هيدر خاص فيها من <bdi dir="ltr">L5</bdi> لين <bdi dir="ltr">L2</bdi></div>
+          <div class="stage-subtitle" data-en-only>Watch each layer wrap its own header from L5 down to L2</div>
+        </div>
+        <div class="mode-chooser">
+          <button type="button" class="mode-btn active" id="sim2-mode-demo">
+            <span data-ar-only>ورّني أول</span><span data-en-only>Show Me First</span>
+          </button>
+          <button type="button" class="mode-btn" id="sim2-mode-diy">
+            <span data-ar-only>جرّب بيدك</span><span data-en-only>Try It Yourself</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pdu-strip" id="sim2-pdu"></div>
+
+      <div class="encap-stack" id="sim2-stack">
+        <button type="button" class="encap-layer" data-layer="L5">
+          <span><span class="layer-badge layer-l5">L5</span> <span data-ar-only>التطبيقات · Application</span><span data-en-only>Application</span></span>
+          <code>Message (M)</code>
+        </button>
+        <button type="button" class="encap-layer" data-layer="L4">
+          <span><span class="layer-badge layer-l4">L4</span> <span data-ar-only>النقل · Transport</span><span data-en-only>Transport</span></span>
+          <code>+ H_t → Segment</code>
+        </button>
+        <button type="button" class="encap-layer" data-layer="L3">
+          <span><span class="layer-badge layer-l3">L3</span> <span data-ar-only>الشبكة · Network</span><span data-en-only>Network</span></span>
+          <code>+ H_n → Datagram</code>
+        </button>
+        <button type="button" class="encap-layer" data-layer="L2">
+          <span><span class="layer-badge layer-l2">L2</span> <span data-ar-only>الربط · Link</span><span data-en-only>Link</span></span>
+          <code>+ H_l → Frame</code>
+        </button>
+      </div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="sim2-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="sim2-step">
+            <span data-ar-only>الطبقة التالية ↓</span><span data-en-only>Next Layer ↓</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="sim2-reset">
+            <span data-ar-only>إعادة</span><span data-en-only>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="sim2-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: NETWORK SECURITY -->
+  <section id="sec-security" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>5. أمن الشبكات (Network Security Threats)</h2>
+      <h2 data-en-only>5. Network Security Threats</h2>
+      <span class="sheet-tag">Malware · DoS · Sniffing · Spoofing</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>البرمجيات الخبيثة (<bdi dir="ltr">Malware</bdi>) وحجب الخدمة (<bdi dir="ltr">DoS</bdi>)</h3>
+        <h3 data-en-only>Malware &amp; Denial of Service (DoS)</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Virus</bdi>:</strong> ينتشر لما تستقبل وتشغّل ملف مصاب (مثل مرفق إيميل).</li>
+          <li data-en-only><strong>Virus:</strong> self-replicating infection triggered by receiving/executing an object.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Worm</bdi>:</strong> يدخل ويشتغل من نفسه بدون ما تضغط شي.</li>
+          <li data-en-only><strong>Worm:</strong> passively received object that executes itself without user action.</li>
+          <li data-ar-only><strong><bdi dir="ltr">DoS / DDoS</bdi>:</strong> إغراق السيرفر بطلبات وهمية (غالبا عبر <bdi dir="ltr">Botnet</bdi>) عشان يتوقف عن خدمة المستخدمين الحقيقيين.</li>
+          <li data-en-only><strong>DoS / DDoS:</strong> overwhelming server/bandwidth with bogus traffic (often via a botnet) so legitimate users are blocked.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>التنصت (<bdi dir="ltr">Sniffing</bdi>) وانتحال الهوية (<bdi dir="ltr">IP Spoofing</bdi>)</h3>
+        <h3 data-en-only>Packet Sniffing &amp; IP Spoofing</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Packet Sniffing</bdi>:</strong> في الشبكات المشتركة (مثل الواي فاي)، كرت الشبكة بوضع <bdi dir="ltr">Promiscuous</bdi> يقرأ ويسجل كل الحزم اللي تمر (مثل <bdi dir="ltr">Wireshark</bdi>).</li>
+          <li data-en-only><strong>Packet Sniffing:</strong> promiscuous interface on broadcast media (Ethernet/WiFi) reads/records all passing packets (e.g., Wireshark).</li>
+          <li data-ar-only><strong><bdi dir="ltr">IP Spoofing</bdi>:</strong> إرسال حزمة بعنوان مصدر (<bdi dir="ltr">Source IP</bdi>) مزيف عشان تنتحل شخصية جهاز ثاني.</li>
+          <li data-en-only><strong>IP Spoofing:</strong> injecting packets with a forged source IP address to fake identity.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: PRACTICE MCQS -->
+  <section id="sec-practice" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>6. اختبر فهمك السريع (3 أسئلة)</h2>
+      <h2 data-en-only>6. Quick Knowledge Check (3 MCQs)</h2>
+      <span class="sheet-tag">Instant Feedback</span>
+    </div>
+
+    <div class="mcq-card" data-answer="b">
+      <div class="mcq-q">
+        <span data-ar-only>1) حزمة حجمها <bdi dir="ltr">10,000 bits</bdi> تُرسل على خط سرعته <bdi dir="ltr">10 Mbps</bdi>. كم زمن الإرسال (<bdi dir="ltr">d_trans</bdi>)؟</span>
+        <span data-en-only>1) A 10,000-bit packet is sent over a 10 Mbps link. What is the transmission delay (d_trans)?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">0.1 ms</button>
+        <button type="button" class="mcq-opt" data-opt="b">1 ms</button>
+        <button type="button" class="mcq-opt" data-opt="c">10 ms</button>
+        <button type="button" class="mcq-opt" data-opt="d">100 ms</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! d_trans = L/R = 10,000 / 10,000,000 = 0.001 s = 1 ms." data-ok-en="Correct! d_trans = L/R = 10,000 / 10^7 = 0.001 s = 1 ms." data-bad-ar="تذكّر: 10 Mbps يعني 10,000,000 bps. اقسم L/R = 10,000 / 10,000,000 = 1 ms." data-bad-en="Remember: 10 Mbps = 10^7 bps. Divide L/R = 10,000 / 10^7 = 1 ms."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="c">
+      <div class="mcq-q">
+        <span data-ar-only>2) إذا 10 اتصالات تتشارك خط رئيسي سرعته <bdi dir="ltr">100 Mbps</bdi>، وسرعة السيرفر <bdi dir="ltr">20 Mbps</bdi> والعميل <bdi dir="ltr">50 Mbps</bdi>. كم الإنتاجية لكل اتصال؟</span>
+        <span data-en-only>2) 10 connections share a 100 Mbps backbone link. Server link is 20 Mbps and client link is 50 Mbps. What is the per-connection throughput?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">20 Mbps</button>
+        <button type="button" class="mcq-opt" data-opt="b">50 Mbps</button>
+        <button type="button" class="mcq-opt" data-opt="c">10 Mbps</button>
+        <button type="button" class="mcq-opt" data-opt="d">100 Mbps</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! min(20, 50, 100/10) = min(20, 50, 10) = 10 Mbps." data-ok-en="Spot on! min(20, 50, 100/10) = min(20, 50, 10) = 10 Mbps." data-bad-ar="احسبها: min(R_s, R_c, R/N) = min(20, 50, 100/10) = 10 Mbps." data-bad-en="Compute min(R_s, R_c, R/N) = min(20, 50, 100/10) = 10 Mbps."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="a">
+      <div class="mcq-q">
+        <span data-ar-only>3) وش نوع الهجوم اللي يرسل فيه المهاجم حزمة بعنوان <bdi dir="ltr">Source IP</bdi> مزيف؟</span>
+        <span data-en-only>3) Which attack involves sending a packet with a forged Source IP address?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">IP Spoofing</button>
+        <button type="button" class="mcq-opt" data-opt="b">Packet Sniffing</button>
+        <button type="button" class="mcq-opt" data-opt="c">Worm</button>
+        <button type="button" class="mcq-opt" data-opt="d">DDoS</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح عليك! IP Spoofing هو تزوير عنوان المصدر لانتحال الهوية." data-ok-en="Correct! IP Spoofing forges the source IP address to fake identity." data-bad-ar="لا، التنصت هو Sniffing، أما تزوير عنوان المصدر اسمه IP Spoofing." data-bad-en="Nope — reading packets is sniffing; forging a source IP is IP Spoofing."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch01.js"></script>
+</body>
+</html>

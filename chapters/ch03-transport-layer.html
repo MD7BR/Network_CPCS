@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>03 · Transport Layer (UDP, rdt, TCP) — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .bit-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 0.96rem; margin-block: 6px;
+    padding: 8px 12px; border-radius: var(--r-tile); background: rgba(255,255,255,0.03);
+    border: 1px solid var(--navy-line);
+  }
+  .bit-label { min-width: 118px; color: var(--chalk-muted); font-size: 0.82rem; font-weight: 600; }
+  .bit-val { letter-spacing: 0.08em; color: var(--chalk-primary); font-weight: 600; }
+  .bit-val.hi-carry { color: var(--l3-bright); }
+  .bit-val.hi-ok { color: var(--ok-bright); }
+  .bit-val.hi-inv { color: var(--accent-bright); }
+  .nibble-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; direction: ltr; }
+  .nibble-in { width: 72px; text-align: center; letter-spacing: 0.12em; }
+  .ladder-wrap { min-width: 520px; }
+  .ladder-svg { width: 100%; height: auto; display: block; }
+  .tcp-diy-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 10px; }
+  .tcp-diy-row label { font-size: 0.86rem; color: var(--chalk-secondary); display: inline-flex; align-items: center; gap: 6px; }
+  .tcp-diy-row .stage-input { width: 110px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link active" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l4">L4 · TRANSPORT</span>
+        <span data-ar-only>الفصل 03 · طبقة النقل (<bdi dir="ltr">UDP, rdt, TCP</bdi>)</span>
+        <span data-en-only>Chapter 03 · Transport Layer (UDP, rdt, TCP)</span>
+      </div>
+      <h1 data-ar-only>طبقة النقل: من <bdi dir="ltr">UDP Checksum</bdi> إلى موثوقية <bdi dir="ltr">TCP</bdi></h1>
+      <h1 data-en-only>Transport Layer: UDP Checksum, rdt &amp; TCP Reliability</h1>
+      <p data-ar-only>طبقة الشبكة توصل البيانات بين جهاز وجهاز، أما طبقة النقل فتكمل المشوار وتوصلها للبرنامج الصحيح جوا الجهاز. هنا بنفهم التوزيع <bdi dir="ltr">Mux/Demux</bdi>، ونحسب <bdi dir="ltr">16-bit Checksum</bdi> باليد، ونمشي مع تطور <bdi dir="ltr">rdt</bdi> وصولا إلى أرقام <bdi dir="ltr">TCP Seq/ACK</bdi> والمصافحة الثلاثية.</p>
+      <p data-en-only>While the network layer delivers packets between hosts, the transport layer delivers segments between processes. Master Mux/Demux, hand-solved 16-bit Checksum, rdt 1.0–3.0, pipelining (GBN/SR), TCP Seq/ACK numbers, flow control, and the 3-way handshake.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sim-checksum">
+          <span data-ar-only>جرّب محاكي Checksum</span>
+          <span data-en-only>Try Checksum Lab</span>
+          <span class="icon-dir">→</span>
+        </a>
+        <a class="btn-secondary" href="#sim-tcp">
+          <span data-ar-only>مخطط TCP Seq/ACK</span>
+          <span data-en-only>TCP Seq/ACK Timeline</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 380 250" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="20" y="24" width="110" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="75" y="50" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Process A</text>
+        <rect x="250" y="24" width="110" height="44" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="305" y="50" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">Process B</text>
+
+        <rect x="20" y="102" width="110" height="52" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="75" y="124" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">L4 TRANSPORT</text>
+        <text x="75" y="142" text-anchor="middle" fill="#eef4fb" font-size="11">TCP / UDP</text>
+
+        <rect x="250" y="102" width="110" height="52" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="305" y="124" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">L4 TRANSPORT</text>
+        <text x="305" y="142" text-anchor="middle" fill="#eef4fb" font-size="11">TCP / UDP</text>
+
+        <line x1="130" y1="128" x2="250" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="190" y="118" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">Logical End-to-End</text>
+
+        <rect x="20" y="184" width="340" height="42" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="190" y="210" text-anchor="middle" fill="#eef4fb" font-size="12" font-weight="700">L3 NETWORK (IP) · Host-to-Host Best Effort</text>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-mux"><span class="num">01</span><span data-ar-only>التوزيع Mux/Demux</span><span data-en-only>Mux &amp; Demux</span></a>
+    <a class="section-chip" href="#sec-udp"><span class="num">02</span><span data-ar-only>UDP و Checksum</span><span data-en-only>UDP &amp; Checksum</span></a>
+    <a class="section-chip" href="#sec-rdt"><span class="num">03</span><span data-ar-only>تطور rdt والـ Pipelining</span><span data-en-only>rdt &amp; Pipelining</span></a>
+    <a class="section-chip" href="#sec-tcp"><span class="num">04</span><span data-ar-only>بروتوكول TCP والمصافحة</span><span data-en-only>TCP &amp; Handshake</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 1: MUX / DEMUX ==================== -->
+  <section class="sheet" id="sec-mux">
+    <div class="sheet-header">
+      <h2><span data-ar-only>01 · طبقة النقل مقابل الشبكة و <bdi dir="ltr">Mux/Demux</bdi></span><span data-en-only>01 · Transport vs. Network &amp; Mux/Demux</span></h2>
+      <span class="sheet-tag">L4 · PROCESS-TO-PROCESS</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>الفكرة ببساطة (تشبيه البيت والبريد)</h3>
+      <h3 data-en-only>Core Intuition (Household Analogy)</h3>
+      <p data-ar-only>تخيل بيت فيه 12 شخص يراسلون 12 شخص في بيت ثاني. شركة البريد هي <strong>طبقة الشبكة</strong> (توصل الرسالة من بيت لبيت بس). أما الشخص اللي يستلم الرسائل عند الباب ويوزعها على إخوانه جوا البيت فهو <strong>طبقة النقل</strong> (توصل الرسالة للبرنامج الصحيح عبر رقم المنفذ <bdi dir="ltr">Port</bdi>).</p>
+      <p data-en-only>Imagine 12 siblings in one house mailing letters to 12 siblings in another house. The postal service is the <strong>Network Layer</strong> (house-to-house). The sibling who collects and distributes letters to each person inside is the <strong>Transport Layer</strong> (process-to-process via port numbers).</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>توزيع <bdi dir="ltr">UDP</bdi> (ثنائي: 2-Tuple)</span><span data-en-only>Connectionless Demux: UDP (2-Tuple)</span></h3>
+        <ul>
+          <li data-ar-only>السوكيت في <bdi dir="ltr">UDP</bdi> يتعرف فقط بـ <strong>ثنائي</strong>: <code>(Dest IP, Dest Port)</code>.</li>
+          <li data-en-only>A UDP socket is identified strictly by a <strong>2-tuple</strong>: <code>(Dest IP, Dest Port)</code>.</li>
+          <li data-ar-only>يعني لو جهازين مختلفين أرسلوا لنفس الـ <bdi dir="ltr">IP</bdi> ونفس الـ <bdi dir="ltr">Dest Port</bdi>، الاثنين يدخلون على <strong>نفس السوكيت</strong>!</li>
+          <li data-en-only>Two UDP segments from different source IPs/ports with the same destination IP &amp; port go to the <strong>same socket</strong>.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>توزيع <bdi dir="ltr">TCP</bdi> (رباعي: 4-Tuple)</span><span data-en-only>Connection-Oriented Demux: TCP (4-Tuple)</span></h3>
+        <ul>
+          <li data-ar-only>السوكيت في <bdi dir="ltr">TCP</bdi> يتعرف بـ <strong>رباعي كامل</strong>: <code>(Src IP, Src Port, Dest IP, Dest Port)</code>.</li>
+          <li data-en-only>A TCP socket is identified by a full <strong>4-tuple</strong>: <code>(Src IP, Src Port, Dest IP, Dest Port)</code>.</li>
+          <li data-ar-only>عشان كذا سيرفر ويب واحد على منفذ <code>80</code> يقدر يفتح سوكيت مستقل لكل عميل متصل في نفس اللحظة.</li>
+          <li data-en-only>This allows a web server on port <code>80</code> to maintain a dedicated socket for every simultaneous client.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: UDP & CHECKSUM ==================== -->
+  <section class="sheet" id="sec-udp">
+    <div class="sheet-header">
+      <h2><span data-ar-only>02 · بروتوكول <bdi dir="ltr">UDP</bdi> وحساب <bdi dir="ltr">16-Bit Checksum</bdi></span><span data-en-only>02 · UDP Segment Header &amp; 16-Bit Checksum</span></h2>
+      <span class="sheet-tag">8-BYTE HEADER · WRAPAROUND</span>
+    </div>
+
+    <p data-ar-only><bdi dir="ltr">UDP</bdi> بروتوكول خفيف بدون اتصال (<bdi dir="ltr">Connectionless</bdi>) وبدون مصافحة؛ الهيدر حقه صغير جدا: <strong>8 بايت فقط</strong> (4 حقول، كل حقل 16 بت). مناسب للبث المباشر و <bdi dir="ltr">DNS</bdi> لأن ما فيه تأخير إعداد اتصال.</p>
+    <p data-en-only>UDP is a lightweight, connectionless, no-frills transport protocol with only an <strong>8-byte header</strong> (four 16-bit fields). Ideal for DNS and real-time streaming where handshake delay is unwanted.</p>
+
+    <div class="byte-ruler" aria-label="UDP 32-bit header layout">
+      <div class="br-field" style="grid-column: span 16; background: #064e3b;">Source Port (16 bits)</div>
+      <div class="br-field" style="grid-column: span 16; background: #064e3b;">Dest Port (16 bits)</div>
+      <div class="br-field" style="grid-column: span 16;">Length (16 bits · header + data)</div>
+      <div class="br-field" style="grid-column: span 16; background: #1e3a8a;">Checksum (16 bits · 1's complement)</div>
+      <div class="br-field" style="grid-column: span 32; background: var(--navy-950); color: var(--chalk-muted);">Application Data (Payload)</div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>خطوات حساب 16-Bit Internet Checksum باليد</div>
+      <div class="formula-title" data-en-only>Hand-Solved 16-Bit Internet Checksum Steps</div>
+      <math display="block">
+        <mtext>Checksum</mtext><mo>=</mo><mo>¬</mo>
+        <mo>(</mo>
+        <msub><mi class="term-tip" data-tip-ar="الكلمة الأولى بطول 16 بت" data-tip-en="First 16-bit binary word">W</mi><mn>1</mn></msub>
+        <msub><mo>+</mo><mtext>wrap</mtext></msub>
+        <msub><mi class="term-tip" data-tip-ar="الكلمة الثانية بطول 16 بت" data-tip-en="Second 16-bit binary word">W</mi><mn>2</mn></msub>
+        <mo>)</mo>
+      </math>
+      <div class="symbol-key">
+        <div><strong data-ar-only>1. الجمع الثنائي:</strong><strong data-en-only>1. Binary Addition:</strong> <span data-ar-only>اجمع الكلمتين (16 بت).</span><span data-en-only>Add the two 16-bit words.</span></div>
+        <div><strong data-ar-only>2. لفّ البت الفائض (Wrap-around):</strong><strong data-en-only>2. Wrap-around Carry:</strong> <span data-ar-only>لو طلع حمل في البت الـ 17، أضفه للخانة الأولى يمين.</span><span data-en-only>If bit 17 overflows, add that 1 back to the LSB.</span></div>
+        <div><strong data-ar-only>3. المتمم الأحادي (1's Complement):</strong><strong data-en-only>3. 1's Complement:</strong> <span data-ar-only>اقلب كل <code>0</code> إلى <code>1</code> وكل <code>1</code> إلى <code>0</code>.</span><span data-en-only>Flip every <code>0</code> to <code>1</code> and <code>1</code> to <code>0</code>.</span></div>
+      </div>
+    </div>
+
+    <!-- SIMULATOR 1: 16-BIT CHECKSUM WORKBENCH -->
+    <div class="kinetic-stage" id="sim-checksum">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي 1 · ورشة حساب <bdi dir="ltr">16-Bit Internet Checksum</bdi> باليد</div>
+          <div class="stage-title" data-en-only>Simulator 1 · Hand-Solved 16-Bit Internet Checksum Workbench</div>
+          <div class="stage-subtitle" data-ar-only>شاهد خطوات الجمع والـ Wrap-around والقلب، أو احسب الـ Checksum بيدك</div>
+          <div class="stage-subtitle" data-en-only>Step through binary addition, wrap-around carry, and 1's complement — or solve it yourself</div>
+        </div>
+        <div class="mode-chooser" role="group">
+          <button type="button" class="mode-btn active" data-cs-mode="demo"><span data-ar-only>ورّني أول</span><span data-en-only>Demo</span></button>
+          <button type="button" class="mode-btn" data-cs-mode="diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>DIY</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport" id="cs-viewport"></div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="cs-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="cs-step-btn"><span data-ar-only>الخطوة التالية</span><span data-en-only>Next Step</span></button>
+          <button type="button" class="ctrl-btn" id="cs-reset-btn"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+        </div>
+        <div class="ctrl-group" id="cs-diy-ctrls" hidden>
+          <button type="button" class="ctrl-btn primary" id="cs-check-btn"><span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span></button>
+          <button type="button" class="ctrl-btn" id="cs-reveal-btn"><span data-ar-only>اكشف الحل</span><span data-en-only>Reveal</span></button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="cs-rand-btn">🎲 <span data-ar-only>كلمات عشوائية</span><span data-en-only>Random Words</span></button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="cs-status"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: RDT & PIPELINING ==================== -->
+  <section class="sheet" id="sec-rdt">
+    <div class="sheet-header">
+      <h2><span data-ar-only>03 · تطور النقل الموثوق <bdi dir="ltr">rdt 1.0 → 3.0</bdi> والـ <bdi dir="ltr">Pipelining</bdi></span><span data-en-only>03 · Reliable Data Transfer (rdt 1.0 → 3.0) &amp; Pipelining</span></h2>
+      <span class="sheet-tag">STOP-AND-WAIT · GBN · SR</span>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>الإصدار</span><span data-en-only>Version</span></th>
+          <th><span data-ar-only>مشكلة القناة</span><span data-en-only>Channel Assumption</span></th>
+          <th><span data-ar-only>الآلية المضافة</span><span data-en-only>New Mechanism Added</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>rdt 1.0</code></td><td data-ar-only>قناة مثالية (لا أخطاء ولا فقد)</td><td data-en-only>Perfect channel (no errors, no loss)</td><td data-ar-only>إرسال واستقبال مباشر فقط</td><td data-en-only>Simple send &amp; receive</td></tr>
+        <tr><td><code>rdt 2.0</code></td><td data-ar-only>أخطاء في البتات (<bdi dir="ltr">Bit Errors</bdi>)</td><td data-en-only>Bit errors only</td><td data-ar-only><bdi dir="ltr">Checksum + ACK/NAK</bdi> + إعادة إرسال</td><td data-en-only>Checksum + ACK/NAK + retransmission</td></tr>
+        <tr><td><code>rdt 2.1</code></td><td data-ar-only>تلف رسائل الـ <bdi dir="ltr">ACK/NAK</bdi> نفسها</td><td data-en-only>Corrupted ACK/NAK</td><td data-ar-only>أرقام تسلسل <code>0, 1</code> لمنع التكرار</td><td data-en-only>Sequence numbers <code>0, 1</code> to detect duplicates</td></tr>
+        <tr><td><code>rdt 2.2</code></td><td data-ar-only>الاستغناء عن <bdi dir="ltr">NAK</bdi></td><td data-en-only>NAK-free protocol</td><td data-ar-only><bdi dir="ltr">ACK</bdi> مكرر لآخر حزمة سليمة يقوم مقام <bdi dir="ltr">NAK</bdi></td><td data-en-only>Duplicate ACK for last good packet replaces NAK</td></tr>
+        <tr><td><code>rdt 3.0</code></td><td data-ar-only>أخطاء بتات + <strong>فقدان الحزم</strong> (<bdi dir="ltr">Loss</bdi>)</td><td data-en-only>Bit errors + <strong>Packet Loss</strong></td><td data-ar-only><strong>مؤقت عد تنازلي (<bdi dir="ltr">Countdown Timer</bdi>)</strong> + <bdi dir="ltr">Timeout</bdi></td><td data-en-only><strong>Countdown Timer</strong> + retransmit on timeout</td></tr>
+      </tbody>
+    </table>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>استغلال المرسل في Stop-and-Wait (ليش نحتاج Pipelining؟)</div>
+      <div class="formula-title" data-en-only>Stop-and-Wait Sender Utilization (Why We Need Pipelining)</div>
+      <math display="block">
+        <msub><mi class="term-tip" data-tip-ar="نسبة الوقت اللي المرسل مشغول فيه فعليا بالإرسال" data-tip-en="Fraction of time the sender is busy transmitting">U</mi><mtext>sender</mtext></msub>
+        <mo>=</mo>
+        <mfrac>
+          <mrow><mi class="term-tip" data-tip-ar="حجم الحزمة بالبت" data-tip-en="Packet length in bits">L</mi><mo>/</mo><mi class="term-tip" data-tip-ar="سرعة الرابط بالبت/ثانية" data-tip-en="Link transmission rate in bps">R</mi></mrow>
+          <mrow><mtext class="term-tip" data-tip-ar="زمن الذهاب والعودة (Round-Trip Time)" data-tip-en="Round-Trip Time">RTT</mtext><mo>+</mo><mi>L</mi><mo>/</mo><mi>R</mi></mrow>
+        </mfrac>
+      </math>
+      <div class="symbol-key">
+        <div><strong data-ar-only>مثال سريع:</strong><strong data-en-only>Quick Example:</strong> <span data-ar-only>لو <bdi dir="ltr">L/R = 0.008 ms</bdi> و <bdi dir="ltr">RTT = 30 ms</bdi>، فالكفاءة <code>0.027%</code> فقط! الـ <bdi dir="ltr">Pipelining</bdi> يضاعفها بإرسال <bdi dir="ltr">N</bdi> حزمة بدون انتظار.</span><span data-en-only>With <code>L/R = 0.008 ms</code> and <code>RTT = 30 ms</code>, utilization is only <code>0.027%</code>! Pipelining sends <code>N</code> in-flight packets to boost it.</span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only><bdi dir="ltr">Go-Back-N (GBN)</bdi></span><span data-en-only>Go-Back-N (GBN)</span></h3>
+        <ul>
+          <li data-ar-only><bdi dir="ltr">ACK</bdi> <strong>تراكمي (<bdi dir="ltr">Cumulative</bdi>)</strong>: يعني استلمت كل شي لين الرقم <bdi dir="ltr">n</bdi>.</li>
+          <li data-en-only><strong>Cumulative ACK</strong>: confirms all packets up to sequence number <code>n</code>.</li>
+          <li data-ar-only>مؤقت واحد فقط لأقدم حزمة غير مؤكدة؛ وعند الـ <bdi dir="ltr">Timeout</bdi> يعيد إرسال <strong>النافذة كلها</strong> من <bdi dir="ltr">n</bdi> وطالع.</li>
+          <li data-en-only>Single timer for oldest unACKed packet; timeout retransmits <strong>all</strong> unACKed packets in the window.</li>
+          <li data-ar-only>المستقبل يرمي أي حزمة تصل خارج الترتيب (<bdi dir="ltr">No Receiver Buffer</bdi>).</li>
+          <li data-en-only>Receiver discards out-of-order packets (no receiver buffering).</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only><bdi dir="ltr">Selective Repeat (SR)</bdi></span><span data-en-only>Selective Repeat (SR)</span></h3>
+        <ul>
+          <li data-ar-only><bdi dir="ltr">ACK</bdi> <strong>فردي (<bdi dir="ltr">Individual</bdi>)</strong> لكل حزمة وصلت سليمة.</li>
+          <li data-en-only><strong>Individual ACK</strong> for each correctly received packet.</li>
+          <li data-ar-only>مؤقت مستقل لكل حزمة غير مؤكدة؛ ويعيد إرسال <strong>الحزمة المفقودة فقط</strong>.</li>
+          <li data-en-only>Per-packet timer; timeout retransmits <strong>only</strong> the timed-out packet.</li>
+          <li data-ar-only>المستقبل يخزن الحزم اللي وصلت بدري (<bdi dir="ltr">Receiver Buffer</bdi>) لين تصل الحزمة الناقصة.</li>
+          <li data-en-only>Receiver buffers out-of-order packets for in-order delivery later.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: TCP ==================== -->
+  <section class="sheet" id="sec-tcp">
+    <div class="sheet-header">
+      <h2><span data-ar-only>04 · بروتوكول <bdi dir="ltr">TCP</bdi>: الهيدر، <bdi dir="ltr">Seq/ACK</bdi>، التحكم بالتدفق، والمصافحة</span><span data-en-only>04 · TCP: Segment Header, Seq/ACK, Flow Control &amp; Handshake</span></h2>
+      <span class="sheet-tag">20-BYTE HEADER · CUMULATIVE ACK</span>
+    </div>
+
+    <div class="byte-ruler" aria-label="TCP 32-bit header layout">
+      <div class="br-field" style="grid-column: span 16; background: #064e3b;">Source Port (16)</div>
+      <div class="br-field" style="grid-column: span 16; background: #064e3b;">Dest Port (16)</div>
+      <div class="br-field" style="grid-column: span 32; background: #1e3a8a;">Sequence Number (32 bits · 1st byte in segment)</div>
+      <div class="br-field" style="grid-column: span 32; background: #1e3a8a;">Acknowledgement Number (32 bits · next expected byte)</div>
+      <div class="br-field" style="grid-column: span 4;">HL</div>
+      <div class="br-field" style="grid-column: span 6;">Unused</div>
+      <div class="br-field" style="grid-column: span 6; background: #78350f;">Flags (ACK,SYN,FIN)</div>
+      <div class="br-field" style="grid-column: span 16; background: #312e81;">Receive Window · rwnd (16)</div>
+      <div class="br-field" style="grid-column: span 16;">Checksum (16)</div>
+      <div class="br-field" style="grid-column: span 16;">Urgent Ptr (16)</div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>أرقام <bdi dir="ltr">Seq</bdi> و <bdi dir="ltr">ACK</bdi> وإعادة الإرسال السريع</span><span data-en-only>Seq/ACK Numbers &amp; Fast Retransmit</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Seq</bdi>:</strong> رقم أول بايت في بيانات هذه القطعة (مثلا <code>Seq=92</code> وفيها <code>8 bytes</code> ← البايتات 92..99).</li>
+          <li data-en-only><strong>Seq:</strong> byte-stream number of the first byte in the segment's data.</li>
+          <li data-ar-only><strong><bdi dir="ltr">ACK</bdi>:</strong> رقم <strong>البايت التالي المتوقع</strong> من الطرف الآخر (الرد على المثال فوق يكون <code>ACK=100</code>).</li>
+          <li data-en-only><strong>ACK:</strong> sequence number of the <strong>next byte expected</strong> from the other side (cumulative).</li>
+          <li data-ar-only><strong><bdi dir="ltr">Fast Retransmit</bdi>:</strong> إذا استلم المرسل <strong>3 <bdi dir="ltr">Duplicate ACKs</bdi></strong> لنفس البيانات، يعيد إرسال القطعة المفقودة فورا بدون ما ينتظر الـ <bdi dir="ltr">Timeout</bdi>.</li>
+          <li data-en-only><strong>Fast Retransmit:</strong> receiving <strong>3 duplicate ACKs</strong> triggers immediate retransmission before the timer expires.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>التحكم بالتدفق (<bdi dir="ltr">Flow Control</bdi>) والمصافحة</span><span data-en-only>Flow Control (rwnd) &amp; Connection Lifecycle</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Flow Control</bdi>:</strong> المستقبل يعلن عن المساحة الفاضية في مخزنه عبر <code>rwnd</code>، والمرسل يلتزم بـ: <code>LastByteSent - LastByteAcked ≤ rwnd</code>.</li>
+          <li data-en-only><strong>Flow Control:</strong> receiver advertises free buffer space via <code>rwnd</code> so sender never overflows it.</li>
+          <li data-ar-only><strong>المصافحة الثلاثية (<bdi dir="ltr">3-Way Handshake</bdi>):</strong> <code>SYN(Seq=x)</code> ← <code>SYNACK(Seq=y, ACK=x+1)</code> ← <code>ACK(Seq=x+1, ACK=y+1)</code>.</li>
+          <li data-en-only><strong>3-Way Handshake:</strong> <code>SYN(Seq=x)</code> → <code>SYNACK(Seq=y, ACK=x+1)</code> → <code>ACK(Seq=x+1, ACK=y+1)</code>.</li>
+          <li data-ar-only><strong>إنهاء الاتصال (<bdi dir="ltr">Teardown</bdi>):</strong> كل طرف يرسل <code>FIN</code> ويستلم عليه <code>ACK</code> لإغلاق الاتجاهين بأمان.</li>
+          <li data-en-only><strong>Teardown:</strong> each side sends <code>FIN</code> and receives <code>ACK</code> to close both directions cleanly.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SIMULATOR 2: TCP SEQ/ACK & 3-WAY HANDSHAKE TIMELINE -->
+    <div class="kinetic-stage" id="sim-tcp">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي 2 · مخطط <bdi dir="ltr">TCP 3-Way Handshake</bdi> وحساب <bdi dir="ltr">Seq/ACK</bdi></div>
+          <div class="stage-title" data-en-only>Simulator 2 · TCP 3-Way Handshake &amp; Seq/ACK Timeline</div>
+          <div class="stage-subtitle" data-ar-only>تتبع المصافحة وتبادل البيانات خطوة بخطوة، أو احسب أرقام Seq و ACK التالية بنفسك</div>
+          <div class="stage-subtitle" data-en-only>Animate the handshake and data exchange, or compute the next Seq &amp; ACK numbers yourself</div>
+        </div>
+        <div class="mode-chooser" role="group">
+          <button type="button" class="mode-btn active" data-tcp-mode="demo"><span data-ar-only>ورّني أول</span><span data-en-only>Demo</span></button>
+          <button type="button" class="mode-btn" data-tcp-mode="diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>DIY</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport" id="tcp-viewport"></div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="tcp-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="tcp-step-btn"><span data-ar-only>الرسالة التالية</span><span data-en-only>Next Segment</span></button>
+          <button type="button" class="ctrl-btn" id="tcp-reset-btn"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+        </div>
+        <div class="ctrl-group" id="tcp-diy-ctrls" hidden>
+          <button type="button" class="ctrl-btn primary" id="tcp-check-btn"><span data-ar-only>تحقق من Seq/ACK</span><span data-en-only>Check Seq/ACK</span></button>
+          <button type="button" class="ctrl-btn" id="tcp-reveal-btn"><span data-ar-only>اكشف الحل</span><span data-en-only>Reveal</span></button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="tcp-rand-btn">🎲 <span data-ar-only>أرقام عشوائية</span><span data-en-only>Random Numbers</span></button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="tcp-status"></div>
+    </div>
+
+    <details class="derive-box">
+      <summary><span data-ar-only>تنبيه اختبار مهم: ليش <bdi dir="ltr">3.5.3</bdi> و <bdi dir="ltr">3.6</bdi> ما هم هنا؟</span><span data-en-only>Exam Scope Note: What Is Excluded</span></summary>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-ar-only>حسب نطاق المقرر، معادلات <bdi dir="ltr">EstimatedRTT / DevRTT (3.5.3)</bdi> والتحكم بالازدحام <bdi dir="ltr">TCP Congestion Control (3.6)</bdi> غير داخلة. ركّز على <bdi dir="ltr">Mux/Demux</bdi>، <bdi dir="ltr">UDP Checksum</bdi>، <bdi dir="ltr">rdt</bdi>، <bdi dir="ltr">Seq/ACK</bdi>، <bdi dir="ltr">Fast Retransmit</bdi>، <bdi dir="ltr">rwnd</bdi>، و <bdi dir="ltr">3-Way Handshake</bdi>.</p>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-en-only>Per the course scope, RTT/timeout estimation (3.5.3) and TCP Congestion Control (3.6) are excluded. Focus on Mux/Demux, 16-bit Checksum, rdt 1.0–3.0, GBN/SR, TCP Seq/ACK, Fast Retransmit, rwnd, and 3-way handshake.</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 5: MCQS ==================== -->
+  <section class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2><span data-ar-only>05 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>05 · Quick Self-Check (3 MCQs)</span></h2>
+      <span class="sheet-tag">INSTANT FEEDBACK</span>
+    </div>
+
+    <div class="mcq-card" data-mcq="q1" data-ans="b">
+      <div class="mcq-q" data-ar-only>1. وصلت قطعتين <bdi dir="ltr">UDP</bdi> من جهازين مختلفين إلى نفس السيرفر على نفس المنفذ <bdi dir="ltr">Dest Port = 53</bdi>. وين تروح القطعتين؟</div>
+      <div class="mcq-q" data-en-only>1. Two UDP segments arrive from different hosts to the same server on Dest Port 53. Where are they directed?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>كل قطعة تروح لسوكيت مختلف</span><span data-en-only>Two different sockets</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>نفس السوكيت لأن <bdi dir="ltr">UDP</bdi> يعتمد على <bdi dir="ltr">(Dest IP, Dest Port)</bdi></span><span data-en-only>The same socket (UDP uses 2-tuple Dest IP, Dest Port)</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>السيرفر يرفض الثانية بـ <bdi dir="ltr">RST</bdi></span><span data-en-only>Server drops the second with RST</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! UDP يوزع بالثنائي (Dest IP, Dest Port) فقط، بعكس TCP اللي يستخدم الرباعي." data-ok-en="Correct! UDP demultiplexes using only the 2-tuple (Dest IP, Dest Port)." data-bad-ar="راجع الفرق بين UDP (ثنائي) و TCP (رباعي) — في UDP يدخلون على نفس السوكيت." data-bad-en="Remember: UDP uses only (Dest IP, Dest Port), so both go to the same socket."></div>
+    </div>
+
+    <div class="mcq-card" data-mcq="q2" data-ans="c">
+      <div class="mcq-q" data-ar-only>2. أرسل العميل قطعة <bdi dir="ltr">TCP</bdi> فيها <code>Seq = 120</code> وحجم البيانات <code>40 bytes</code>. وش رقم الـ <code>ACK</code> اللي بيرده السيرفر لو وصلت سليمة؟</div>
+      <div class="mcq-q" data-en-only>2. A client sends a TCP segment with <code>Seq = 120</code> and <code>40 bytes</code> of payload. What <code>ACK</code> number does the server reply with?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><code>ACK = 121</code></button>
+        <button type="button" class="mcq-opt" data-opt="b"><code>ACK = 159</code></button>
+        <button type="button" class="mcq-opt" data-opt="c"><code>ACK = 160</code></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! البايتات المرسلة هي 120..159، إذن البايت التالي المتوقع هو 120 + 40 = 160." data-ok-en="Spot on! Bytes 120..159 were received, so the next expected byte is 120 + 40 = 160." data-bad-ar="الـ ACK هو رقم البايت التالي المتوقع: Seq + DataLength = 120 + 40 = 160." data-bad-en="ACK is the next expected byte: Seq + Length = 120 + 40 = 160."></div>
+    </div>
+
+    <div class="mcq-card" data-mcq="q3" data-ans="a">
+      <div class="mcq-q" data-ar-only>3. متى يفعّل <bdi dir="ltr">TCP</bdi> آلية إعادة الإرسال السريع (<bdi dir="ltr">Fast Retransmit</bdi>)؟</div>
+      <div class="mcq-q" data-en-only>3. When does TCP trigger Fast Retransmit?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>عند استلام 3 <bdi dir="ltr">Duplicate ACKs</bdi> لنفس البيانات</span><span data-en-only>Upon receiving 3 duplicate ACKs for the same data</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>عند انتهاء مؤقت الـ <bdi dir="ltr">Timeout</bdi> فقط</span><span data-en-only>Only when the countdown timer expires</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>عندما تصبح <code>rwnd = 0</code></span><span data-en-only>When <code>rwnd = 0</code></span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! 3 Duplicate ACKs تعني إن القطعة اللي بعدها غالبا ضاعت، فيعيد إرسالها قبل الـ Timeout." data-ok-en="Correct! 3 duplicate ACKs signal a likely lost segment, triggering immediate retransmission." data-bad-ar="إعادة الإرسال السريع تصير قبل الـ Timeout بمجرد وصول 3 Duplicate ACKs." data-bad-en="Fast Retransmit fires before timeout as soon as 3 duplicate ACKs arrive."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch03.js"></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ch 05 · Network Control Plane (LS, DV, RIP, OSPF) — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .route-svg { width: 100%; max-width: 640px; height: auto; display: block; margin-inline: auto; }
+  .node-circle { transition: fill 200ms ease, stroke 200ms ease; cursor: pointer; }
+  .edge-line { transition: stroke 200ms ease, stroke-width 200ms ease; }
+  .edge-lbl { font-family: var(--font-mono); font-size: 13px; font-weight: 700; fill: #fbbf24; }
+  .node-lbl { font-family: var(--font-mono); font-size: 16px; font-weight: 700; fill: #eef4fb; pointer-events: none; }
+  .algo-tabs { display: inline-flex; gap: 6px; margin-block-end: 10px; }
+  .diy-box { background: var(--navy-800); border: 1px solid var(--navy-line); border-radius: var(--r-ctrl); padding: 14px; margin-block-start: 12px; }
+  .diy-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block: 8px; }
+  .node-pick-btn {
+    cursor: pointer; min-width: 44px; min-height: 40px; border-radius: var(--r-ctrl);
+    border: 1px solid var(--navy-line); background: var(--navy-950); color: var(--chalk-primary);
+    font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem;
+  }
+  .node-pick-btn.selected { border-color: var(--accent-bright); background: rgba(56, 189, 248, 0.2); color: var(--accent-bright); }
+  .node-pick-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .cell-locked { background: rgba(52, 211, 153, 0.16) !important; color: var(--ok-bright) !important; font-weight: 700; }
+  .cell-active { background: rgba(251, 191, 36, 0.18) !important; color: var(--l3-bright) !important; font-weight: 700; }
+  .inp-ok { border-color: var(--ok-bright) !important; background: rgba(52, 211, 153, 0.12) !important; }
+  .inp-bad { border-color: var(--err-bright) !important; background: rgba(248, 113, 113, 0.14) !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link active" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l3">L3 · NETWORK CONTROL PLANE</span>
+        <span data-ar-only>الفصل 05 · خوارزميات التوجيه</span>
+        <span data-en-only>Chapter 05 · Routing Algorithms</span>
+      </div>
+      <h1 data-ar-only>طبقة التحكم والتوجيه: <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">Bellman-Ford</bdi></h1>
+      <h1 data-en-only>Network Control Plane: Link-State &amp; Distance Vector</h1>
+      <p data-ar-only>كيف تقرر الراوترات أرخص مسار عبر الشبكة؟ نقارن بين التوجيه التقليدي <bdi dir="ltr">Per-Router</bdi> و <bdi dir="ltr">SDN</bdi>، ثم نطبق خوارزمية <bdi dir="ltr">Dijkstra (LS)</bdi> ومعادلة <bdi dir="ltr">Bellman-Ford (DV)</bdi> خطوة بخطوة، ونختم بمقارنة <bdi dir="ltr">RIP</bdi> مع <bdi dir="ltr">OSPF</bdi>.</p>
+      <p data-en-only>Learn how routers compute least-cost paths across the network: Per-Router vs SDN control plane, graph abstraction, Dijkstra's Link-State algorithm, Bellman-Ford Distance Vector, and RIP vs OSPF.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-sim">
+          <span data-ar-only>افتح محاكي التوجيه التفاعلي</span>
+          <span data-en-only>Launch Routing Simulator</span>
+          <span class="icon-dir">→</span>
+        </a>
+        <a class="btn-secondary" href="#sec-practice">
+          <span data-ar-only>اختبر فهمك (3 أسئلة)</span>
+          <span data-en-only>Quick Check (3 MCQs)</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <line x1="60" y1="110" x2="150" y2="45" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="60" y1="110" x2="150" y2="175" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="150" y1="45" x2="150" y2="175" stroke="#64748b" stroke-width="2"/>
+        <line x1="150" y1="45" x2="275" y2="75" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="150" y1="175" x2="275" y2="155" stroke="#64748b" stroke-width="2"/>
+        <line x1="275" y1="75" x2="275" y2="155" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="60" cy="110" r="20" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
+        <text x="60" y="115" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">u</text>
+        <circle cx="150" cy="45" r="20" fill="#192a45" stroke="#fbbf24" stroke-width="2"/>
+        <text x="150" y="50" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">v</text>
+        <circle cx="150" cy="175" r="20" fill="#192a45" stroke="#38bdf8" stroke-width="2"/>
+        <text x="150" y="180" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">x</text>
+        <circle cx="275" cy="75" r="20" fill="#192a45" stroke="#fbbf24" stroke-width="2"/>
+        <text x="275" y="80" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">w</text>
+        <circle cx="275" cy="155" r="20" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+        <text x="275" y="160" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">y</text>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-sdn"><span class="num">01</span><span data-ar-only>Per-Router و SDN</span><span data-en-only>Per-Router vs SDN</span></a>
+    <a class="section-chip" href="#sec-graph"><span class="num">02</span><span data-ar-only>تمثيل الشبكة والتصنيف</span><span data-en-only>Graph &amp; Taxonomy</span></a>
+    <a class="section-chip" href="#sec-ls-dv"><span class="num">03</span><span data-ar-only>Dijkstra و Bellman-Ford</span><span data-en-only>LS &amp; DV Equations</span></a>
+    <a class="section-chip" href="#sec-sim"><span class="num">04</span><span data-ar-only>محاكي التوجيه التفاعلي</span><span data-en-only>LS / DV Lab</span></a>
+    <a class="section-chip" href="#sec-rip-ospf"><span class="num">05</span><span data-ar-only>RIP مقابل OSPF</span><span data-en-only>RIP vs OSPF</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+  </nav>
+
+  <!-- SECTION 1: Per-Router vs SDN -->
+  <section class="sheet" id="sec-sdn">
+    <div class="sheet-header">
+      <h2><span data-ar-only>1. طريقتان لبناء طبقة التحكم (<bdi dir="ltr">Control Plane</bdi>)</span><span data-en-only>1. Two Approaches to the Control Plane</span></h2>
+      <span class="sheet-tag">CONTROL PLANE ARCHITECTURE</span>
+    </div>
+    <div class="intuition-panel">
+      <h3 data-ar-only>الفرق الأساسي ببساطة</h3>
+      <h3 data-en-only>Core Intuition</h3>
+      <p data-ar-only>في طبقة البيانات (<bdi dir="ltr">Data Plane</bdi>) الراوتر بس ينفذ التمرير (<bdi dir="ltr">Forwarding</bdi>) بسرعة. أما طبقة التحكم (<bdi dir="ltr">Control Plane</bdi>) فهي العقل اللي يحسب المسارات (<bdi dir="ltr">Routing</bdi>) ويعبي جداول التمرير.</p>
+      <p data-en-only>The Data Plane performs fast local forwarding per router, while the Control Plane computes end-to-end routes and populates each router's forwarding table.</p>
+    </div>
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>التوجيه التقليدي (<bdi dir="ltr">Per-Router Control Plane</bdi>)</span><span data-en-only>Per-Router Control Plane (Traditional)</span></h3>
+        <ul>
+          <li data-ar-only>كل راوتر يشغّل خوارزمية التوجيه داخله ويتواصل مع باقي الراوترات.</li>
+          <li data-en-only>Each router runs its own routing algorithm component and exchanges messages with peers.</li>
+          <li data-ar-only>كل راوتر يحسب جدول التمرير الخاص فيه محليا.</li>
+          <li data-en-only>Each router independently computes and installs its local forwarding table.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>الشبكات المعرفة بالبرمجيات (<bdi dir="ltr">SDN Control Plane</bdi>)</span><span data-en-only>Software-Defined Networking (SDN)</span></h3>
+        <ul>
+          <li data-ar-only>متحكم مركزي منطقيا (<bdi dir="ltr">Remote Controller</bdi>) يحسب الجداول لكل الراوترات.</li>
+          <li data-en-only>A logically centralized remote controller computes forwarding tables for all routers.</li>
+          <li data-ar-only>يرسل الجداول لوكلاء التحكم (<bdi dir="ltr">Control Agents — CA</bdi>) داخل كل راوتر عشان يركبها في طبقة البيانات.</li>
+          <li data-en-only>Installs tables into routers via Control Agents (CA); routers focus solely on forwarding.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Graph Abstraction & Classification -->
+  <section class="sheet" id="sec-graph">
+    <div class="sheet-header">
+      <h2><span data-ar-only>2. تمثيل الشبكة كرسم بياني وتصنيف الخوارزميات</span><span data-en-only>2. Graph Abstraction &amp; Routing Classification</span></h2>
+      <span class="sheet-tag">GRAPH G = (N, E)</span>
+    </div>
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>تكلفة المسار (<bdi dir="ltr">Path Cost</bdi>) في الرسم البياني <bdi dir="ltr">G = (N, E)</bdi></div>
+      <div class="formula-title" data-en-only>Path Cost in Graph G = (N, E)</div>
+      <div class="formula-math">
+        <math display="block">
+          <mtext>cost</mtext><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>p</mi></msub><mo>)</mo>
+          <mo>=</mo>
+          <mi class="term-tip" data-tip-ar="تكلفة الوصلة المباشرة بين عقدتين (تساوي ما لا نهاية إذا ما بينهم وصلة مباشرة)" data-tip-en="Direct link cost between two nodes (∞ if not directly connected)">c</mi><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>)</mo>
+          <mo>+</mo>
+          <mi>c</mi><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>)</mo>
+          <mo>+</mo><mo>⋯</mo><mo>+</mo>
+          <mi>c</mi><mo>(</mo><msub><mi>x</mi><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>x</mi><mi>p</mi></msub><mo>)</mo>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>N</code>: <span data-ar-only>مجموعة الراوترات (العقد)</span><span data-en-only>Set of routers (nodes)</span></div>
+        <div><code>E</code>: <span data-ar-only>مجموعة الوصلات بين الراوترات</span><span data-en-only>Set of links (edges)</span></div>
+        <div><code>c(a,b)</code>: <span data-ar-only>تكلفة الوصلة (قد تكون 1، أو عكس السرعة، أو حسب الازدحام)</span><span data-en-only>Link cost (1, inverse bandwidth, or congestion)</span></div>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>معيار التصنيف</span><span data-en-only>Dimension</span></th>
+          <th><span data-ar-only>النوع الأول</span><span data-en-only>Type A</span></th>
+          <th><span data-ar-only>النوع الثاني</span><span data-en-only>Type B</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><span data-ar-only>نطاق المعلومات</span><span data-en-only>Information Scope</span></strong></td>
+          <td><span data-ar-only><strong>شامل (<bdi dir="ltr">Global / Link-State</bdi>):</strong> كل راوتر يعرف خريطة الشبكة كاملة وتكلفة كل الوصلات عبر البث (<bdi dir="ltr">Link-State Broadcast</bdi>).</span><span data-en-only><strong>Global (Link-State):</strong> Every router knows the complete topology and all link costs via broadcast.</span></td>
+          <td><span data-ar-only><strong>لامركزي (<bdi dir="ltr">Decentralized / Distance Vector</bdi>):</strong> كل راوتر يعرف جيرانه المباشرين بس، ويتبادل معهم جداول المسافات بالتكرار.</span><span data-en-only><strong>Decentralized (Distance Vector):</strong> Routers only know direct neighbors and iteratively exchange distance vectors.</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>سرعة تغير المسارات</span><span data-en-only>Rate of Change</span></strong></td>
+          <td><span data-ar-only><strong>ثابت (<bdi dir="ltr">Static</bdi>):</strong> المسارات تتغير ببطء مع الوقت (غالبا بتدخل يدوي).</span><span data-en-only><strong>Static:</strong> Routes change slowly over time.</span></td>
+          <td><span data-ar-only><strong>ديناميكي (<bdi dir="ltr">Dynamic</bdi>):</strong> المسارات تتحدث بسرعة دوريا أو عند تغير تكلفة أي وصلة.</span><span data-en-only><strong>Dynamic:</strong> Routes update rapidly periodically or upon link cost changes.</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 3: Dijkstra (LS) & Bellman-Ford (DV) -->
+  <section class="sheet" id="sec-ls-dv">
+    <div class="sheet-header">
+      <h2><span data-ar-only>3. خوارزمية <bdi dir="ltr">Dijkstra (LS)</bdi> ومعادلة <bdi dir="ltr">Bellman-Ford (DV)</bdi></span><span data-en-only>3. Dijkstra (LS) &amp; Bellman-Ford (DV)</span></h2>
+      <span class="sheet-tag">CORE ALGORITHMS</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>خوارزمية <bdi dir="ltr">Dijkstra</bdi> (حالة الوصلة <bdi dir="ltr">LS</bdi>)</span><span data-en-only>Dijkstra's Link-State (LS) Algorithm</span></h3>
+        <ol>
+          <li data-ar-only>ابدأ بمجموعة العقد المحسومة <code>N' = {u}</code>.</li>
+          <li data-en-only>Initialize confirmed set <code>N' = {u}</code>.</li>
+          <li data-ar-only>لكل عقدة <code>v</code>: إذا كانت جارة لـ <code>u</code> فـ <code>D(v) = c(u,v)</code> و <code>p(v) = u</code>، وإلا <code>∞</code>.</li>
+          <li data-en-only>For each node <code>v</code>: if neighbor of <code>u</code>, set <code>D(v) = c(u,v)</code>, <code>p(v) = u</code>; else <code>∞</code>.</li>
+          <li data-ar-only>في كل دورة: اختر العقدة <code>w ∉ N'</code> صاحبة أصغر <code>D(w)</code> وأضفها إلى <code>N'</code>.</li>
+          <li data-en-only>Loop: pick unvisited <code>w ∉ N'</code> with minimum <code>D(w)</code> and add <code>w</code> to <code>N'</code>.</li>
+          <li data-ar-only>حدّث جيران <code>w</code> غير الموجودين في <code>N'</code>: <code>D(v) = min(D(v), D(w) + c(w,v))</code>.</li>
+          <li data-en-only>Relax neighbors <code>v ∉ N'</code> of <code>w</code>: <code>D(v) = min(D(v), D(w) + c(w,v))</code>.</li>
+        </ol>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>خوارزمية متجه المسافة (<bdi dir="ltr">Distance Vector — DV</bdi>)</span><span data-en-only>Distance Vector (Bellman-Ford)</span></h3>
+        <ul>
+          <li data-ar-only>تعتمد على معادلة <bdi dir="ltr">Bellman-Ford</bdi> (البرمجة الديناميكية).</li>
+          <li data-en-only>Based on the Bellman-Ford dynamic programming equation.</li>
+          <li data-ar-only>كل عقدة تحتفظ بمتجه تقديراتها <code>D_x(y)</code> لكل الوجهات وترسله لجيرانها متى ما تغير.</li>
+          <li data-en-only>Each node maintains its distance vector <code>D_x(y)</code> and shares it with neighbors whenever it changes.</li>
+          <li data-ar-only>تتكرر التحديثات بشكل لامركزي لين تستقر كل القيم (التقارب <bdi dir="ltr">Convergence</bdi>).</li>
+          <li data-en-only>Updates repeat asynchronously until all tables converge to least-cost paths.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>معادلة <bdi dir="ltr">Bellman-Ford</bdi> لخوارزمية <bdi dir="ltr">Distance Vector</bdi></div>
+      <div class="formula-title" data-en-only>Bellman-Ford Equation (Distance Vector)</div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi class="term-tip" data-tip-ar="أقل تكلفة مسار من العقدة x إلى الوجهة y" data-tip-en="Least-cost path estimate from x to y">D</mi><mi>x</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo>
+          <mo>=</mo>
+          <munder><mo>min</mo><mi class="term-tip" data-tip-ar="نأخذ القيمة الصغرى على كل الجيران المباشرين v للعقدة x" data-tip-en="Minimum taken over all direct neighbors v of x">v</mi></munder>
+          <mo>{</mo>
+          <mi class="term-tip" data-tip-ar="تكلفة الوصلة المباشرة من x إلى الجار v" data-tip-en="Direct link cost from x to neighbor v">c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>v</mi><mo>)</mo>
+          <mo>+</mo>
+          <msub><mi class="term-tip" data-tip-ar="تقدير الجار v لأرخص مسار منه إلى الوجهة y" data-tip-en="Neighbor v's estimated least-cost path to y">D</mi><mi>v</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo>
+          <mo>}</mo>
+        </math>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: STAR SIMULATOR -->
+  <section class="sheet" id="sec-sim">
+    <div class="sheet-header">
+      <h2><span data-ar-only>4. محاكي التوجيه التفاعلي (<bdi dir="ltr">Dijkstra LS</bdi> &amp; <bdi dir="ltr">Bellman-Ford DV</bdi>)</span><span data-en-only>4. Interactive LS &amp; DV Routing Lab</span></h2>
+      <span class="sheet-tag">STAR DUAL-MODE SIMULATOR</span>
+    </div>
+
+    <div class="kinetic-stage" id="route-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>مختبر الراوتر: تتبع <bdi dir="ltr">N'</bdi> وتحديث المسافات</div>
+          <div class="stage-title" data-en-only>Router Lab: Trace N' &amp; Distance Updates</div>
+          <div class="stage-subtitle" data-ar-only>بدّل بين <bdi dir="ltr">LS</bdi> و <bdi dir="ltr">DV</bdi>، واختبر نفسك في وضع «جرّب بيدك»</div>
+          <div class="stage-subtitle" data-en-only>Switch between LS (Dijkstra) and DV (Bellman-Ford), or solve steps yourself</div>
+        </div>
+        <div class="mode-chooser" role="group" aria-label="Simulator mode">
+          <button type="button" class="mode-btn active" id="rt-mode-demo"><span data-ar-only>ورّني أول</span><span data-en-only>Watch Demo</span></button>
+          <button type="button" class="mode-btn" id="rt-mode-diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>Run Yourself</span></button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:12px;">
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn primary" id="rt-algo-ls">Link-State (Dijkstra)</button>
+          <button type="button" class="ctrl-btn" id="rt-algo-dv">Distance Vector (Bellman-Ford)</button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="rt-rand"><span data-ar-only>🎲 أوزان عشوائية</span><span data-en-only>🎲 Randomize Weights</span></button>
+          <button type="button" class="ctrl-btn" id="rt-reset"><span data-ar-only>إعادة من البداية</span><span data-en-only>Reset</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport">
+        <svg class="route-svg" id="rt-svg" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="stage-controls" id="rt-demo-ctrls">
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="rt-prev"><span data-ar-only>الخطوة السابقة</span><span data-en-only>Prev Step</span></button>
+          <button type="button" class="ctrl-btn primary" id="rt-next"><span data-ar-only>الخطوة التالية</span><span data-en-only>Next Step</span></button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-bright);" id="rt-step-badge">Step 0</div>
+      </div>
+
+      <div class="diy-box" id="rt-diy-box" hidden></div>
+
+      <div class="stage-status" id="rt-status"></div>
+
+      <div class="table-scroll" style="margin-block-start:12px;">
+        <table class="data-table" id="rt-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: RIP vs OSPF -->
+  <section class="sheet" id="sec-rip-ospf">
+    <div class="sheet-header">
+      <h2><span data-ar-only>5. التوجيه داخل النظام المستقل (<bdi dir="ltr">Intra-AS</bdi>): <bdi dir="ltr">RIP</bdi> مقابل <bdi dir="ltr">OSPF</bdi></span><span data-en-only>5. Intra-AS Routing: RIP vs OSPF</span></h2>
+      <span class="sheet-tag">INTERNET PROTOCOLS</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>المقارنة</span><span data-en-only>Feature</span></th>
+          <th><bdi dir="ltr">RIP</bdi> (Routing Information Protocol)</th>
+          <th><bdi dir="ltr">OSPF</bdi> (Open Shortest Path First)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><span data-ar-only>نوع الخوارزمية</span><span data-en-only>Algorithm Class</span></strong></td>
+          <td><span data-ar-only>متجه المسافة (<bdi dir="ltr">Distance Vector — Bellman-Ford</bdi>)</span><span data-en-only>Distance Vector (Bellman-Ford)</span></td>
+          <td><span data-ar-only>حالة الوصلة (<bdi dir="ltr">Link-State — Dijkstra</bdi>)</span><span data-en-only>Link-State (Dijkstra)</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>مقياس التكلفة (<bdi dir="ltr">Metric</bdi>)</span><span data-en-only>Cost Metric</span></strong></td>
+          <td><span data-ar-only>عدد القفزات (<bdi dir="ltr">Hop Count</bdi>) بحد أقصى 15 قفزة</span><span data-en-only>Hop count (max 15 hops)</span></td>
+          <td><span data-ar-only>وزن يحدده مدير الشبكة (مثل عكس عرض النطاق)</span><span data-en-only>Admin-configured link weight (e.g., inverse bandwidth)</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>بروتوكول النقل</span><span data-en-only>Encapsulation</span></strong></td>
+          <td><span data-ar-only>يعمل فوق <bdi dir="ltr">UDP</bdi> (المنفذ 520)</span><span data-en-only>Carried over UDP (port 520)</span></td>
+          <td><span data-ar-only>يعمل مباشرة فوق <bdi dir="ltr">IP</bdi> (بدون TCP أو UDP)</span><span data-en-only>Carried directly over IP (no TCP/UDP)</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>تبادل المعلومات</span><span data-en-only>Updates</span></strong></td>
+          <td><span data-ar-only>يتبادل جدول المسافات مع الجيران المباشرين فقط</span><span data-en-only>Exchanges distance vectors with direct neighbors only</span></td>
+          <td><span data-ar-only>يبث حالة وصلاته لكل راوترات النظام (<bdi dir="ltr">Flooding</bdi>)</span><span data-en-only>Floods link-state advertisements to all routers in the AS</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <details class="derive-box">
+      <summary><span data-ar-only>فخ اختبار شائع: الفرق بين Forwarding و Routing</span><span data-en-only>Common Exam Trap: Forwarding vs Routing</span></summary>
+      <p data-ar-only style="margin-block:8px 0;"><strong>التمرير (<bdi dir="ltr">Forwarding</bdi>)</strong> إجراء محلي داخل <bdi dir="ltr">Data Plane</bdi> لنقل الحزمة من منفذ دخل إلى منفذ خرج خلال نانوثواني. أما <strong>التوجيه (<bdi dir="ltr">Routing</bdi>)</strong> فهو إجراء شامل على مستوى الشبكة في <bdi dir="ltr">Control Plane</bdi> لتحديد المسار كامل من المصدر للوجهة.</p>
+      <p data-en-only style="margin-block:8px 0;"><strong>Forwarding</strong> is a local Data Plane action moving a packet from input to output port in nanoseconds. <strong>Routing</strong> is a network-wide Control Plane process determining the end-to-end path.</p>
+    </details>
+  </section>
+
+  <!-- SECTION 6: 3 MCQs -->
+  <section class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2><span data-ar-only>6. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>6. Quick Check (3 MCQs)</span></h2>
+      <span class="sheet-tag">INSTANT GRADING</span>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q" data-ar-only>1) أي بروتوكول توجيه داخلي (<bdi dir="ltr">Intra-AS</bdi>) يعتمد على خوارزمية <bdi dir="ltr">Dijkstra</bdi> ومعلومات شاملة (<bdi dir="ltr">Link-State</bdi>)؟</div>
+      <div class="mcq-q" data-en-only>1) Which intra-AS routing protocol uses Dijkstra's algorithm with global Link-State information?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">RIP</button>
+        <button type="button" class="mcq-opt" data-opt="b">OSPF</button>
+        <button type="button" class="mcq-opt" data-opt="c">ARP</button>
+        <button type="button" class="mcq-opt" data-opt="d">DHCP</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! OSPF هو بروتوكول Link-State يبث حالة الوصلات ويشغّل Dijkstra." data-ok-en="Correct! OSPF is a Link-State protocol that floods link states and runs Dijkstra." data-bad-ar="مو صحيح — OSPF هو بروتوكول Link-State، بينما RIP يستخدم Distance Vector." data-bad-en="Not quite — OSPF is Link-State (Dijkstra), whereas RIP is Distance Vector."></div>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q" data-ar-only>2) في خوارزمية <bdi dir="ltr">Distance Vector</bdi>، ماذا يعرف الراوتر في البداية قبل تبادل الرسائل؟</div>
+      <div class="mcq-q" data-en-only>2) In a Distance Vector algorithm, what does each router know initially?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>خريطة الشبكة كاملة</span><span data-en-only>Complete network topology</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>جدول التمرير النهائي من SDN</span><span data-en-only>Final forwarding table from SDN</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>تكلفة الوصلات لجيرانه المباشرين فقط</span><span data-en-only>Link costs to its direct neighbors only</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>عناوين MAC لكل الأجهزة بالإنترنت</span><span data-en-only>MAC addresses of all Internet hosts</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! Distance Vector لامركزي، فكل راوتر يبدأ بمعرفة جيرانه المباشرين فقط." data-ok-en="Spot on! Distance Vector is decentralized — routers start knowing only direct neighbors." data-bad-ar="غلط — في DV الراوتر ما يعرف الخريطة كاملة، يبدأ بمعرفة تكلفة وصلاته مع جيرانه المباشرين بس." data-bad-en="Incorrect — DV routers only know direct neighbor link costs initially."></div>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q" data-ar-only>3) في <bdi dir="ltr">SDN Control Plane</bdi>، من اللي يحسب جداول التمرير ويرسلها للراوترات؟</div>
+      <div class="mcq-q" data-en-only>3) In an SDN control plane, who computes and installs forwarding tables into the routers?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>متحكم بعيد مركزي منطقيا (<bdi dir="ltr">Remote Controller</bdi>)</span><span data-en-only>A logically centralized Remote Controller</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>كل راوتر يحسبها بشكل مستقل تماما</span><span data-en-only>Each router independently</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>بطاقة الشبكة (<bdi dir="ltr">NIC</bdi>) في جهاز المستخدم</span><span data-en-only>The end host's NIC</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>خادم <bdi dir="ltr">DNS</bdi></span><span data-en-only>The DNS server</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! في SDN المتحكم البعيد (Remote Controller) يحسب الجداول ويركبها عبر الـ Control Agents." data-ok-en="Correct! The Remote Controller computes tables and installs them via Control Agents." data-bad-ar="مو صحيح — فكرة SDN الأساسية هي وجود Remote Controller يحسب الجداول مركزيا." data-bad-en="Not quite — SDN uses a logically centralized Remote Controller to compute and install tables."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch05.js"></script>
+</body>
+</html>

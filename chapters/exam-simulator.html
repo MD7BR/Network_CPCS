@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Timed Applied Exam Simulator (60 Marks) — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .exam-hud {
+    position: sticky;
+    inset-block-start: 60px;
+    z-index: 40;
+    background: rgba(17, 30, 50, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--accent-bright);
+    border-radius: var(--r-panel);
+    padding: 12px 16px;
+    margin-block-end: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+  .hud-timer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hud-clock {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--accent-bright);
+    background: var(--navy-950);
+    border: 1px solid var(--navy-line);
+    padding: 5px 12px;
+    border-radius: var(--r-ctrl);
+    min-width: 96px;
+    text-align: center;
+    direction: ltr;
+  }
+  .hud-clock.is-low { color: var(--err-bright); border-color: var(--err-bright); }
+  .hud-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .hud-pill {
+    background: var(--navy-950);
+    border: 1px solid var(--navy-line);
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--chalk-primary);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+  .exam-q-card {
+    background: var(--card-bg);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-panel);
+    padding: 18px 20px;
+    margin-block-end: 14px;
+  }
+  .exam-q-card.is-ok { border-color: var(--ok); background: rgba(5, 150, 105, 0.05); }
+  .exam-q-card.is-bad { border-color: var(--err); background: rgba(220, 38, 38, 0.05); }
+  .exam-q-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-end: 10px;
+  }
+  .exam-q-title { font-weight: 700; font-size: 1rem; color: var(--ink-primary); }
+  .exam-pts {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--paper-100);
+    color: var(--ink-secondary);
+  }
+  .exam-prompt {
+    font-size: 0.94rem;
+    color: var(--ink-primary);
+    margin-block-end: 12px;
+  }
+  .exam-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .exam-input {
+    background: var(--paper-50);
+    color: var(--ink-primary);
+    border: 1.5px solid var(--paper-200);
+    border-radius: var(--r-ctrl);
+    padding: 9px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    min-width: 170px;
+    direction: ltr;
+  }
+  .exam-input:focus { outline: none; border-color: var(--accent); }
+  .exam-unit { font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink-muted); }
+  .exam-fb {
+    display: none;
+    margin-block-start: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r-ctrl);
+    font-size: 0.88rem;
+  }
+  .exam-fb.show { display: block; }
+  .exam-fb.ok { background: var(--ok-soft); color: var(--ok); }
+  .exam-fb.bad { background: var(--err-soft); color: var(--err); }
+
+  .scratchpad {
+    width: 100%;
+    min-height: 110px;
+    background: var(--paper-50);
+    color: var(--ink-primary);
+    border: 1px solid var(--paper-200);
+    border-radius: var(--r-ctrl);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+    margin-block-end: 10px;
+  }
+  .rubric-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-start: 12px;
+    padding-block-start: 10px;
+    border-block-start: 1px dashed var(--paper-line);
+  }
+  .rubric-select {
+    background: var(--paper-50);
+    color: var(--ink-primary);
+    border: 1.5px solid var(--paper-200);
+    border-radius: var(--r-ctrl);
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .grade-banner {
+    display: none;
+    background: var(--navy-900);
+    color: var(--chalk-primary);
+    border: 2px solid var(--ok-bright);
+    border-radius: var(--r-panel);
+    padding: 18px 22px;
+    margin-block-end: 20px;
+  }
+  .grade-banner.show { display: block; }
+  .grade-score {
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ok-bright);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link active" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage" style="min-height: 220px;">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l5">FINAL SIMULATOR</span>
+        <span data-ar-only>اختبار تطبيقي كامل · 120 دقيقة · 60 درجة · بدون اختيارات</span>
+        <span data-en-only>Pure Applied Exam · 120 Minutes · 60 Marks · Zero MCQs</span>
+      </div>
+      <h1 data-ar-only>محاكي الاختبار التطبيقي الشامل (60 درجة)</h1>
+      <h1 data-en-only>Timed Pure Applied Exam Simulator (60 Marks)</h1>
+      <p data-ar-only>القسم الأول: 6 مسائل حسابية بتصحيح فوري وأرقام عشوائية متجددة (30 درجة). القسم الثاني: 5 مسائل مقالية كاملة مع مسودة حل، إجابة نموذجية، وتقييم ذاتي (30 درجة).</p>
+      <p data-en-only>Part 1: 6 auto-graded procedural calculation problems with randomizable numbers (30 marks). Part 2: 5 full written problems with scratchpad, native MathML model solution, and 0–6 self-grade rubric (30 marks).</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="20" y="20" width="300" height="72" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="170" y="50" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">PART 1 · 6 AUTO-GRADED (30 PTS)</text>
+        <text x="170" y="72" text-anchor="middle" fill="#b7c8de" font-size="10">Delay · P2P · TCP · CIDR · CRC · RSA</text>
+        <rect x="20" y="108" width="300" height="72" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+        <text x="170" y="138" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">PART 2 · 5 WRITTEN MAKALI (30 PTS)</text>
+        <text x="170" y="160" text-anchor="middle" fill="#b7c8de" font-size="10">DNS · Checksum · DV · Multi-Hop · RSA</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- STICKY HUD -->
+  <div class="exam-hud" role="region" aria-label="Exam controls">
+    <div class="hud-timer-box">
+      <div class="hud-clock" id="hud-clock">120:00</div>
+      <button type="button" class="ctrl-btn primary" id="btn-timer-start">
+        <span data-ar-only>ابدأ</span><span data-en-only>Start</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-timer-pause">
+        <span data-ar-only>إيقاف مؤقت</span><span data-en-only>Pause</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-timer-reset">
+        <span data-ar-only>إعادة الوقت</span><span data-en-only>Reset Timer</span>
+      </button>
+    </div>
+    <div class="hud-meta">
+      <span class="hud-pill" id="hud-answered">0 / 11</span>
+      <button type="button" class="ctrl-btn primary" id="btn-grade-exam">
+        <span data-ar-only>صحح الاختبار</span><span data-en-only>Grade Exam</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="btn-reset-exam">
+        <span data-ar-only>إعادة الاختبار</span><span data-en-only>Reset Exam</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GRADE SUMMARY BANNER -->
+  <div class="grade-banner" id="grade-banner" aria-live="polite">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <div>
+        <strong style="font-size:1.05rem;" data-ar-only>نتيجة الاختبار التطبيقي</strong>
+        <strong style="font-size:1.05rem;" data-en-only>Applied Exam Score</strong>
+        <div id="grade-breakdown" style="font-size:0.9rem; color:var(--chalk-secondary); margin-block-start:4px;"></div>
+      </div>
+      <div class="grade-score" id="grade-total">0 / 60</div>
+    </div>
+  </div>
+
+  <!-- ==================== PART 1: 6 AUTO-GRADED CALCULATION PROBLEMS ==================== -->
+  <section class="sheet" id="sec-part1">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l5">PART 1</span>
+        <span data-ar-only>القسم الأول: 6 مسائل حسابية بتصحيح فوري (30 درجة)</span>
+        <span data-en-only>Part 1: 6 Auto-Graded Calculation Problems (30 Marks)</span>
+      </h2>
+      <button type="button" class="ctrl-btn primary" id="btn-rand-applied">
+        <span data-ar-only>🎲 أرقام عشوائية جديدة</span>
+        <span data-en-only>🎲 New Random Numbers</span>
+      </button>
+    </div>
+
+    <!-- Q1: Ch01 Delay -->
+    <div class="exam-q-card" id="card-q1">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l5">Ch 01</span> <span data-ar-only>1) التأخير الكلي (<bdi dir="ltr">d_trans + d_prop</bdi>)</span><span data-en-only>1) Total Delay (d_trans + d_prop)</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q1"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q1" type="number" step="0.1" placeholder="?" />
+        <span class="exam-unit">ms</span>
+      </div>
+      <div class="exam-fb" id="fb-q1"></div>
+    </div>
+
+    <!-- Q2: Ch02 Client-Server Distribution Time -->
+    <div class="exam-q-card" id="card-q2">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l5">Ch 02</span> <span data-ar-only>2) زمن توزيع <bdi dir="ltr">Client-Server</bdi> (<bdi dir="ltr">D_cs</bdi>)</span><span data-en-only>2) Client-Server Distribution Time (D_cs)</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q2"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q2" type="number" step="0.1" placeholder="?" />
+        <span class="exam-unit">seconds</span>
+      </div>
+      <div class="exam-fb" id="fb-q2"></div>
+    </div>
+
+    <!-- Q3: Ch03 TCP Next ACK Number -->
+    <div class="exam-q-card" id="card-q3">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l4">Ch 03</span> <span data-ar-only>3) رقم <bdi dir="ltr">TCP ACK</bdi> التالي</span><span data-en-only>3) Next TCP ACK Number</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q3"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q3" type="number" step="1" placeholder="?" />
+        <span class="exam-unit">ACK #</span>
+      </div>
+      <div class="exam-fb" id="fb-q3"></div>
+    </div>
+
+    <!-- Q4: Ch04 CIDR Usable Hosts -->
+    <div class="exam-q-card" id="card-q4">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l3">Ch 04</span> <span data-ar-only>4) عدد الأجهزة القابلة للاستخدام في <bdi dir="ltr">CIDR</bdi></span><span data-en-only>4) CIDR Usable Hosts</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q4"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q4" type="number" step="1" placeholder="?" />
+        <span class="exam-unit">hosts</span>
+      </div>
+      <div class="exam-fb" id="fb-q4"></div>
+    </div>
+
+    <!-- Q5: Ch06 CRC 3-bit Remainder -->
+    <div class="exam-q-card" id="card-q5">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l2">Ch 06</span> <span data-ar-only>5) باقي <bdi dir="ltr">CRC</bdi> من 3 بتات (<bdi dir="ltr">G = 1001</bdi>)</span><span data-en-only>5) 3-Bit CRC Remainder (G = 1001)</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q5"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q5" type="text" maxlength="4" placeholder="?" />
+        <span class="exam-unit">3-bit binary</span>
+      </div>
+      <div class="exam-fb" id="fb-q5"></div>
+    </div>
+
+    <!-- Q6: Ch08 RSA Ciphertext -->
+    <div class="exam-q-card" id="card-q6">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l1">Ch 08</span> <span data-ar-only>6) النص المشفر في <bdi dir="ltr">RSA</bdi> (<bdi dir="ltr">c = m^e mod n</bdi>)</span><span data-en-only>6) RSA Ciphertext (c = m^e mod n)</span></span>
+        <span class="exam-pts">5 PTS</span>
+      </div>
+      <div class="exam-prompt" id="prompt-q6"></div>
+      <div class="exam-input-row">
+        <input class="exam-input" id="ans-q6" type="number" step="1" placeholder="?" />
+        <span class="exam-unit">c</span>
+      </div>
+      <div class="exam-fb" id="fb-q6"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PART 2: 5 FULL WRITTEN MAKALI PROBLEMS ==================== -->
+  <section class="sheet" id="sec-part2">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l4">PART 2</span>
+        <span data-ar-only>القسم الثاني: 5 مسائل مقالية كاملة مع الحل النموذجي والتقييم الذاتي (30 درجة)</span>
+        <span data-en-only>Part 2: 5 Full Written Problems with Model Solutions &amp; Self-Grade Rubric (30 Marks)</span>
+      </h2>
+      <span class="sheet-tag">5 × 6 PTS = 30 PTS</span>
+    </div>
+
+    <!-- W1: DNS Iterated vs Recursive -->
+    <div class="exam-q-card">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l5">Ch 02</span> <span data-ar-only>7) تتبع استعلام <bdi dir="ltr">DNS</bdi>: المتكرر (<bdi dir="ltr">Iterated</bdi>) مقابل العودي (<bdi dir="ltr">Recursive</bdi>)</span><span data-en-only>7) DNS Iterated vs Recursive Query Trace</span></span>
+        <span class="exam-pts">6 PTS</span>
+      </div>
+      <p class="exam-prompt" data-ar-only>جهاز يبي يعرف عنوان <bdi dir="ltr">IP</bdi> للموقع <code>gaia.cs.umass.edu</code> ولا يوجد سجل في الكاش. تتبع خطوات الاستعلام بالترتيب في حالة <bdi dir="ltr">Iterated Query</bdi> (مع <bdi dir="ltr">Local DNS → Root → TLD .edu → Authoritative</bdi>)، ثم وضح الفرق الرئيسي عن <bdi dir="ltr">Recursive Query</bdi> ومن يتحمل العبء الأكبر.</p>
+      <p class="exam-prompt" data-en-only>A host wants the IP address of <code>gaia.cs.umass.edu</code> with empty caches. Trace the ordered message steps for an Iterated query (Local DNS → Root → TLD <code>.edu</code> → Authoritative), then explain the key difference from a Recursive query and which server bears the load.</p>
+      <textarea class="scratchpad" id="w-pad-1" placeholder="?"></textarea>
+      <details class="derive-box">
+        <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
+        <div class="formula-sheet" style="margin-block-start:12px;">
+          <div class="formula-math">
+            <math display="block">
+              <mtext>Host</mtext><mo>→</mo><mtext>Local DNS</mtext><mo>→</mo><mtext>Root</mtext><mo>→</mo><mtext>TLD (.edu)</mtext><mo>→</mo><mtext>Authoritative</mtext>
+            </math>
+          </div>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
+            <li><strong>Iterated (3 pts):</strong> Host asks Local DNS (recursive). Local DNS queries Root → Root replies with TLD <code>.edu</code> address. Local DNS queries TLD → TLD replies with Authoritative server address. Local DNS queries Authoritative → gets IP of <code>gaia.cs.umass.edu</code> → returns IP to Host (8 messages total).</li>
+            <li><strong>Recursive (2 pts):</strong> Local DNS asks Root, Root forwards to TLD, TLD forwards to Authoritative, and the answer travels back along the chain.</li>
+            <li><strong>Load (1 pt):</strong> Recursive puts heavy state/processing load on upper-level (Root/TLD) servers; Iterated keeps the work on the Local DNS server.</li>
+          </ol>
+        </div>
+      </details>
+      <div class="rubric-bar">
+        <label for="rubric-1"><span data-ar-only>تقييمك الذاتي (0–6):</span><span data-en-only>Self-Grade (0–6):</span></label>
+        <select class="rubric-select" id="rubric-1" data-rubric>
+          <option value="">—</option><option value="0">0 / 6</option><option value="1">1 / 6</option><option value="2">2 / 6</option><option value="3">3 / 6</option><option value="4">4 / 6</option><option value="5">5 / 6</option><option value="6">6 / 6</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- W2: 16-bit UDP Checksum + TCP 3-Way Handshake -->
+    <div class="exam-q-card">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l4">Ch 03</span> <span data-ar-only>8) حساب <bdi dir="ltr">16-Bit UDP Checksum</bdi> + المصافحة الثلاثية <bdi dir="ltr">TCP 3-Way Handshake</bdi></span><span data-en-only>8) 16-Bit UDP Internet Checksum + TCP 3-Way Handshake</span></span>
+        <span class="exam-pts">6 PTS</span>
+      </div>
+      <p class="exam-prompt" data-ar-only>(أ) احسب <bdi dir="ltr">16-bit Checksum</bdi> للكلمتين: <code>1110011001100110</code> و <code>1101010101010101</code> مع تدوير الحمل (<bdi dir="ltr">wraparound</bdi>) والمتمم الأحادي (<bdi dir="ltr">1's complement</bdi>). (ب) اكتب رسائل المصافحة الثلاثية لـ <bdi dir="ltr">TCP</bdi> إذا كان <code>client_isn = 100</code> و <code>server_isn = 500</code>.</p>
+      <p class="exam-prompt" data-en-only>(a) Compute the 16-bit UDP Internet Checksum for <code>1110011001100110</code> and <code>1101010101010101</code> (including carry wraparound and 1's complement). (b) Write the 3 segments of the TCP 3-way handshake given <code>client_isn = 100</code> and <code>server_isn = 500</code>.</p>
+      <textarea class="scratchpad" id="w-pad-2" placeholder="?"></textarea>
+      <details class="derive-box">
+        <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
+        <div class="formula-sheet" style="margin-block-start:12px;">
+          <div class="formula-math">
+            <math display="block">
+              <mtext>Sum</mtext><mo>=</mo><msub><mtext>1011101110111011</mtext><mn>2</mn></msub><mo>+</mo><mtext>carry</mtext><mspace width="0.4em"/><mn>1</mn><mo>=</mo><msub><mtext>1011101110111100</mtext><mn>2</mn></msub>
+            </math>
+            <math display="block">
+              <mtext>Checksum</mtext><mo>=</mo><mo>¬</mo><mtext>Sum</mtext><mo>=</mo><msub><mtext>0100010001000011</mtext><mn>2</mn></msub>
+            </math>
+          </div>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
+            <li><strong>UDP Checksum (3 pts):</strong> Raw sum = <code>1 1011101110111011</code>; wraparound carry +1 gives <code>1011101110111100</code>; 1's complement = <code>0100010001000011</code>.</li>
+            <li><strong>TCP 3-Way Handshake (3 pts):</strong>
+              (1) Client → Server: <code>SYN=1, Seq=100</code>;
+              (2) Server → Client: <code>SYN=1, ACK=1, Seq=500, Ack=101</code>;
+              (3) Client → Server: <code>SYN=0, ACK=1, Seq=101, Ack=501</code>.
+            </li>
+          </ol>
+        </div>
+      </details>
+      <div class="rubric-bar">
+        <label for="rubric-2"><span data-ar-only>تقييمك الذاتي (0–6):</span><span data-en-only>Self-Grade (0–6):</span></label>
+        <select class="rubric-select" id="rubric-2" data-rubric>
+          <option value="">—</option><option value="0">0 / 6</option><option value="1">1 / 6</option><option value="2">2 / 6</option><option value="3">3 / 6</option><option value="4">4 / 6</option><option value="5">5 / 6</option><option value="6">6 / 6</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- W3: Bellman-Ford Distance Vector Convergence -->
+    <div class="exam-q-card">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l3">Ch 05</span> <span data-ar-only>9) تقارب جدول <bdi dir="ltr">Distance Vector (Bellman-Ford)</bdi></span><span data-en-only>9) Bellman-Ford Distance Vector Routing Convergence</span></span>
+        <span class="exam-pts">6 PTS</span>
+      </div>
+      <p class="exam-prompt" data-ar-only>في شبكة من 3 عقد <code>x, y, z</code> بتكاليف روابط: <code>c(x,y) = 2</code>، <code>c(y,z) = 1</code>، <code>c(x,z) = 7</code>. اكتب معادلة <bdi dir="ltr">Bellman-Ford</bdi> ثم احسب جدول <bdi dir="ltr">x</bdi> الابتدائي وبعد أول تحديث يصل من <bdi dir="ltr">y</bdi> و <bdi dir="ltr">z</bdi>.</p>
+      <p class="exam-prompt" data-en-only>Consider 3 nodes <code>x, y, z</code> with link costs <code>c(x,y) = 2</code>, <code>c(y,z) = 1</code>, <code>c(x,z) = 7</code>. Write the Bellman-Ford equation, then compute node <code>x</code>'s initial distance vector and its updated vector after receiving vectors from <code>y</code> and <code>z</code>.</p>
+      <textarea class="scratchpad" id="w-pad-3" placeholder="?"></textarea>
+      <details class="derive-box">
+        <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
+        <div class="formula-sheet" style="margin-block-start:12px;">
+          <div class="formula-math">
+            <math display="block">
+              <msub><mi>D</mi><mi>x</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><munder><mo>min</mo><mi>v</mi></munder><mo>{</mo><mi>c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>+</mo><msub><mi>D</mi><mi>v</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>}</mo>
+            </math>
+          </div>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
+            <li><strong>Initial Vectors (2 pts):</strong> <code>D_x = [0, 2, 7]</code>, <code>D_y = [2, 0, 1]</code>, <code>D_z = [7, 1, 0]</code>.</li>
+            <li><strong>Update at x (3 pts):</strong> <code>D_x(z) = min{ c(x,y)+D_y(z), c(x,z)+D_z(z) } = min{ 2+1, 7+0 } = 3</code>.</li>
+            <li><strong>Converged Vector (1 pt):</strong> <code>D_x = [0, 2, 3]</code> (via next-hop <code>y</code> for <code>z</code>).</li>
+          </ol>
+        </div>
+      </details>
+      <div class="rubric-bar">
+        <label for="rubric-3"><span data-ar-only>تقييمك الذاتي (0–6):</span><span data-en-only>Self-Grade (0–6):</span></label>
+        <select class="rubric-select" id="rubric-3" data-rubric>
+          <option value="">—</option><option value="0">0 / 6</option><option value="1">1 / 6</option><option value="2">2 / 6</option><option value="3">3 / 6</option><option value="4">4 / 6</option><option value="5">5 / 6</option><option value="6">6 / 6</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- W4: Multi-Hop Packet Transition + CRC Verification -->
+    <div class="exam-q-card">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l2">Ch 06</span> <span data-ar-only>10) انتقال الحزمة عبر راوتر (<bdi dir="ltr">Host A → Router R → Host B</bdi>) + فحص <bdi dir="ltr">CRC</bdi></span><span data-en-only>10) Multi-Hop Packet Transition (MAC/IP) + CRC Verification</span></span>
+        <span class="exam-pts">6 PTS</span>
+      </div>
+      <p class="exam-prompt" data-ar-only>يرسل <code>Host A</code> (<code>IP_A, MAC_A</code>) حزمة إلى <code>Host B</code> (<code>IP_B, MAC_B</code>) عبر راوتر <code>R</code> له منفذين: <code>R_left (MAC_R1)</code> و <code>R_right (MAC_R2)</code>. (أ) اكتب قيم <code>Src MAC, Dst MAC, Src IP, Dst IP</code> في القفزة الأولى والثانية. (ب) كيف يتحقق المستقبل من عدم وجود خطأ في إطار <bdi dir="ltr">CRC</bdi>؟</p>
+      <p class="exam-prompt" data-en-only><code>Host A</code> (<code>IP_A, MAC_A</code>) sends a datagram to <code>Host B</code> (<code>IP_B, MAC_B</code>) through Router <code>R</code> with interfaces <code>MAC_R1</code> (left) and <code>MAC_R2</code> (right). (a) List <code>Src MAC, Dst MAC, Src IP, Dst IP</code> on Hop 1 and Hop 2. (b) How does the receiver verify a CRC frame?</p>
+      <textarea class="scratchpad" id="w-pad-4" placeholder="?"></textarea>
+      <details class="derive-box">
+        <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
+        <div class="formula-sheet" style="margin-block-start:12px;">
+          <div class="formula-math">
+            <math display="block">
+              <mo>(</mo><mi>D</mi><mo>·</mo><msup><mn>2</mn><mi>r</mi></msup><mo>⊕</mo><mi>R</mi><mo>)</mo><mo>mod</mo><mi>G</mi><mo>=</mo><mn>0</mn>
+            </math>
+          </div>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
+            <li><strong>Hop 1 (A → R) (2 pts):</strong> <code>Src MAC = MAC_A</code>, <code>Dst MAC = MAC_R1</code>, <code>Src IP = IP_A</code>, <code>Dst IP = IP_B</code>.</li>
+            <li><strong>Hop 2 (R → B) (2 pts):</strong> <code>Src MAC = MAC_R2</code>, <code>Dst MAC = MAC_B</code>, <code>Src IP = IP_A</code>, <code>Dst IP = IP_B</code> (IP stays fixed end-to-end; MAC changes every hop).</li>
+            <li><strong>CRC Verification (2 pts):</strong> Receiver divides received <code>(d+r)</code>-bit frame by generator <code>G</code> using modulo-2 XOR division; if remainder = <code>0</code>, no error detected; if non-zero, error detected.</li>
+          </ol>
+        </div>
+      </details>
+      <div class="rubric-bar">
+        <label for="rubric-4"><span data-ar-only>تقييمك الذاتي (0–6):</span><span data-en-only>Self-Grade (0–6):</span></label>
+        <select class="rubric-select" id="rubric-4" data-rubric>
+          <option value="">—</option><option value="0">0 / 6</option><option value="1">1 / 6</option><option value="2">2 / 6</option><option value="3">3 / 6</option><option value="4">4 / 6</option><option value="5">5 / 6</option><option value="6">6 / 6</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- W5: Complete RSA Key Gen, Encrypt & Decrypt -->
+    <div class="exam-q-card">
+      <div class="exam-q-head">
+        <span class="exam-q-title"><span class="layer-badge layer-l1">Ch 08</span> <span data-ar-only>11) توليد مفاتيح <bdi dir="ltr">RSA</bdi> والتشفير وفك التشفير بالكامل</span><span data-en-only>11) Complete RSA Key Generation, Encryption &amp; Decryption</span></span>
+        <span class="exam-pts">6 PTS</span>
+      </div>
+      <p class="exam-prompt" data-ar-only>بافتراض <code>p = 3</code> و <code>q = 11</code> و <code>e = 7</code> والرسالة <code>m = 2</code>: احسب <code>n</code> و <code>φ(n)</code>، أوجد المفتاح الخاص <code>d</code>، اكتب المفتاح العام والخاص، ثم شفر <code>m</code> لإيجاد <code>c</code> وفك تشفير <code>c</code> لإثبات رجوع <code>m = 2</code>.</p>
+      <p class="exam-prompt" data-en-only>Given <code>p = 3</code>, <code>q = 11</code>, <code>e = 7</code>, and plaintext <code>m = 2</code>: compute <code>n</code> and <code>φ(n)</code>, find private exponent <code>d</code>, state the public and private key pairs, encrypt <code>m</code> to obtain <code>c</code>, and decrypt <code>c</code> to verify <code>m = 2</code>.</p>
+      <textarea class="scratchpad" id="w-pad-5" placeholder="?"></textarea>
+      <details class="derive-box">
+        <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
+        <div class="formula-sheet" style="margin-block-start:12px;">
+          <div class="formula-math">
+            <math display="block">
+              <mi>n</mi><mo>=</mo><mn>3</mn><mo>·</mo><mn>11</mn><mo>=</mo><mn>33</mn>
+              <mspace width="1.2em"/>
+              <mi>ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>·</mo><mn>10</mn><mo>=</mo><mn>20</mn>
+              <mspace width="1.2em"/>
+              <mn>7</mn><mi>d</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mo>(</mo><mo>mod</mo><mn>20</mn><mo>)</mo><mo>⇒</mo><mi>d</mi><mo>=</mo><mn>3</mn>
+            </math>
+            <math display="block">
+              <mi>c</mi><mo>=</mo><msup><mn>2</mn><mn>7</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mn>128</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>29</mn>
+              <mspace width="1.4em"/>
+              <mi>m</mi><mo>=</mo><msup><mn>29</mn><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>4</mn><mo>)</mo></mrow><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mo>−</mo><mn>64</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>2</mn>
+            </math>
+          </div>
+          <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
+            <li><strong>Modulus &amp; Totient (2 pts):</strong> <code>n = 33</code>, <code>φ(n) = 20</code>.</li>
+            <li><strong>Private Key &amp; Pairs (2 pts):</strong> <code>d = 3</code> (since <code>7×3 = 21 ≡ 1 mod 20</code>); Public <code>(33, 7)</code>, Private <code>(33, 3)</code>.</li>
+            <li><strong>Encrypt &amp; Decrypt (2 pts):</strong> <code>c = 29</code>, and <code>29^3 mod 33 = 2 = m</code>.</li>
+          </ol>
+        </div>
+      </details>
+      <div class="rubric-bar">
+        <label for="rubric-5"><span data-ar-only>تقييمك الذاتي (0–6):</span><span data-en-only>Self-Grade (0–6):</span></label>
+        <select class="rubric-select" id="rubric-5" data-rubric>
+          <option value="">—</option><option value="0">0 / 6</option><option value="1">1 / 6</option><option value="2">2 / 6</option><option value="3">3 / 6</option><option value="4">4 / 6</option><option value="5">5 / 6</option><option value="6">6 / 6</option>
+        </select>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../net-ui.js"></script>
+<script src="sim-exam.js"></script>
+</body>
+</html>

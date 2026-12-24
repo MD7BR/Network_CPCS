@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>04 · Network Layer: Data Plane (LPM, CIDR, DHCP, IPv6) — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .lpm-ip-box {
+    font-family: var(--font-mono); font-size: 1rem; font-weight: 700;
+    padding: 10px 14px; border-radius: var(--r-tile);
+    background: var(--navy-800); border: 1px solid var(--accent-bright);
+    color: var(--chalk-primary); margin-block-end: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+  .lpm-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.88rem; }
+  .lpm-table th, .lpm-table td { border: 1px solid var(--navy-line); padding: 9px 12px; text-align: left; }
+  .lpm-table th { background: var(--navy-800); color: var(--accent-bright); }
+  .lpm-row.is-match td { background: rgba(251, 191, 36, 0.1); }
+  .lpm-row.is-winner td { background: rgba(52, 211, 153, 0.16); border-color: var(--ok-bright); }
+  .bit-m { color: var(--ok-bright); font-weight: 700; }
+  .bit-w { color: var(--chalk-muted); }
+  .iface-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+  .cidr-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    font-family: var(--font-mono);
+  }
+  .cidr-card {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--navy-line);
+    border-radius: var(--r-tile); padding: 12px;
+  }
+  .cidr-card .lbl { font-size: 0.78rem; color: var(--chalk-muted); margin-block-end: 4px; }
+  .cidr-card .val { font-size: 1.02rem; font-weight: 700; color: var(--accent-bright); }
+  .cidr-card .stage-input { width: 100%; margin-block-start: 4px; }
+  .dora-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-block: 12px; }
+  .dora-step {
+    background: var(--card-bg); border: 1px solid var(--paper-line); border-inline-start: 3px solid var(--l3-net);
+    border-radius: var(--r-panel); padding: 12px 14px;
+  }
+  .dora-step strong { display: block; color: var(--l3-net); font-family: var(--font-mono); margin-block-end: 4px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link active" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l3">L3 · NETWORK DATA PLANE</span>
+        <span data-ar-only>الفصل 04 · طبقة الشبكة (<bdi dir="ltr">LPM, IPv4, CIDR, DHCP, IPv6</bdi>)</span>
+        <span data-en-only>Chapter 04 · Network Data Plane (LPM, IPv4, CIDR, DHCP, IPv6)</span>
+      </div>
+      <h1 data-ar-only>طبقة الشبكة: كيف يمرّر الراوتر الحزم ويقسّم <bdi dir="ltr">CIDR</bdi></h1>
+      <h1 data-en-only>Network Data Plane: LPM Routing, CIDR, DHCP &amp; IPv6</h1>
+      <p data-ar-only>هنا ندخل جوا الراوتر ونفهم الفرق بين مستوى البيانات (<bdi dir="ltr">Data Plane</bdi>) ومستوى التحكم (<bdi dir="ltr">Control Plane</bdi>)، ونتدرب بيدنا على مطابقة أطول بادئة <bdi dir="ltr">LPM</bdi>، وتقسيم شبكات <bdi dir="ltr">CIDR</bdi>، وتبادل <bdi dir="ltr">DHCP (DORA)</bdi>، وأنفاق <bdi dir="ltr">IPv6</bdi>.</p>
+      <p data-en-only>Step inside a router to distinguish Data Plane forwarding from Control Plane routing, practice binary Longest Prefix Matching (LPM), master CIDR subnetting, trace DHCP DORA, and understand IPv6 tunneling.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sim-lpm">
+          <span data-ar-only>جرّب محاكي LPM</span>
+          <span data-en-only>Try LPM Router</span>
+          <span class="icon-dir">→</span>
+        </a>
+        <a class="btn-secondary" href="#sim-cidr">
+          <span data-ar-only>ورشة تقسيم CIDR</span>
+          <span data-en-only>CIDR Subnetting Drill</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="20" y="24" width="340" height="54" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="190" y="48" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="700">CONTROL PLANE (Software · Milliseconds)</text>
+        <text x="190" y="66" text-anchor="middle" fill="#eef4fb" font-size="11">Routing Algorithms → Builds Forwarding Table</text>
+
+        <line x1="190" y1="78" x2="190" y2="112" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+
+        <rect x="20" y="112" width="340" height="98" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="190" y="135" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">DATA PLANE (Hardware · Nanoseconds)</text>
+        <rect x="38" y="148" width="88" height="44" rx="5" fill="#111e32" stroke="#fbbf24"/>
+        <text x="82" y="174" text-anchor="middle" fill="#eef4fb" font-size="10.5">Input Ports</text>
+        <rect x="146" y="148" width="88" height="44" rx="5" fill="#111e32" stroke="#34d399"/>
+        <text x="190" y="174" text-anchor="middle" fill="#34d399" font-size="10.5">Switch Fabric</text>
+        <rect x="254" y="148" width="88" height="44" rx="5" fill="#111e32" stroke="#fbbf24"/>
+        <text x="298" y="174" text-anchor="middle" fill="#eef4fb" font-size="10.5">Output Ports</text>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-router"><span class="num">01</span><span data-ar-only>الراوتر و LPM</span><span data-en-only>Router &amp; LPM</span></a>
+    <a class="section-chip" href="#sec-ipv4"><span class="num">02</span><span data-ar-only>هيدر IPv4 و CIDR</span><span data-en-only>IPv4 &amp; CIDR</span></a>
+    <a class="section-chip" href="#sec-dhcp"><span class="num">03</span><span data-ar-only>DHCP و IPv6</span><span data-en-only>DHCP &amp; IPv6</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">04</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 1: ROUTER & LPM ==================== -->
+  <section class="sheet" id="sec-router">
+    <div class="sheet-header">
+      <h2><span data-ar-only>01 · <bdi dir="ltr">Data Plane</bdi> مقابل <bdi dir="ltr">Control Plane</bdi> ومطابقة أطول بادئة (<bdi dir="ltr">LPM</bdi>)</span><span data-en-only>01 · Data vs. Control Plane, Router Architecture &amp; LPM</span></h2>
+      <span class="sheet-tag">FORWARDING · LONGEST PREFIX MATCH</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>مستوى البيانات (<bdi dir="ltr">Data Plane</bdi> — التمرير)</span><span data-en-only>Data Plane (Forwarding)</span></h3>
+        <ul>
+          <li data-ar-only>وظيفة محلية جوا كل راوتر: ينقل الحزمة من منفذ الدخل إلى منفذ الخرج المناسب.</li>
+          <li data-en-only>Local per-router function: moves a packet from input port to the right output port.</li>
+          <li data-ar-only>يشتغل على الهاردوير بسرعة <strong>النانوثانية</strong> باستخدام جدول التمرير (<bdi dir="ltr">Forwarding Table</bdi>).</li>
+          <li data-en-only>Implemented in hardware at <strong>nanosecond</strong> speed using the forwarding table.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>مستوى التحكم (<bdi dir="ltr">Control Plane</bdi> — التوجيه)</span><span data-en-only>Control Plane (Routing)</span></h3>
+        <ul>
+          <li data-ar-only>وظيفة على مستوى الشبكة كلها: يحدد المسار الكامل من المصدر للوجهة ويبني جدول التمرير.</li>
+          <li data-en-only>Network-wide logic: computes end-to-end paths and populates the forwarding table.</li>
+          <li data-ar-only>يشتغل بالسوفتوير بزمن <strong>الملي ثانية</strong> (مثل خوارزميات <bdi dir="ltr">LS</bdi> و <bdi dir="ltr">DV</bdi> في الفصل 05).</li>
+          <li data-en-only>Implemented in software at <strong>millisecond</strong> timescales (LS/DV in Chapter 05).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>قاعدة مطابقة أطول بادئة (<bdi dir="ltr">Longest Prefix Matching</bdi>)</h3>
+      <h3 data-en-only>Longest Prefix Matching (LPM) Rule</h3>
+      <p data-ar-only>لما يوصل عنوان <bdi dir="ltr">IP</bdi> للراوتر ويطابق أكثر من صف في جدول التمرير، الراوتر يختار الصف اللي له <strong>أكبر عدد من البتات المطابقة</strong> من اليسار. وإذا ما طابق أي صف، يروح للـ <code>otherwise</code> (المسار الافتراضي).</p>
+      <p data-en-only>When a destination IP matches multiple forwarding table entries, the router always picks the entry with the <strong>longest matching prefix</strong> from the left. If none match, it takes the <code>otherwise</code> default interface.</p>
+    </div>
+
+    <!-- SIMULATOR 1: BINARY LPM ROUTER -->
+    <div class="kinetic-stage" id="sim-lpm">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي 1 · راوتر مطابقة أطول بادئة (<bdi dir="ltr">Binary LPM Router</bdi>)</div>
+          <div class="stage-title" data-en-only>Simulator 1 · Binary Longest Prefix Matching Router</div>
+          <div class="stage-subtitle" data-ar-only>قارن عنوان الوجهة مع جدول البادئات الثنائية واختر منفذ الخرج الفائز</div>
+          <div class="stage-subtitle" data-en-only>Match the incoming 32-bit IP against the 4-entry prefix table and pick the winning interface</div>
+        </div>
+        <div class="mode-chooser" role="group">
+          <button type="button" class="mode-btn active" data-lpm-mode="demo"><span data-ar-only>ورّني أول</span><span data-en-only>Demo</span></button>
+          <button type="button" class="mode-btn" data-lpm-mode="diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>DIY</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport" id="lpm-viewport"></div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="lpm-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="lpm-match-btn"><span data-ar-only>أظهر المطابقة الفائزة</span><span data-en-only>Highlight Winner</span></button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="lpm-rand-btn">🎲 <span data-ar-only>عنوان عشوائي</span><span data-en-only>Random IP</span></button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="lpm-status"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: IPV4 & CIDR ==================== -->
+  <section class="sheet" id="sec-ipv4">
+    <div class="sheet-header">
+      <h2><span data-ar-only>02 · هيدر <bdi dir="ltr">IPv4</bdi> وتقسيم الشبكات <bdi dir="ltr">CIDR</bdi></span><span data-en-only>02 · IPv4 Datagram Header &amp; CIDR Subnetting</span></h2>
+      <span class="sheet-tag">20-BYTE HEADER · a.b.c.d/x</span>
+    </div>
+
+    <div class="byte-ruler" aria-label="IPv4 32-bit header layout">
+      <div class="br-field" style="grid-column: span 4;">Ver</div>
+      <div class="br-field" style="grid-column: span 4;">HL</div>
+      <div class="br-field" style="grid-column: span 8;">Type of Service</div>
+      <div class="br-field" style="grid-column: span 16;">Total Length (16 bits)</div>
+      <div class="br-field" style="grid-column: span 16;">16-bit Identifier</div>
+      <div class="br-field" style="grid-column: span 3;">Flg</div>
+      <div class="br-field" style="grid-column: span 13;">13-bit Frag Offset</div>
+      <div class="br-field" style="grid-column: span 8; background: #78350f;">TTL (8)</div>
+      <div class="br-field" style="grid-column: span 8; background: #064e3b;">Proto (8)</div>
+      <div class="br-field" style="grid-column: span 16;">Header Checksum (16)</div>
+      <div class="br-field" style="grid-column: span 32; background: #1e3a8a;">32-bit Source IP Address</div>
+      <div class="br-field" style="grid-column: span 32; background: #1e3a8a;">32-bit Destination IP Address</div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>قانون عدد الأجهزة الصالحة للاستخدام في شبكة CIDR (a.b.c.d/x)</div>
+      <div class="formula-title" data-en-only>CIDR Usable Host Count Formula (a.b.c.d/x)</div>
+      <math display="block">
+        <mtext>Usable Hosts</mtext><mo>=</mo>
+        <msup><mn>2</mn><mrow><mn>32</mn><mo>−</mo><mi class="term-tip" data-tip-ar="عدد بتات الشبكة (Prefix Length)" data-tip-en="Network prefix length in bits">x</mi></mrow></msup>
+        <mo>−</mo><mn>2</mn>
+      </math>
+      <div class="symbol-key">
+        <div><strong data-ar-only>ليش نطرح 2؟</strong><strong data-en-only>Why subtract 2?</strong> <span data-ar-only>أول عنوان محجوز لـ <strong>عنوان الشبكة (<bdi dir="ltr">Network</bdi>)</strong>، وآخر عنوان محجوز للـ <strong><bdi dir="ltr">Broadcast</bdi></strong>.</span><span data-en-only>First address is reserved for the <strong>Network ID</strong>, and last address is reserved for <strong>Broadcast</strong>.</span></div>
+      </div>
+    </div>
+
+    <!-- SIMULATOR 2: CIDR SUBNETTING DRILL -->
+    <div class="kinetic-stage" id="sim-cidr">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي 2 · ورشة تقسيم <bdi dir="ltr">CIDR</bdi> وحساب النطاق</div>
+          <div class="stage-title" data-en-only>Simulator 2 · CIDR Subnetting &amp; Host-Range Drill</div>
+          <div class="stage-subtitle" data-ar-only>احسب عنوان الشبكة والـ Broadcast وعدد الأجهزة المتاحة لشبكات /24 إلى /30</div>
+          <div class="stage-subtitle" data-en-only>Compute Network Address, Broadcast Address, and Usable Host Count for /24–/30 blocks</div>
+        </div>
+        <div class="mode-chooser" role="group">
+          <button type="button" class="mode-btn active" data-cidr-mode="demo"><span data-ar-only>ورّني أول</span><span data-en-only>Demo</span></button>
+          <button type="button" class="mode-btn" data-cidr-mode="diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>DIY</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport" id="cidr-viewport"></div>
+
+      <div class="stage-controls">
+        <div class="ctrl-group" id="cidr-diy-ctrls" hidden>
+          <button type="button" class="ctrl-btn primary" id="cidr-check-btn"><span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span></button>
+          <button type="button" class="ctrl-btn" id="cidr-reveal-btn"><span data-ar-only>اكشف الحل</span><span data-en-only>Reveal</span></button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="cidr-rand-btn">🎲 <span data-ar-only>شبكة عشوائية</span><span data-en-only>Random Subnet</span></button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="cidr-status"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: DHCP & IPV6 ==================== -->
+  <section class="sheet" id="sec-dhcp">
+    <div class="sheet-header">
+      <h2><span data-ar-only>03 · بروتوكول <bdi dir="ltr">DHCP (DORA)</bdi> وبروتوكول <bdi dir="ltr">IPv6</bdi> والأنفاق</span><span data-en-only>03 · DHCP (DORA) &amp; IPv6 Header / Tunneling</span></h2>
+      <span class="sheet-tag">PLUG-AND-PLAY · 128-BIT IP</span>
+    </div>
+
+    <p data-ar-only>بروتوكول <strong><bdi dir="ltr">DHCP</bdi></strong> يعطي جهازك عنوان <bdi dir="ltr">IP</bdi> تلقائيا أول ما يشبك بالشبكة (بالإضافة لعنوان الراوتر الافتراضي، قناع الشبكة، وعنوان <bdi dir="ltr">DNS</bdi>) عبر 4 رسائل مشهورة بكلمة <strong><bdi dir="ltr">DORA</bdi></strong>:</p>
+    <p data-en-only><strong>DHCP</strong> dynamically assigns a host its IP address, subnet mask, default gateway, and DNS server via the 4-step <strong>DORA</strong> exchange:</p>
+
+    <div class="dora-grid">
+      <div class="dora-step"><strong>1. Discover (Broadcast)</strong><span data-ar-only>العميل يصرخ للشبكة: "هل فيه سيرفر DHCP هنا؟"</span><span data-en-only>Client broadcasts: "Any DHCP server out there?"</span></div>
+      <div class="dora-step"><strong>2. Offer (Broadcast)</strong><span data-ar-only>السيرفر يعرض عنوان <bdi dir="ltr">IP</bdi> متاح ومدة الإيجار.</span><span data-en-only>Server offers an available IP address &amp; lease time.</span></div>
+      <div class="dora-step"><strong>3. Request (Broadcast)</strong><span data-ar-only>العميل يطلب رسميا العنوان اللي اختاره.</span><span data-en-only>Client formally requests the offered IP.</span></div>
+      <div class="dora-step"><strong>4. ACK (Broadcast)</strong><span data-ar-only>السيرفر يؤكد الحجز ويعطيه الإعدادات كاملة.</span><span data-en-only>Server confirms the lease and network settings.</span></div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>مميزات هيدر <bdi dir="ltr">IPv6</bdi></span><span data-en-only>IPv6 Header Highlights</span></h3>
+        <ul>
+          <li data-ar-only>عناوين ضخمة بطول <strong>128 بت</strong> لحل مشكلة نفاذ <bdi dir="ltr">IPv4</bdi>.</li>
+          <li data-en-only>Huge <strong>128-bit</strong> addresses to solve IPv4 exhaustion.</li>
+          <li data-ar-only>هيدر ثابت الطول <strong>40 بايت</strong> لتسريع معالجة الراوترات.</li>
+          <li data-en-only>Fixed-length <strong>40-byte header</strong> for faster router processing.</li>
+          <li data-ar-only><strong>لا يوجد <bdi dir="ltr">Checksum</bdi></strong> في الهيدر، و<strong>لا يوجد تقطيع (<bdi dir="ltr">Fragmentation</bdi>)</strong> في الراوترات الوسطية.</li>
+          <li data-en-only><strong>No header checksum</strong> and <strong>no fragmentation</strong> at intermediate routers.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>الانتقال من <bdi dir="ltr">IPv4</bdi> إلى <bdi dir="ltr">IPv6</bdi> (الأنفاق <bdi dir="ltr">Tunneling</bdi>)</span><span data-en-only>IPv4-to-IPv6 Transition: Tunneling</span></h3>
+        <ul>
+          <li data-ar-only>ما نقدر نطفي كل راوترات <bdi dir="ltr">IPv4</bdi> في يوم واحد!</li>
+          <li data-en-only>We cannot upgrade all IPv4 routers overnight ("flag day" is impossible).</li>
+          <li data-ar-only>الحل هو <strong><bdi dir="ltr">Tunneling</bdi></strong>: نغلّف حزمة <bdi dir="ltr">IPv6</bdi> كاملة داخل حقل البيانات (<bdi dir="ltr">Payload</bdi>) لحزمة <bdi dir="ltr">IPv4</bdi> عشان تعبر راوترات <bdi dir="ltr">IPv4</bdi> وتنفتح في الطرف الثاني.</li>
+          <li data-en-only><strong>Tunneling</strong> encapsulates an entire IPv6 datagram as the payload of an IPv4 datagram while crossing IPv4-only routers.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary><span data-ar-only>تنبيه نطاق الفصل 04</span><span data-en-only>Chapter 04 Scope Note</span></summary>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-ar-only>موضوع <bdi dir="ltr">NAT</bdi> غير داخل في هذا الفصل. ركّز على <bdi dir="ltr">LPM</bdi>، حقول <bdi dir="ltr">IPv4</bdi>، تقسيم <bdi dir="ltr">CIDR</bdi>، رسائل <bdi dir="ltr">DHCP (DORA)</bdi>، وخصائص <bdi dir="ltr">IPv6</bdi> والـ <bdi dir="ltr">Tunneling</bdi>.</p>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-en-only>NAT is excluded from this chapter. Focus on LPM, IPv4 header fields, CIDR subnetting, DHCP DORA, and IPv6/Tunneling.</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 4: MCQS ==================== -->
+  <section class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2><span data-ar-only>04 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>04 · Quick Self-Check (3 MCQs)</span></h2>
+      <span class="sheet-tag">INSTANT FEEDBACK</span>
+    </div>
+
+    <div class="mcq-card" data-mcq="q1" data-ans="b">
+      <div class="mcq-q" data-ar-only>1. كم عدد عناوين الأجهزة الصالحة للاستخدام (<bdi dir="ltr">Usable Hosts</bdi>) في شبكة <code>192.168.10.0/26</code>؟</div>
+      <div class="mcq-q" data-en-only>1. How many usable host addresses are available in the subnet <code>192.168.10.0/26</code>?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><code>64</code></button>
+        <button type="button" class="mcq-opt" data-opt="b"><code>62</code></button>
+        <button type="button" class="mcq-opt" data-opt="c"><code>30</code></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! عدد بتات الأجهزة = 32 - 26 = 6، إذن 2^6 - 2 = 64 - 2 = 62 جهاز." data-ok-en="Correct! Host bits = 32 - 26 = 6, so 2^6 - 2 = 62 usable hosts." data-bad-ar="لا تنسى تطرح 2 (عنوان الشبكة والـ Broadcast): 2^(32-26) - 2 = 62." data-bad-en="Remember to subtract 2 (network &amp; broadcast): 2^(32-26) - 2 = 62."></div>
+    </div>
+
+    <div class="mcq-card" data-mcq="q2" data-ans="a">
+      <div class="mcq-q" data-ar-only>2. وش الترتيب الصحيح لرسائل <bdi dir="ltr">DHCP</bdi> الأربع؟</div>
+      <div class="mcq-q" data-en-only>2. What is the correct order of the 4 DHCP messages?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><code>Discover → Offer → Request → ACK</code></button>
+        <button type="button" class="mcq-opt" data-opt="b"><code>Request → Offer → Discover → ACK</code></button>
+        <button type="button" class="mcq-opt" data-opt="c"><code>Discover → Request → Offer → ACK</code></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! احفظها بكلمة DORA: Discover, Offer, Request, ACK." data-ok-en="Spot on! Remember DORA: Discover, Offer, Request, ACK." data-bad-ar="تذكر اختصار DORA: Discover ثم Offer ثم Request ثم ACK." data-bad-en="Remember the acronym DORA: Discover → Offer → Request → ACK."></div>
+    </div>
+
+    <div class="mcq-card" data-mcq="q3" data-ans="c">
+      <div class="mcq-q" data-ar-only>3. أي من الخصائص التالية <strong>غير موجودة</strong> في هيدر <bdi dir="ltr">IPv6</bdi> لتسريع عمل الراوتر؟</div>
+      <div class="mcq-q" data-en-only>3. Which of the following was <strong>removed</strong> from the IPv6 header to speed up router processing?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>عنوان الوجهة (<bdi dir="ltr">Destination Address</bdi>)</span><span data-en-only>Destination Address</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>حد القفزات (<bdi dir="ltr">Hop Limit</bdi>)</span><span data-en-only>Hop Limit</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>حقل الـ <bdi dir="ltr">Header Checksum</bdi> والتقطيع في الراوترات</span><span data-en-only>Header Checksum &amp; intermediate fragmentation</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! IPv6 شال الـ Checksum والتقطيع في الراوترات الوسطية عشان يعالج الحزم بسرعة." data-ok-en="Correct! IPv6 removed the header checksum and router fragmentation for faster processing." data-bad-ar="IPv6 أزال الـ Header Checksum والتقطيع في الراوترات الوسطية." data-bad-en="IPv6 removed the Header Checksum and intermediate router fragmentation."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch04.js"></script>
+</body>
+</html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ch 08 · Network Security &amp; RSA — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .rsa-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-block: 12px;
+  }
+  .rsa-step-card {
+    background: var(--navy-950);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--r-ctrl);
+    padding: 12px 14px;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .rsa-step-card.is-active {
+    border-color: var(--accent-bright);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .rsa-step-card.is-done {
+    border-color: var(--ok-bright);
+    background: rgba(52, 211, 153, 0.08);
+  }
+  .rsa-step-card.is-err {
+    border-color: var(--err-bright);
+    background: rgba(248, 113, 113, 0.1);
+  }
+  .rsa-step-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--accent-bright);
+    margin-block-end: 4px;
+  }
+  .rsa-step-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--chalk-primary);
+    margin-block-end: 6px;
+  }
+  .rsa-step-val {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    color: var(--ok-bright);
+    direction: ltr;
+    unicode-bidi: isolate;
+    word-break: break-word;
+  }
+  .rsa-param-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin-block-end: 14px;
+  }
+  .rsa-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rsa-field label {
+    font-size: 0.78rem;
+    color: var(--chalk-secondary);
+    font-family: var(--font-mono);
+  }
+  .rsa-field input {
+    width: 92px;
+  }
+  .diy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-block: 12px;
+  }
+  .diy-box {
+    background: var(--navy-950);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--r-ctrl);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .diy-box.ok { border-color: var(--ok-bright); background: rgba(52, 211, 153, 0.09); }
+  .diy-box.err { border-color: var(--err-bright); background: rgba(248, 113, 113, 0.1); }
+  .diy-box label {
+    font-size: 0.82rem;
+    color: var(--chalk-secondary);
+  }
+  .diy-box input { width: 100%; }
+  .diy-hint {
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    color: var(--chalk-muted);
+    min-height: 1.2em;
+  }
+  .diy-box.ok .diy-hint { color: var(--ok-bright); }
+  .diy-box.err .diy-hint { color: var(--err-bright); }
+  .key-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block-start: 10px;
+    direction: ltr;
+  }
+  .key-pill {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-800);
+    color: var(--chalk-primary);
+  }
+  .key-pill.pub { border-color: var(--l5-bright); color: var(--l5-bright); }
+  .key-pill.priv { border-color: var(--l2-bright); color: var(--l2-bright); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link active" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l1">SECURITY</span>
+        <span data-ar-only>الفصل 08 · أمن الشبكات وخوارزمية <bdi dir="ltr">RSA</bdi></span>
+        <span data-en-only>Chapter 08 · Network Security &amp; RSA Cryptography</span>
+      </div>
+      <h1 data-ar-only>أمن الشبكات، التشفير المتماثل، وحساب <bdi dir="ltr">RSA</bdi> باليد</h1>
+      <h1 data-en-only>Network Security, Symmetric Crypto &amp; Hand-Solved RSA</h1>
+      <p data-ar-only>تعرف على خصائص الأمن الأربع وتهديدات <bdi dir="ltr">Trudy</bdi>، وقارن بين التشفير المتماثل (<bdi dir="ltr">DES/AES</bdi>) والمفتاح العام، ثم احسب مفاتيح <bdi dir="ltr">RSA</bdi> وشفر وفك التشفير خطوة بخطوة بيدك.</p>
+      <p data-en-only>Master the four security properties, Alice/Bob/Trudy threat model, symmetric ciphers (Substitution, DES, AES), and step-by-step RSA key generation, encryption, and decryption.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-rsa-lab">
+          <span data-ar-only>افتح ورشة RSA التفاعلية</span>
+          <span data-en-only>Launch RSA Workbench</span>
+          <span class="icon-dir">→</span>
+        </a>
+        <a class="btn-secondary" href="#sec-practice">
+          <span data-ar-only>أسئلة سريعة (3 MCQs)</span>
+          <span data-en-only>Quick Check (3 MCQs)</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 380 250" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="18" y="34" width="100" height="72" rx="10" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.8"/>
+        <text x="68" y="66" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">ALICE</text>
+        <text x="68" y="86" text-anchor="middle" fill="#b7c8de" font-size="10">c = m^e mod n</text>
+
+        <rect x="262" y="34" width="100" height="72" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="312" y="66" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">BOB</text>
+        <text x="312" y="86" text-anchor="middle" fill="#b7c8de" font-size="10">m = c^d mod n</text>
+
+        <line x1="118" y1="70" x2="260" y2="70" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <polygon points="260,70 250,64 250,76" fill="#38bdf8"/>
+        <rect x="148" y="48" width="84" height="22" rx="5" fill="#111e32" stroke="#38bdf8" stroke-width="1.2"/>
+        <text x="190" y="63" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">CIPHERTEXT c</text>
+
+        <rect x="135" y="152" width="110" height="62" rx="10" fill="#7f1d1d" stroke="#f87171" stroke-width="1.8"/>
+        <text x="190" y="179" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">TRUDY</text>
+        <text x="190" y="198" text-anchor="middle" fill="#fecaca" font-size="10">Sniff / Spoof / DoS</text>
+
+        <line x1="190" y1="152" x2="190" y2="74" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-properties"><span class="num">01</span><span data-ar-only>الخصائص والتهديدات</span><span data-en-only>Properties &amp; Threats</span></a>
+    <a class="section-chip" href="#sec-symmetric"><span class="num">02</span><span data-ar-only>التشفير المتماثل DES/AES</span><span data-en-only>Symmetric DES/AES</span></a>
+    <a class="section-chip" href="#sec-rsa-math"><span class="num">03</span><span data-ar-only>قوانين RSA</span><span data-en-only>RSA Formulas</span></a>
+    <a class="section-chip" href="#sec-rsa-lab"><span class="num">04</span><span data-ar-only>ورشة RSA التفاعلية</span><span data-en-only>RSA Workbench</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>اختبر فهمك</span><span data-en-only>Practice MCQs</span></a>
+  </nav>
+
+  <!-- ==================== SECTION 1: PROPERTIES & THREATS ==================== -->
+  <section class="sheet" id="sec-properties">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">8.1</span>
+        <span data-ar-only>خصائص أمن الشبكات ونموذج <bdi dir="ltr">Alice / Bob / Trudy</bdi></span>
+        <span data-en-only>Network Security Properties &amp; Alice / Bob / Trudy</span>
+      </h2>
+      <span class="sheet-tag">SLIDES 4–10</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>الزبدة في سطرين</h3>
+      <h3 data-en-only>Core Intuition</h3>
+      <p data-ar-only>تخيل <bdi dir="ltr">Alice</bdi> و <bdi dir="ltr">Bob</bdi> يتراسلون على قناة مكشوفة، وفي النص <bdi dir="ltr">Trudy</bdi> (المتطفل) يقدر يتنصت، يعدل، يحذف، أو ينتحل شخصية واحد منهم. أمن الشبكات مبني على 4 خصائص أساسية تحميهم منه.</p>
+      <p data-en-only>Alice and Bob communicate over an insecure channel where Trudy (the intruder) can eavesdrop, modify, inject, or hijack traffic. Network security rests on four core properties.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>الخصائص الأربع لأمن الشبكات</h3>
+        <h3 data-en-only>Four Pillars of Network Security</h3>
+        <ul>
+          <li data-ar-only><strong>السرية (<bdi dir="ltr">Confidentiality</bdi>):</strong> المرسل والمستقبل المقصود بس هم اللي يفهمون الرسالة (بالتشفير وفك التشفير).</li>
+          <li data-en-only><strong>Confidentiality:</strong> Only sender and intended receiver understand message contents (via encryption/decryption).</li>
+          <li data-ar-only><strong>المصادقة (<bdi dir="ltr">Authentication</bdi>):</strong> المرسل والمستقبل يتأكدون من هوية بعض فعليا.</li>
+          <li data-en-only><strong>Authentication:</strong> Sender and receiver confirm each other's true identity.</li>
+          <li data-ar-only><strong>سلامة الرسالة (<bdi dir="ltr">Message Integrity</bdi>):</strong> التأكد إن الرسالة ما تعدلت في الطريق بدون ما ينكشف التعديل.</li>
+          <li data-en-only><strong>Message Integrity:</strong> Ensure the message was not altered in transit (or afterwards) without detection.</li>
+          <li data-ar-only><strong>التوفر والوصول (<bdi dir="ltr">Access &amp; Availability</bdi>):</strong> الخدمات تظل شغالة ومتاحة للمستخدمين الشرعيين.</li>
+          <li data-en-only><strong>Access &amp; Availability:</strong> Services must remain accessible and available to legitimate users.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>وش يقدر يسوي <bdi dir="ltr">Trudy</bdi>؟</h3>
+        <h3 data-en-only>What Can Trudy Do?</h3>
+        <ul>
+          <li data-ar-only><strong>التنصت (<bdi dir="ltr">Eavesdrop</bdi>):</strong> التقاط الرسائل وقراءتها.</li>
+          <li data-en-only><strong>Eavesdrop:</strong> Intercept and record messages on the channel.</li>
+          <li data-ar-only><strong>الحقن النشط (<bdi dir="ltr">Actively Insert</bdi>):</strong> إضافة رسائل مزورة داخل الاتصال.</li>
+          <li data-en-only><strong>Actively Insert:</strong> Inject forged messages into an active connection.</li>
+          <li data-ar-only><strong>الانتحال (<bdi dir="ltr">Impersonation / Spoofing</bdi>):</strong> تزوير عنوان المصدر <bdi dir="ltr">Source IP</bdi> أو أي حقل بالحزمة.</li>
+          <li data-en-only><strong>Impersonation (Spoofing):</strong> Fake the source address or any header field in a packet.</li>
+          <li data-ar-only><strong>الاختطاف (<bdi dir="ltr">Hijacking</bdi>):</strong> الاستيلاء على اتصال قائم وإبعاد المرسل أو المستقبل.</li>
+          <li data-en-only><strong>Hijacking:</strong> Take over an ongoing connection by removing sender or receiver.</li>
+          <li data-ar-only><strong>حجب الخدمة (<bdi dir="ltr">Denial of Service — DoS</bdi>):</strong> إغراق الموارد ومنع المستخدمين من الخدمة.</li>
+          <li data-en-only><strong>Denial of Service (DoS):</strong> Overload resources to block legitimate users.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>نوع الهجوم على التشفير</span><span data-en-only>Cryptanalysis Attack</span></th>
+          <th><span data-ar-only>وش مع <bdi dir="ltr">Trudy</bdi>؟</span><span data-en-only>What Trudy Has</span></th>
+          <th><span data-ar-only>طريقة الكسر</span><span data-en-only>Attack Method</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Ciphertext-only</code></td>
+          <td><span data-ar-only>النص المشفر فقط</span><span data-en-only>Only ciphertext</span></td>
+          <td><span data-ar-only>تخمين شامل (<bdi dir="ltr">Brute Force</bdi>) أو تحليل إحصائي لتكرار الحروف</span><span data-en-only>Brute-force key search or statistical frequency analysis</span></td>
+        </tr>
+        <tr>
+          <td><code>Known-plaintext</code></td>
+          <td><span data-ar-only>نص أصلي مع نصه المشفر المقابل</span><span data-en-only>Some plaintext-ciphertext pairs</span></td>
+          <td><span data-ar-only>استنتاج تحويل الحروف أو المفتاح من الأزواج المعروفة</span><span data-en-only>Deduce letter pairings or key from known pairs</span></td>
+        </tr>
+        <tr>
+          <td><code>Chosen-plaintext</code></td>
+          <td><span data-ar-only>تقدر تختار نص أصلي وتأخذ نصه المشفر</span><span data-en-only>Can obtain ciphertext for chosen plaintext</span></td>
+          <td><span data-ar-only>أقوى هجوم لتحليل خوارزمية التشفير</span><span data-en-only>Strongest model to probe cipher structure</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== SECTION 2: SYMMETRIC CRYPTO ==================== -->
+  <section class="sheet" id="sec-symmetric">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">8.2</span>
+        <span data-ar-only>التشفير المتماثل (<bdi dir="ltr">Symmetric Key Cryptography</bdi>)</span>
+        <span data-en-only>Symmetric Key Cryptography (Substitution, DES &amp; AES)</span>
+      </h2>
+      <span class="sheet-tag">SLIDES 11–15</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>مشكلة المفتاح المشترك</h3>
+      <h3 data-en-only>The Shared-Key Dilemma</h3>
+      <p data-ar-only>في التشفير المتماثل، <bdi dir="ltr">Alice</bdi> و <bdi dir="ltr">Bob</bdi> يستخدمون نفس المفتاح السري <bdi dir="ltr">K_S</bdi> للتشفير وفك التشفير. الميزة إنه سريع جدا، لكن السؤال الصعب: كيف يتفقون على <bdi dir="ltr">K_S</bdi> أول مرة وهم ما قد تقابلوا؟</p>
+      <p data-en-only>In symmetric crypto, Alice and Bob share the exact same secret key <code>K_S</code>. It is blazing fast, but leaves one huge problem: how do they agree on <code>K_S</code> without meeting in person?</p>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>الخوارزمية</span><span data-en-only>Cipher</span></th>
+          <th><span data-ar-only>حجم البلوك</span><span data-en-only>Block Size</span></th>
+          <th><span data-ar-only>حجم المفتاح</span><span data-en-only>Key Size</span></th>
+          <th><span data-ar-only>ملاحظات الاختبار</span><span data-en-only>Key Exam Notes</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Caesar / Monoalphabetic</strong></td>
+          <td><span data-ar-only>حرف بحرف</span><span data-en-only>1 letter</span></td>
+          <td><span data-ar-only>تبديل 26 حرف (<bdi dir="ltr">26!</bdi>)</span><span data-en-only>26-letter permutation</span></td>
+          <td><span data-ar-only>سهل ينكسر بالتحليل الإحصائي لتكرار الحروف</span><span data-en-only>Easily broken via statistical letter frequency analysis</span></td>
+        </tr>
+        <tr>
+          <td><strong>DES</strong> (NIST 1993)</td>
+          <td><code>64-bit</code></td>
+          <td><code>56-bit</code></td>
+          <td><span data-ar-only>ينكسر بالـ <bdi dir="ltr">Brute Force</bdi> في أقل من يوم! حسّنوه بـ <bdi dir="ltr">3DES</bdi> (3 مفاتيح).</span><span data-en-only>Brute-forced in &lt; 1 day; strengthened with 3DES (3 different keys)</span></td>
+        </tr>
+        <tr>
+          <td><strong>AES</strong> (NIST 2001)</td>
+          <td><code>128-bit</code></td>
+          <td><code>128 / 192 / 256-bit</code></td>
+          <td><span data-ar-only>البديل الحديث لـ <bdi dir="ltr">DES</bdi>؛ تخمين يأخذ ثانية في <bdi dir="ltr">DES</bdi> يأخذ 149 تريليون سنة في <bdi dir="ltr">AES</bdi>.</span><span data-en-only>Replaced DES; brute force taking 1 sec on DES takes 149 trillion years on AES</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ==================== SECTION 3: PUBLIC KEY & RSA MATH ==================== -->
+  <section class="sheet" id="sec-rsa-math">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">8.2.2</span>
+        <span data-ar-only>التشفير بالمفتاح العام وقوانين <bdi dir="ltr">RSA</bdi></span>
+        <span data-en-only>Public-Key Cryptography &amp; RSA Equations</span>
+      </h2>
+      <span class="sheet-tag">SLIDES 16–28</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>مفتاح للكل ومفتاح لك لحالك</h3>
+      <h3 data-en-only>One Public Lock, One Private Key</h3>
+      <p data-ar-only>في <bdi dir="ltr">RSA</bdi>، عند <bdi dir="ltr">Bob</bdi> مفتاحين: مفتاح عام <bdi dir="ltr">(n, e)</bdi> ينشره للكل عشان أي أحد يشفر له، ومفتاح خاص <bdi dir="ltr">(n, d)</bdi> ما يعرفه غيره لفك التشفير. أمان <bdi dir="ltr">RSA</bdi> يعتمد على صعوبة تحليل العدد الكبير <bdi dir="ltr">n</bdi> إلى عامليه الأوليين <bdi dir="ltr">p</bdi> و <bdi dir="ltr">q</bdi>.</p>
+      <p data-en-only>Bob publishes his public key <code>(n, e)</code> so anyone can encrypt to him, while keeping his private key <code>(n, d)</code> secret for decryption. RSA security relies on the hardness of factoring a large <code>n</code> into <code>p</code> and <code>q</code>.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title">
+        <span data-ar-only>خطوات توليد مفاتيح <bdi dir="ltr">RSA</bdi> والتشفير وفك التشفير (مرر المؤشر على أي رمز)</span>
+        <span data-en-only>RSA Key Generation, Encryption &amp; Decryption (hover or tap symbols)</span>
+      </div>
+      <div class="formula-math">
+        <math display="block">
+          <mi class="term-tip" data-tip-title="Modulus n" data-tip-ar="حاصل ضرب العددين الأوليين p و q؛ يُنشر ضمن المفتاح العام والخاص." data-tip-en="Product of primes p and q; shared in both public and private keys.">n</mi>
+          <mo>=</mo>
+          <mi class="term-tip" data-tip-title="Prime p" data-tip-ar="أول عدد أولي سري يختاره المستقبل." data-tip-en="First secret prime number chosen by receiver.">p</mi>
+          <mo>·</mo>
+          <mi class="term-tip" data-tip-title="Prime q" data-tip-ar="ثاني عدد أولي سري مختلف عن p." data-tip-en="Second secret prime number distinct from p.">q</mi>
+          <mspace width="1.4em"/>
+          <mi class="term-tip" data-tip-title="Euler Totient φ(n) or z" data-tip-ar="دالة أويلر z = (p-1)(q-1) وتبقى سرية لحساب d." data-tip-en="Euler's totient z = (p-1)(q-1), kept secret to compute d.">ϕ</mi>
+          <mo>(</mo><mi>n</mi><mo>)</mo>
+          <mo>=</mo>
+          <mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+          <mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+          <mspace width="1.4em"/>
+          <mi class="term-tip" data-tip-title="Public Exponent e" data-tip-ar="أس التشفير العام: لازم يكون أصغر من n ولا يوجد قاسم مشترك بينه وبين φ(n)." data-tip-en="Public encryption exponent: e < n and gcd(e, φ(n)) = 1.">e</mi>
+          <mo>·</mo>
+          <mi class="term-tip" data-tip-title="Private Exponent d" data-tip-ar="الأس السري لفك التشفير: يحقق المعادلة ed mod φ(n) = 1." data-tip-en="Private decryption exponent satisfying ed mod φ(n) = 1.">d</mi>
+          <mo>≡</mo>
+          <mn>1</mn>
+          <mspace width="0.35em"/>
+          <mo>(</mo><mo>mod</mo><mi>ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo>
+        </math>
+        <math display="block">
+          <mi class="term-tip" data-tip-title="Ciphertext c" data-tip-ar="الرسالة المشفرة الناتجة من رفع m للأس e باقي القسمة على n." data-tip-en="Encrypted ciphertext produced by m^e mod n.">c</mi>
+          <mo>=</mo>
+          <msup>
+            <mi class="term-tip" data-tip-title="Plaintext m" data-tip-ar="الرسالة الأصلية كرقم صحيح أصغر من n." data-tip-en="Plaintext integer message with m < n.">m</mi>
+            <mi>e</mi>
+          </msup>
+          <mo>mod</mo>
+          <mi>n</mi>
+          <mspace width="2em"/>
+          <mi>m</mi>
+          <mo>=</mo>
+          <msup><mi>c</mi><mi>d</mi></msup>
+          <mo>mod</mo>
+          <mi>n</mi>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>Public Key</code> = <code>(n, e)</code></div>
+        <div><code>Private Key</code> = <code>(n, d)</code></div>
+        <div><code>gcd(e, φ(n)) = 1</code> (<span data-ar-only>أوليان نسبيا</span><span data-en-only>relatively prime</span>)</div>
+        <div><code>K_B^-(K_B^+(m)) = K_B^+(K_B^-(m)) = m</code></div>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary>
+        <span data-ar-only>معلومة مهمة في الواقع العملي: ليش نستخدم <bdi dir="ltr">Session Key</bdi> مع <bdi dir="ltr">RSA</bdi>؟</span>
+        <span data-en-only>RSA in Practice: Why Combine RSA with a Symmetric Session Key?</span>
+      </summary>
+      <p data-ar-only style="margin:10px 0 0; font-size:0.9rem;">الرفع للأس في <bdi dir="ltr">RSA</bdi> مكلف حسابيا؛ <bdi dir="ltr">DES</bdi> أسرع من <bdi dir="ltr">RSA</bdi> بـ 100 مرة على الأقل! لذلك في الواقع نستخدم <bdi dir="ltr">RSA</bdi> بس في البداية لتبادل مفتاح جلسة متماثل (<bdi dir="ltr">Session Key K_S</bdi>)، وبعدها نشفر كل البيانات بسرعة باستخدام <bdi dir="ltr">AES</bdi> أو <bdi dir="ltr">DES</bdi>.</p>
+      <p data-en-only style="margin:10px 0 0; font-size:0.9rem;">Modular exponentiation in RSA is computationally expensive (DES is at least 100× faster). In practice, Alice and Bob use RSA once to exchange a symmetric session key <code>K_S</code>, then encrypt all bulk data with fast symmetric cryptography.</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 4: DUAL-MODE RSA WORKBENCH ==================== -->
+  <section class="sheet" id="sec-rsa-lab">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">LAB</span>
+        <span data-ar-only>ورشة <bdi dir="ltr">RSA</bdi> التفاعلية (شاهد العرض أو حل بنفسك)</span>
+        <span data-en-only>Hand-Solved RSA Key-Gen &amp; Encrypt/Decrypt Workbench</span>
+      </h2>
+      <span class="sheet-tag">DUAL-MODE SIMULATOR</span>
+    </div>
+
+    <div class="kinetic-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي توليد مفاتيح <bdi dir="ltr">RSA</bdi> والتشفير وفك التشفير</div>
+          <div class="stage-title" data-en-only>RSA Key Generation, Encryption &amp; Decryption Simulator</div>
+          <div class="stage-subtitle" data-ar-only>الافتراضي هو مثال السلايدات الدقيق: <bdi dir="ltr">p=5, q=7, e=5, m=12</bdi></div>
+          <div class="stage-subtitle" data-en-only>Default loads the exact textbook example: p=5, q=7, e=5, m=12</div>
+        </div>
+        <div class="mode-chooser" role="tablist" aria-label="Simulator mode">
+          <button type="button" class="mode-btn active" id="rsa-mode-demo">
+            <span data-ar-only>شاهد العرض</span>
+            <span data-en-only>Watch Demo</span>
+          </button>
+          <button type="button" class="mode-btn" id="rsa-mode-diy">
+            <span data-ar-only>حل بنفسك</span>
+            <span data-en-only>Run Yourself</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Parameters Bar -->
+      <div class="rsa-param-bar">
+        <div class="rsa-field">
+          <label for="rsa-p">p (prime)</label>
+          <input class="stage-input" id="rsa-p" type="number" value="5" min="2" max="97" />
+        </div>
+        <div class="rsa-field">
+          <label for="rsa-q">q (prime)</label>
+          <input class="stage-input" id="rsa-q" type="number" value="7" min="2" max="97" />
+        </div>
+        <div class="rsa-field">
+          <label for="rsa-e">e (coprime)</label>
+          <input class="stage-input" id="rsa-e" type="number" value="5" min="2" max="997" />
+        </div>
+        <div class="rsa-field">
+          <label for="rsa-m">m (&lt; n)</label>
+          <input class="stage-input" id="rsa-m" type="number" value="12" min="1" max="999" />
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="rsa-btn-apply">
+            <span data-ar-only>تطبيق القيم</span>
+            <span data-en-only>Apply</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="rsa-btn-rand">
+            <span data-ar-only>🎲 أعداد أولية عشوائية</span>
+            <span data-en-only>🎲 Random Primes</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="rsa-btn-default">
+            <span data-ar-only>مثال السلايد (5,7)</span>
+            <span data-en-only>Slide Default (5,7)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- WATCH DEMO PANEL -->
+      <div id="rsa-demo-panel">
+        <div class="rsa-steps" id="rsa-steps-grid">
+          <div class="rsa-step-card" data-step="1">
+            <div class="rsa-step-num">STEP 1</div>
+            <div class="rsa-step-label"><span data-ar-only>حساب <bdi dir="ltr">n = p · q</bdi></span><span data-en-only>Compute n = p · q</span></div>
+            <div class="rsa-step-val" id="rsa-s1">—</div>
+          </div>
+          <div class="rsa-step-card" data-step="2">
+            <div class="rsa-step-num">STEP 2</div>
+            <div class="rsa-step-label"><span data-ar-only>حساب <bdi dir="ltr">φ(n) = (p-1)(q-1)</bdi></span><span data-en-only>Compute φ(n) = (p-1)(q-1)</span></div>
+            <div class="rsa-step-val" id="rsa-s2">—</div>
+          </div>
+          <div class="rsa-step-card" data-step="3">
+            <div class="rsa-step-num">STEP 3</div>
+            <div class="rsa-step-label"><span data-ar-only>إيجاد المفتاح الخاص <bdi dir="ltr">d</bdi></span><span data-en-only>Find Private Key d</span></div>
+            <div class="rsa-step-val" id="rsa-s3">—</div>
+          </div>
+          <div class="rsa-step-card" data-step="4">
+            <div class="rsa-step-num">STEP 4</div>
+            <div class="rsa-step-label"><span data-ar-only>التشفير <bdi dir="ltr">c = m^e mod n</bdi></span><span data-en-only>Encrypt c = m^e mod n</span></div>
+            <div class="rsa-step-val" id="rsa-s4">—</div>
+          </div>
+          <div class="rsa-step-card" data-step="5">
+            <div class="rsa-step-num">STEP 5</div>
+            <div class="rsa-step-label"><span data-ar-only>فك التشفير <bdi dir="ltr">m = c^d mod n</bdi></span><span data-en-only>Decrypt m = c^d mod n</span></div>
+            <div class="rsa-step-val" id="rsa-s5">—</div>
+          </div>
+        </div>
+
+        <div class="key-pill-row" id="rsa-key-pills">
+          <span class="key-pill pub" id="rsa-pub-pill">Public (n, e): —</span>
+          <span class="key-pill priv" id="rsa-priv-pill">Private (n, d): —</span>
+        </div>
+
+        <div class="stage-controls" style="margin-block-start:14px;">
+          <div class="ctrl-group">
+            <button type="button" class="ctrl-btn primary" id="rsa-btn-next">
+              <span data-ar-only>الخطوة التالية</span>
+              <span data-en-only>Next Step</span>
+            </button>
+            <button type="button" class="ctrl-btn" id="rsa-btn-all">
+              <span data-ar-only>إظهار كل الخطوات</span>
+              <span data-en-only>Show All Steps</span>
+            </button>
+            <button type="button" class="ctrl-btn" id="rsa-btn-reset">
+              <span data-ar-only>إعادة</span>
+              <span data-en-only>Reset</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIY PANEL -->
+      <div id="rsa-diy-panel" hidden>
+        <div class="diy-grid">
+          <div class="diy-box" id="diy-box-n">
+            <label for="diy-n">1. <code>n = p · q</code></label>
+            <input class="stage-input" id="diy-n" type="number" placeholder="?" />
+            <div class="diy-hint" id="diy-hint-n"></div>
+          </div>
+          <div class="diy-box" id="diy-box-phi">
+            <label for="diy-phi">2. <code>φ(n) = (p-1)(q-1)</code></label>
+            <input class="stage-input" id="diy-phi" type="number" placeholder="?" />
+            <div class="diy-hint" id="diy-hint-phi"></div>
+          </div>
+          <div class="diy-box" id="diy-box-d">
+            <label for="diy-d">3. <code>d</code> (<code>ed mod φ(n) = 1</code>)</label>
+            <input class="stage-input" id="diy-d" type="number" placeholder="?" />
+            <div class="diy-hint" id="diy-hint-d"></div>
+          </div>
+          <div class="diy-box" id="diy-box-c">
+            <label for="diy-c">4. <code>c = m^e mod n</code></label>
+            <input class="stage-input" id="diy-c" type="number" placeholder="?" />
+            <div class="diy-hint" id="diy-hint-c"></div>
+          </div>
+          <div class="diy-box" id="diy-box-m">
+            <label for="diy-m">5. <code>m = c^d mod n</code></label>
+            <input class="stage-input" id="diy-m" type="number" placeholder="?" />
+            <div class="diy-hint" id="diy-hint-m"></div>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn primary" id="rsa-diy-check">
+            <span data-ar-only>تحقق من الحل</span>
+            <span data-en-only>Check My Answers</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="rsa-diy-clear">
+            <span data-ar-only>مسح الإجابات</span>
+            <span data-en-only>Clear</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-status" id="rsa-status">
+        <span data-ar-only>اضغط "الخطوة التالية" عشان تشوف حساب <bdi dir="ltr">RSA</bdi> خطوة بخطوة، أو حول لـ "حل بنفسك" وتدرب بيدك.</span>
+        <span data-en-only>Click "Next Step" to trace RSA step by step, or switch to "Run Yourself" to solve it by hand.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: PRACTICE MCQs ==================== -->
+  <section class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">QUIZ</span>
+        <span data-ar-only>اختبر فهمك السريع (3 أسئلة)</span>
+        <span data-en-only>Quick Practice Check (3 MCQs)</span>
+      </h2>
+      <span class="sheet-tag">INSTANT GRADED</span>
+    </div>
+
+    <div class="mcq-card" data-answer="b">
+      <div class="mcq-q">
+        <span data-ar-only>1) أي خاصية من خصائص أمن الشبكات تضمن إن الرسالة ما تعدلت في الطريق بدون ما ينكشف التعديل؟</span>
+        <span data-en-only>1) Which network security property ensures a message has not been altered in transit without detection?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>السرية (<bdi dir="ltr">Confidentiality</bdi>)</span><span data-en-only>Confidentiality</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>سلامة الرسالة (<bdi dir="ltr">Message Integrity</bdi>)</span><span data-en-only>Message Integrity</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>التوفر (<bdi dir="ltr">Availability</bdi>)</span><span data-en-only>Availability</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>المصادقة (<bdi dir="ltr">Authentication</bdi>)</span><span data-en-only>Authentication</span></button>
+      </div>
+      <div class="mcq-fb" data-fb-ok-ar="صح! سلامة الرسالة (Message Integrity) هي اللي تكشف أي تعديل حصل على الرسالة." data-fb-ok-en="Correct! Message Integrity guarantees any alteration in transit is detected." data-fb-bad-ar="راجع التعريف: السرية للتشفير، والمصادقة للهوية، بينما كشف التعديل هو سلامة الرسالة (Message Integrity)." data-fb-bad-en="Not quite: Confidentiality hides content, Authentication verifies identity, while Message Integrity detects tampering."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="c">
+      <div class="mcq-q">
+        <span data-ar-only>2) في خوارزمية <bdi dir="ltr">RSA</bdi>، إذا اخترنا <bdi dir="ltr">p = 3</bdi> و <bdi dir="ltr">q = 11</bdi>، كم قيمة <bdi dir="ltr">n</bdi> و <bdi dir="ltr">φ(n)</bdi>؟</span>
+        <span data-en-only>2) In RSA, if p = 3 and q = 11, what are the values of n and φ(n)?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><code>n = 33, φ(n) = 32</code></button>
+        <button type="button" class="mcq-opt" data-opt="b"><code>n = 14, φ(n) = 20</code></button>
+        <button type="button" class="mcq-opt" data-opt="c"><code>n = 33, φ(n) = 20</code></button>
+        <button type="button" class="mcq-opt" data-opt="d"><code>n = 30, φ(n) = 20</code></button>
+      </div>
+      <div class="mcq-fb" data-fb-ok-ar="ممتاز! n = 3 × 11 = 33، و φ(n) = (3-1)(11-1) = 2 × 10 = 20." data-fb-ok-en="Correct! n = 3 × 11 = 33 and φ(n) = (3-1)(11-1) = 2 × 10 = 20." data-fb-bad-ar="تذكر القانون: n = p·q = 33، و φ(n) = (p-1)(q-1) = 2 × 10 = 20." data-fb-bad-en="Remember: n = p·q = 33 and φ(n) = (p-1)(q-1) = 2 × 10 = 20."></div>
+    </div>
+
+    <div class="mcq-card" data-answer="a">
+      <div class="mcq-q">
+        <span data-ar-only>3) لماذا تستخدم التطبيقات العملية <bdi dir="ltr">RSA</bdi> مع مفتاح جلسة متماثل (<bdi dir="ltr">Session Key</bdi>) بدل تشفير كل البيانات بـ <bdi dir="ltr">RSA</bdi>؟</span>
+        <span data-en-only>3) Why do real-world systems pair RSA with a symmetric session key instead of encrypting all data directly with RSA?</span>
+      </div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>لأن الرفع للأس في <bdi dir="ltr">RSA</bdi> بطيء جدا مقارنة بالتشفير المتماثل</span><span data-en-only>Because RSA exponentiation is computationally much slower than symmetric crypto</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>لأن <bdi dir="ltr">RSA</bdi> ما يشتغل إلا على النصوص الإنجليزية</span><span data-en-only>Because RSA only works on English text</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>لأن <bdi dir="ltr">DES</bdi> ما يحتاج مفتاح سري</span><span data-en-only>Because DES requires no secret key</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>لأن المفتاح العام في <bdi dir="ltr">RSA</bdi> يتغير كل ثانية</span><span data-en-only>Because RSA public keys expire every second</span></button>
+      </div>
+      <div class="mcq-fb" data-fb-ok-ar="صح! التشفير المتماثل أسرع بأكثر من 100 مرة، فنستخدم RSA بس لتبادل مفتاح الجلسة K_S." data-fb-ok-en="Correct! Symmetric crypto is at least 100× faster, so RSA is used to exchange K_S." data-fb-bad-ar="السبب الرئيسي هو السرعة: الرفع للأس في RSA مكلف حسابيا، فنستخدمه لتبادل Session Key سريع." data-fb-bad-en="The main reason is speed: RSA exponentiation is heavy, so it is used only to exchange a fast symmetric session key."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+
+<script src="../net-ui.js"></script>
+<script src="sim-ch08.js"></script>
+</body>
+</html>

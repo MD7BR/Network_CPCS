@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ch 06 · Link Layer, CRC, CSMA/CD, ARP &amp; Ethernet — CPCS 371</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .crc-board {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--chalk-primary);
+    white-space: pre;
+    overflow-x: auto;
+    padding: 12px 16px;
+    background: #070e19;
+    border-radius: var(--r-ctrl);
+    border: 1px solid var(--navy-line);
+    direction: ltr;
+    text-align: left;
+  }
+  .crc-win { background: rgba(251, 191, 36, 0.22); color: #fbbf24; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+  .crc-div { color: #f87171; font-weight: 700; }
+  .crc-res { color: #34d399; font-weight: 700; }
+  .crc-rem { background: rgba(52, 211, 153, 0.2); color: #34d399; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+  .crc-bit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-block: 10px; direction: ltr; }
+  .bit-box {
+    width: 38px; height: 40px; text-align: center; font-family: var(--font-mono); font-size: 1rem; font-weight: 700;
+    background: var(--navy-950); color: var(--chalk-primary); border: 1.5px solid var(--navy-line); border-radius: var(--r-tile);
+  }
+  .bit-box.ok { border-color: var(--ok-bright); background: rgba(52, 211, 153, 0.16); color: var(--ok-bright); }
+  .bit-box.bad { border-color: var(--err-bright); background: rgba(248, 113, 113, 0.18); color: var(--err-bright); }
+  .hop-svg { width: 100%; max-width: 760px; height: auto; display: block; margin-inline: auto; }
+  .pkt-badge {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+    margin-block: 12px; direction: ltr;
+  }
+  .pkt-hdr {
+    background: var(--navy-800); border: 1px solid var(--navy-line); border-radius: var(--r-ctrl); padding: 10px 12px;
+    font-family: var(--font-mono); font-size: 0.82rem;
+  }
+  .pkt-hdr.l3-box { border-inline-start: 4px solid var(--l3-bright); }
+  .pkt-hdr.l2-box { border-inline-start: 4px solid var(--l2-bright); }
+  .diy-hop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-block-start: 12px; }
+  .diy-hop-card { background: var(--navy-800); border: 1px solid var(--navy-line); border-radius: var(--r-ctrl); padding: 14px; }
+  .diy-hop-card label { display: block; font-size: 0.82rem; color: var(--chalk-secondary); margin-block: 8px 3px; font-family: var(--font-mono); }
+  .diy-hop-card select { width: 100%; }
+  .sel-ok { border-color: var(--ok-bright) !important; background: rgba(52, 211, 153, 0.14) !important; }
+  .sel-bad { border-color: var(--err-bright) !important; background: rgba(248, 113, 113, 0.16) !important; }
+  .eth-ruler { display: grid; grid-template-columns: 8fr 6fr 6fr 2fr 12fr 4fr; border: 1px solid var(--navy-line); border-radius: var(--r-tile); overflow: hidden; direction: ltr; font-family: var(--font-mono); font-size: 0.76rem; }
+  .eth-cell { padding: 10px 4px; text-align: center; border-inline-end: 1px solid var(--navy-line); background: var(--navy-800); color: var(--chalk-primary); }
+  .eth-cell small { display: block; color: var(--accent-bright); font-size: 0.7rem; margin-block-start: 3px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · دليل البروتوكولات والشبكات</span>
+    <span data-en-only>CPCS 371 · Protocol Field Guide</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html"><span data-ar-only>01 · المقدمة والتأخير</span><span data-en-only>01 · Intro &amp; Delay</span></a>
+    <a class="nav-link" href="ch02-application-layer.html"><span data-ar-only>02 · التطبيقات</span><span data-en-only>02 · App Layer</span></a>
+    <a class="nav-link" href="ch03-transport-layer.html"><span data-ar-only>03 · النقل TCP/UDP</span><span data-en-only>03 · Transport</span></a>
+    <a class="nav-link" href="ch04-network-data-plane.html"><span data-ar-only>04 · طبقة الشبكة</span><span data-en-only>04 · Data Plane</span></a>
+    <a class="nav-link" href="ch05-network-control-plane.html"><span data-ar-only>05 · التوجيه</span><span data-en-only>05 · Control Plane</span></a>
+    <a class="nav-link active" href="ch06-link-layer-crc.html"><span data-ar-only>06 · الربط و CRC</span><span data-en-only>06 · Link &amp; CRC</span></a>
+    <a class="nav-link" href="ch08-security-rsa.html"><span data-ar-only>08 · الأمن و RSA</span><span data-en-only>08 · Security &amp; RSA</span></a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Simulator</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="hero-stage">
+    <div class="hero-copy">
+      <div class="hero-meta">
+        <span class="layer-badge layer-l2">L2 · LINK LAYER &amp; LANS</span>
+        <span data-ar-only>الفصل 06 · طبقة الربط</span>
+        <span data-en-only>Chapter 06 · Link Layer</span>
+      </div>
+      <h1 data-ar-only>طبقة الربط: <bdi dir="ltr">CRC</bdi> باليد، <bdi dir="ltr">CSMA/CD</bdi>، <bdi dir="ltr">ARP</bdi> وانتقال الحزم</h1>
+      <h1 data-en-only>Link Layer: Hand-Solved CRC, CSMA/CD, ARP &amp; Packet Transit</h1>
+      <p data-ar-only>نغطي خدمات طبقة الربط وبطاقة الشبكة <bdi dir="ltr">NIC</bdi>، اكتشاف الأخطاء (<bdi dir="ltr">Parity</bdi> و <bdi dir="ltr">CRC Modulo-2</bdi>)، بروتوكول <bdi dir="ltr">CSMA/CD</bdi>، عناوين <bdi dir="ltr">MAC</bdi> و <bdi dir="ltr">ARP</bdi>، وكيف يتغير الـ <bdi dir="ltr">MAC</bdi> ويثبت الـ <bdi dir="ltr">IP</bdi> عبر الراوترات!</p>
+      <p data-en-only>Master Link Layer services &amp; NICs, error detection (1D/2D Parity, Checksum, CRC Modulo-2), CSMA/CD with exponential backoff, MAC &amp; ARP, multi-hop packet transit, and Ethernet frames.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#sec-crc-sim">
+          <span data-ar-only>محاكي قسمة CRC باليد</span>
+          <span data-en-only>Hand-Solved CRC Lab</span>
+          <span class="icon-dir">→</span>
+        </a>
+        <a class="btn-secondary" href="#sec-hop-sim">
+          <span data-ar-only>محاكي انتقال الحزم (A → R1 → B)</span>
+          <span data-en-only>Multi-Hop Packet Lab</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+        <rect x="20" y="75" width="76" height="62" rx="8" fill="#192a45" stroke="#60a5fa" stroke-width="2"/>
+        <text x="58" y="102" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">Host A</text>
+        <text x="58" y="122" text-anchor="middle" fill="#fbbf24" font-size="10">111.x</text>
+        <line x1="96" y1="106" x2="145" y2="106" stroke="#f87171" stroke-width="3"/>
+        <circle cx="180" cy="106" r="34" fill="#78350f" stroke="#fbbf24" stroke-width="2.2"/>
+        <text x="180" y="111" text-anchor="middle" fill="#eef4fb" font-size="14" font-weight="700">R1</text>
+        <line x1="214" y1="106" x2="264" y2="106" stroke="#34d399" stroke-width="3"/>
+        <rect x="264" y="75" width="76" height="62" rx="8" fill="#192a45" stroke="#34d399" stroke-width="2"/>
+        <text x="302" y="102" text-anchor="middle" fill="#eef4fb" font-size="13" font-weight="700">Host B</text>
+        <text x="302" y="122" text-anchor="middle" fill="#fbbf24" font-size="10">222.x</text>
+        <text x="180" y="178" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">IP STAYS FIXED · MAC REWRITES AT R1</text>
+      </svg>
+    </div>
+  </section>
+
+  <nav class="section-nav" aria-label="Chapter sections">
+    <a class="section-chip" href="#sec-services"><span class="num">01</span><span data-ar-only>خدمات الربط و NIC</span><span data-en-only>Services &amp; NIC</span></a>
+    <a class="section-chip" href="#sec-crc-sim"><span class="num">02</span><span data-ar-only>اكتشاف الأخطاء و CRC</span><span data-en-only>Error Detection &amp; CRC</span></a>
+    <a class="section-chip" href="#sec-csmacd"><span class="num">03</span><span data-ar-only>CSMA و CSMA/CD</span><span data-en-only>CSMA &amp; CSMA/CD</span></a>
+    <a class="section-chip" href="#sec-arp"><span class="num">04</span><span data-ar-only>عناوين MAC و ARP</span><span data-en-only>MAC &amp; ARP</span></a>
+    <a class="section-chip" href="#sec-hop-sim"><span class="num">05</span><span data-ar-only>انتقال الحزم بين الشبكات</span><span data-en-only>Multi-Hop Transit</span></a>
+    <a class="section-chip" href="#sec-eth"><span class="num">06</span><span data-ar-only>إطار Ethernet</span><span data-en-only>Ethernet Frame</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+  </nav>
+
+  <!-- SECTION 1: Link Layer Services & NIC -->
+  <section class="sheet" id="sec-services">
+    <div class="sheet-header">
+      <h2><span data-ar-only>1. خدمات طبقة الربط وبطاقة الشبكة (<bdi dir="ltr">NIC</bdi>)</span><span data-en-only>1. Link Layer Services &amp; NIC Implementation</span></h2>
+      <span class="sheet-tag">LAYER 2 FUNDAMENTALS</span>
+    </div>
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>خدمات طبقة الربط الأساسية</span><span data-en-only>Core Link Layer Services</span></h3>
+        <ul>
+          <li data-ar-only><strong>التأطير (<bdi dir="ltr">Framing</bdi>):</strong> تغليف حزمة <bdi dir="ltr">IP Datagram</bdi> داخل إطار (<bdi dir="ltr">Frame</bdi>) مع ترويسة (<bdi dir="ltr">Header</bdi>) وذيل (<bdi dir="ltr">Trailer</bdi>).</li>
+          <li data-en-only><strong>Framing:</strong> Encapsulate datagram into a frame with header &amp; trailer (MAC addresses).</li>
+          <li data-ar-only><strong>الوصول للوصلة (<bdi dir="ltr">Link Access</bdi>):</strong> تنظيم المشاركة في الوسط المشترك.</li>
+          <li data-en-only><strong>Link Access:</strong> Coordinate access to a shared broadcast medium.</li>
+          <li data-ar-only><strong>النقل الموثوق والتحكم بالتدفق:</strong> بين عقدتين متجاورتين (مهم جدا في اللاسلكي <bdi dir="ltr">WiFi</bdi>).</li>
+          <li data-en-only><strong>Reliable Delivery &amp; Flow Control:</strong> Between adjacent nodes (vital on noisy wireless links).</li>
+          <li data-ar-only><strong>اكتشاف وتصحيح الأخطاء:</strong> التعامل مع البتات التالفة بسبب التشويش، ودعم <bdi dir="ltr">Half/Full-Duplex</bdi>.</li>
+          <li data-en-only><strong>Error Detection/Correction &amp; Half/Full-Duplex:</strong> Detect or fix bit flips; transmit one or both ways simultaneously.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>وين تتنفذ طبقة الربط؟ (<bdi dir="ltr">NIC</bdi>)</span><span data-en-only>Where Is Link Layer Implemented? (NIC)</span></h3>
+        <ul>
+          <li data-ar-only>تتنفذ في <strong>بطاقة الشبكة (<bdi dir="ltr">Network Interface Card — NIC</bdi>)</strong> أو شريحة <bdi dir="ltr">Ethernet/WiFi</bdi> في كل جهاز.</li>
+          <li data-en-only>Implemented in the Network Interface Card (NIC) or chipset on every host and router.</li>
+          <li data-ar-only>مزيج من العتاد (<bdi dir="ltr">Hardware</bdi>) والبرمجيات الثابتة (<bdi dir="ltr">Firmware</bdi>) ونظام التشغيل (<bdi dir="ltr">Software</bdi>).</li>
+          <li data-en-only>A combination of hardware (controller + physical), firmware, and OS driver software.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Error Detection & STAR CRC Simulator -->
+  <section class="sheet" id="sec-crc-sim">
+    <div class="sheet-header">
+      <h2><span data-ar-only>2. اكتشاف الأخطاء ومحاكي قسمة <bdi dir="ltr">CRC</bdi> باليد</span><span data-en-only>2. Error Detection &amp; Hand-Solved CRC Simulator</span></h2>
+      <span class="sheet-tag">STAR SIMULATOR 1 · CRC MODULO-2</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>التكافؤ (<bdi dir="ltr">Parity</bdi>) و <bdi dir="ltr">Checksum</bdi></span><span data-en-only>Parity &amp; Internet Checksum</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">1D Single-Bit Parity</bdi>:</strong> بت واحد إضافي (في <bdi dir="ltr">Even Parity</bdi> يخلي عدد الآحاد زوجي) — يكشف خطأ بت واحد بس.</li>
+          <li data-en-only><strong>1D Parity:</strong> 1 extra bit (even parity makes total 1s even) — detects single-bit errors only.</li>
+          <li data-ar-only><strong><bdi dir="ltr">2D Bit Parity</bdi>:</strong> بت تكافؤ لكل صف ولكل عمود — <strong>يكشف ويصحح</strong> خطأ بت واحد بتقاطع الصف والعمود!</li>
+          <li data-en-only><strong>2D Parity:</strong> Row &amp; column parity bits — both <strong>detects and corrects</strong> any single-bit error.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Internet Checksum</bdi>:</strong> جمع المتمم الأحادي (<bdi dir="ltr">1's complement</bdi>) في طبقة النقل (أضعف من <bdi dir="ltr">CRC</bdi>).</li>
+          <li data-en-only><strong>Internet Checksum:</strong> 16-bit 1's complement sum used in transport layer (weaker than CRC).</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>فحص التكرار الدوري (<bdi dir="ltr">CRC</bdi>)</span><span data-en-only>Cyclic Redundancy Check (CRC)</span></h3>
+        <ul>
+          <li data-ar-only>أقوى بكثير ويُستخدم عمليا في <bdi dir="ltr">Ethernet</bdi> و <bdi dir="ltr">WiFi</bdi>؛ يكشف كل أخطاء الانفجار (<bdi dir="ltr">Burst Errors</bdi>) الأقل من <code>r+1</code> بت.</li>
+          <li data-en-only>Widely used in Ethernet &amp; WiFi; detects all burst errors shorter than <code>r+1</code> bits.</li>
+          <li data-ar-only>نضرب البيانات <code>D</code> في <code>2^r</code> (نضيف <code>r</code> أصفار يمينها) ونقسمها <code>XOR</code> على المولد <code>G</code> لنطلع الباقي <code>R</code>.</li>
+          <li data-en-only>Append <code>r</code> zeros to <code>D</code>, divide by <code>G</code> using modulo-2 XOR, and attach remainder <code>R</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>معادلة <bdi dir="ltr">CRC</bdi> (القسمة بدون استلاف — <bdi dir="ltr">XOR</bdi>)</div>
+      <div class="formula-title" data-en-only>CRC Modulo-2 Equation</div>
+      <div class="formula-math">
+        <math display="block">
+          <mi class="term-tip" data-tip-ar="بتات البيانات الأصلية (d بت)" data-tip-en="Original data bits (d bits)">D</mi>
+          <mo>·</mo><msup><mn>2</mn><mi class="term-tip" data-tip-ar="عدد بتات الباقي CRC = طول G ناقص 1" data-tip-en="Number of CRC bits = length(G) - 1">r</mi></msup>
+          <mo>⊕</mo>
+          <mi class="term-tip" data-tip-ar="باقي قسمة D·2^r على G باستخدام XOR" data-tip-en="Remainder of dividing D·2^r by G using XOR">R</mi>
+          <mo>=</mo>
+          <mi>n</mi><mi class="term-tip" data-tip-ar="المولد (Generator) بطول r+1 بت" data-tip-en="Generator bit pattern of length r+1">G</mi>
+        </math>
+      </div>
+    </div>
+
+    <!-- STAR SIMULATOR 1: CRC -->
+    <div class="kinetic-stage" id="crc-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي قسمة <bdi dir="ltr">CRC</bdi> المطوّلة باليد (<bdi dir="ltr">Modulo-2 XOR</bdi>)</div>
+          <div class="stage-title" data-en-only>Hand-Solved CRC Modulo-2 Long-Division Lab</div>
+          <div class="stage-subtitle" data-ar-only>المثال الكلاسيكي: <code>D = 101110</code>، <code>G = 1001</code> (<code>r = 3</code>) — أو أدخل بياناتك!</div>
+          <div class="stage-subtitle" data-en-only>Classic example: D = 101110, G = 1001 (r = 3) — or enter custom D &amp; G!</div>
+        </div>
+        <div class="mode-chooser" role="group" aria-label="CRC mode">
+          <button type="button" class="mode-btn active" id="crc-mode-demo"><span data-ar-only>ورّني أول</span><span data-en-only>Watch Demo</span></button>
+          <button type="button" class="mode-btn" id="crc-mode-diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>Run Yourself</span></button>
+        </div>
+      </div>
+
+      <div class="stage-controls" style="margin-block-end:12px;">
+        <div class="ctrl-group" style="direction:ltr;">
+          <label style="font-family:var(--font-mono); font-size:0.84rem;">D: <input type="text" id="crc-in-d" class="stage-input" style="width:120px;" value="101110" placeholder="?" /></label>
+          <label style="font-family:var(--font-mono); font-size:0.84rem;">G: <input type="text" id="crc-in-g" class="stage-input" style="width:92px;" value="1001" placeholder="?" /></label>
+          <button type="button" class="ctrl-btn primary" id="crc-apply"><span data-ar-only>تطبيق</span><span data-en-only>Apply</span></button>
+        </div>
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="crc-rand"><span data-ar-only>🎲 بيانات عشوائية</span><span data-en-only>🎲 Random Data</span></button>
+          <button type="button" class="ctrl-btn" id="crc-rx-check"><span data-ar-only>فحص المستقبِل (mod 2 == 0?)</span><span data-en-only>Receiver Check (mod 2 == 0?)</span></button>
+        </div>
+      </div>
+
+      <div class="crc-board" id="crc-board"></div>
+
+      <div class="stage-controls" id="crc-demo-ctrls" style="margin-block-start:12px;">
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="crc-prev"><span data-ar-only>الخطوة السابقة</span><span data-en-only>Prev Step</span></button>
+          <button type="button" class="ctrl-btn primary" id="crc-next"><span data-ar-only>الخطوة التالية</span><span data-en-only>Next Step</span></button>
+          <button type="button" class="ctrl-btn" id="crc-reset"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-bright);" id="crc-step-badge">Step 0</div>
+      </div>
+
+      <div id="crc-diy-panel" style="margin-block-start:12px;" hidden></div>
+      <div class="stage-status" id="crc-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CSMA & CSMA/CD -->
+  <section class="sheet" id="sec-csmacd">
+    <div class="sheet-header">
+      <h2><span data-ar-only>3. بروتوكول <bdi dir="ltr">CSMA</bdi> و <bdi dir="ltr">CSMA/CD</bdi> وكفاءته</span><span data-en-only>3. CSMA &amp; CSMA/CD with Binary Exponential Backoff</span></h2>
+      <span class="sheet-tag">RANDOM ACCESS · ETHERNET</span>
+    </div>
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>كيف يشتغل <bdi dir="ltr">CSMA/CD</bdi>؟</span><span data-en-only>Ethernet CSMA/CD Algorithm</span></h3>
+        <ol>
+          <li data-ar-only><strong>استمع قبل الإرسال (<bdi dir="ltr">Carrier Sense</bdi>):</strong> إذا القناة فاضية أرسل، وإذا مشغولة انتظر.</li>
+          <li data-en-only><strong>Listen before transmit:</strong> If idle, start sending; if busy, defer until idle.</li>
+          <li data-ar-only><strong>اكتشاف التصادم (<bdi dir="ltr">Collision Detection</bdi>):</strong> إذا سمعت إرسال ثاني أثناء إرسالك (بسبب تأخير الانتشار <bdi dir="ltr">d_prop</bdi>)، أوقف الإرسال فورا وأرسل إشارة تشويش (<bdi dir="ltr">Jam Signal</bdi>).</li>
+          <li data-en-only><strong>Detect collision:</strong> If another signal arrives while sending, abort immediately and send a Jam Signal.</li>
+          <li data-ar-only><strong>التراجع الأسي الثنائي (<bdi dir="ltr">Binary Exponential Backoff</bdi>):</strong> بعد التصادم رقم <code>m</code>، اختر <code>K</code> عشوائيا من <code>{0, 1, …, 2^m - 1}</code> وانتظر <code>K × 512</code> زمن بت (<bdi dir="ltr">bit times</bdi>).</li>
+          <li data-en-only><strong>Binary Exponential Backoff:</strong> After the <code>m</code>-th collision, pick random <code>K ∈ {0, 1, …, 2^m - 1}</code> and wait <code>K × 512</code> bit times.</li>
+        </ol>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>ملاحظة مهمة</span><span data-en-only>Key Insight</span></h3>
+        <ul>
+          <li data-ar-only>اكتشاف التصادم سهل في الشبكات السلكية (<bdi dir="ltr">Ethernet</bdi>)، لكنه صعب جدا في الشبكات اللاسلكية (<bdi dir="ltr">WiFi</bdi> تستخدم <bdi dir="ltr">CSMA/CA</bdi>).</li>
+          <li data-en-only>Collision detection is easy on wired Ethernet, but difficult on wireless (802.11 uses CSMA/CA).</li>
+          <li data-ar-only>كلما زاد عدد التصادمات <code>m</code>، كبر مجال الانتظار العشوائي لتخفيف الازدحام.</li>
+          <li data-en-only>More consecutive collisions widen the random backoff window to relieve congestion.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>كفاءة <bdi dir="ltr">CSMA/CD</bdi></div>
+      <div class="formula-title" data-en-only>CSMA/CD Efficiency</div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi>E</mi><mtext>CSMA/CD</mtext></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mn>1</mn>
+            <mrow>
+              <mn>1</mn><mo>+</mo><mn>5</mn>
+              <mfrac>
+                <msub><mi class="term-tip" data-tip-ar="أقصى زمن انتشار للإشارة بين عقدتين في الشبكة المحلية" data-tip-en="Maximum propagation delay between two nodes in the LAN">d</mi><mtext>prop</mtext></msub>
+                <msub><mi class="term-tip" data-tip-ar="زمن إرسال أكبر إطار في الشبكة (L/R)" data-tip-en="Time to transmit a max-size frame (L/R)">d</mi><mtext>trans</mtext></msub>
+              </mfrac>
+            </mrow>
+          </mfrac>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><span data-ar-only>تقترب الكفاءة من <strong>100% (1)</strong> عندما يقل <code>d_prop</code> أو يزيد <code>d_trans</code>.</span><span data-en-only>Efficiency approaches <strong>1</strong> as <code>d_prop → 0</code> or <code>d_trans → ∞</code>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: MAC Addresses & ARP -->
+  <section class="sheet" id="sec-arp">
+    <div class="sheet-header">
+      <h2><span data-ar-only>4. عناوين <bdi dir="ltr">MAC</bdi> وبروتوكول <bdi dir="ltr">ARP</bdi></span><span data-en-only>4. MAC Addresses &amp; Address Resolution Protocol (ARP)</span></h2>
+      <span class="sheet-tag">L2 ADDRESSING</span>
+    </div>
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>عنوان <bdi dir="ltr">MAC</bdi> مقابل عنوان <bdi dir="ltr">IP</bdi></span><span data-en-only>MAC Address vs IP Address</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">MAC</bdi> (48-bit):</strong> مكتوب بالنظام الست عشري مثل <code>1A-2F-BB-76-09-AD</code>، محروق في <bdi dir="ltr">NIC ROM</bdi>، مسطّح (<bdi dir="ltr">Flat</bdi>) وقابل للتنقل (مثل رقم الهوية).</li>
+          <li data-en-only><strong>MAC (48-bit):</strong> Hex notation (e.g., <code>1A-2F-BB-76-09-AD</code>), burned in NIC ROM, flat &amp; portable (like an SSN).</li>
+          <li data-ar-only><strong><bdi dir="ltr">IP</bdi> (32-bit):</strong> هرمي (<bdi dir="ltr">Hierarchical</bdi>) وغير قابل للتنقل لأنه يعتمد على الشبكة الفرعية (مثل العنوان البريدي).</li>
+          <li data-en-only><strong>IP (32-bit):</strong> Hierarchical and not portable — depends on the attached IP subnet (like a postal address).</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>بروتوكول <bdi dir="ltr">ARP</bdi> (ترجمة IP إلى MAC)</span><span data-en-only>ARP Protocol in Action</span></h3>
+        <ol>
+          <li data-ar-only>كل جهاز في الـ <bdi dir="ltr">LAN</bdi> عنده جدول <bdi dir="ltr">ARP</bdi> يخزن <code>&lt;IP, MAC, TTL&gt;</code> (الـ <bdi dir="ltr">TTL</bdi> عادة 20 دقيقة).</li>
+          <li data-en-only>Each LAN node keeps an ARP table of <code>&lt;IP, MAC, TTL&gt;</code> (TTL typically 20 min).</li>
+          <li data-ar-only>إذا ما لقى الجهاز <bdi dir="ltr">MAC</bdi> الوجهة، يبث استعلام <bdi dir="ltr">ARP Query</bdi> إلى عنوان البث <code>FF-FF-FF-FF-FF-FF</code>.</li>
+          <li data-en-only>If missing, sender broadcasts an ARP Query to <code>FF-FF-FF-FF-FF-FF</code>.</li>
+          <li data-ar-only>الجهاز المطلوب فقط يرد برسالة أحادية (<bdi dir="ltr">Unicast ARP Reply</bdi>) فيها عنوان الـ <bdi dir="ltr">MAC</bdi> حقه.</li>
+          <li data-en-only>Only the target node replies via unicast with its MAC address; sender caches it.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Multi-Hop Routing + STAR Simulator 2 -->
+  <section class="sheet" id="sec-hop-sim">
+    <div class="sheet-header">
+      <h2><span data-ar-only>5. انتقال الحزم بين شبكتين فرعيتين (<bdi dir="ltr">Host A → R1 → Host B</bdi>)</span><span data-en-only>5. Multi-Hop Packet Transition Simulator</span></h2>
+      <span class="sheet-tag">STAR SIMULATOR 2 · IP FIXED, MAC CHANGES</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>القاعدة الذهبية في الاختبارات</h3>
+      <h3 data-en-only>The Golden Exam Rule</h3>
+      <p data-ar-only>لما تنتقل الحزمة من <strong><bdi dir="ltr">Host A</bdi></strong> إلى <strong><bdi dir="ltr">Host B</bdi></strong> عبر الراوتر <strong><bdi dir="ltr">R1</bdi></strong>: عناوين <strong><bdi dir="ltr">Src IP</bdi> و <bdi dir="ltr">Dst IP</bdi> تبقى ثابتة 100%</strong> طوال الرحلة، بينما عناوين <strong><bdi dir="ltr">Src MAC</bdi> و <bdi dir="ltr">Dst MAC</bdi> تتغير في كل قفزة</strong> عند الراوتر!</p>
+      <p data-en-only>As a datagram travels from Host A to Host B via Router R1: <strong>Src IP &amp; Dst IP remain 100% FIXED</strong> end-to-end, while <strong>Src MAC &amp; Dst MAC are rewritten at every hop</strong> by the router!</p>
+    </div>
+
+    <div class="kinetic-stage" id="hop-stage">
+      <div class="stage-top">
+        <div>
+          <div class="stage-title" data-ar-only>محاكي انتقال الحزمة عبر الراوتر <bdi dir="ltr">R1</bdi></div>
+          <div class="stage-title" data-en-only>Multi-Hop Packet Transit (A → R1 → B)</div>
+          <div class="stage-subtitle" data-ar-only>شاهد تغير الـ <bdi dir="ltr">MAC</bdi> وثبات الـ <bdi dir="ltr">IP</bdi>، ثم عبّئ القفزتين بنفسك!</div>
+          <div class="stage-subtitle" data-en-only>Watch MAC headers rewrite while IP stays locked, then fill both hops yourself!</div>
+        </div>
+        <div class="mode-chooser" role="group" aria-label="Hop mode">
+          <button type="button" class="mode-btn active" id="hop-mode-demo"><span data-ar-only>ورّني أول</span><span data-en-only>Watch Demo</span></button>
+          <button type="button" class="mode-btn" id="hop-mode-diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>Run Yourself</span></button>
+        </div>
+      </div>
+
+      <div class="track-viewport">
+        <svg class="hop-svg" id="hop-svg" viewBox="0 0 740 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="pkt-badge" id="hop-pkt-badge"></div>
+
+      <div class="stage-controls" id="hop-demo-ctrls">
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="hop-prev"><span data-ar-only>السابق</span><span data-en-only>Prev</span></button>
+          <button type="button" class="ctrl-btn primary" id="hop-next"><span data-ar-only>التالي</span><span data-en-only>Next</span></button>
+          <button type="button" class="ctrl-btn" id="hop-play"><span data-ar-only>▶ تشغيل</span><span data-en-only>▶ Play</span></button>
+          <button type="button" class="ctrl-btn" id="hop-reset"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.85rem; color:var(--accent-bright);" id="hop-step-badge">Stage 0 / 3</div>
+      </div>
+
+      <div id="hop-diy-panel" hidden></div>
+      <div class="stage-status" id="hop-status"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: Ethernet Frame Structure -->
+  <section class="sheet" id="sec-eth">
+    <div class="sheet-header">
+      <h2><span data-ar-only>6. هيكل إطار <bdi dir="ltr">Ethernet</bdi> وخصائصه</span><span data-en-only>6. Ethernet Frame Structure &amp; Properties</span></h2>
+      <span class="sheet-tag">IEEE 802.3</span>
+    </div>
+    <div class="eth-ruler" aria-label="Ethernet frame fields">
+      <div class="eth-cell">Preamble<small>8 B</small></div>
+      <div class="eth-cell">Dest MAC<small>6 B</small></div>
+      <div class="eth-cell">Src MAC<small>6 B</small></div>
+      <div class="eth-cell">Type<small>2 B</small></div>
+      <div class="eth-cell">Data (Payload)<small>46–1500 B</small></div>
+      <div class="eth-cell">CRC<small>4 B</small></div>
+    </div>
+    <div class="split-grid" style="margin-block-start:14px;">
+      <div class="sub-card">
+        <h3><span data-ar-only>تفاصيل الحقول</span><span data-en-only>Field Breakdown</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Preamble</bdi> (8B):</strong> 7 بايت <code>10101010</code> وبايت <code>10101011</code> لمزامنة ساعة المرسل والمستقبل.</li>
+          <li data-en-only><strong>Preamble (8B):</strong> 7 bytes of <code>10101010</code> + 1 byte of <code>10101011</code> for clock sync.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Type</bdi> (2B):</strong> يحدد بروتوكول الطبقة الأعلى (غالبا <bdi dir="ltr">IP</bdi>).</li>
+          <li data-en-only><strong>Type (2B):</strong> Demultiplexes to upper-layer protocol (usually IP).</li>
+          <li data-ar-only><strong><bdi dir="ltr">CRC</bdi> (4B):</strong> إذا اكتشف المستقبِل خطأ يحذف الإطار مباشرة (<bdi dir="ltr">Drop</bdi>).</li>
+          <li data-en-only><strong>CRC (4B):</strong> If error detected at receiver, frame is silently dropped.</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3><span data-ar-only>خصائص <bdi dir="ltr">Ethernet</bdi></span><span data-en-only>Ethernet Properties</span></h3>
+        <ul>
+          <li data-ar-only><strong>بدون اتصال (<bdi dir="ltr">Connectionless</bdi>):</strong> لا يوجد مصافحة بين بطاقتي الشبكة.</li>
+          <li data-en-only><strong>Connectionless:</strong> No handshaking between sending and receiving NICs.</li>
+          <li data-ar-only><strong>غير موثوق (<bdi dir="ltr">Unreliable</bdi>):</strong> لا يرسل <bdi dir="ltr">ACK</bdi> أو <bdi dir="ltr">NAK</bdi>؛ الاسترجاع يكون مسؤولية <bdi dir="ltr">TCP</bdi> في الطبقة الأعلى.</li>
+          <li data-en-only><strong>Unreliable:</strong> No ACKs/NAKs; dropped frames are recovered only if upper layer (e.g., TCP) retransmits.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: 3 MCQs -->
+  <section class="sheet" id="sec-practice">
+    <div class="sheet-header">
+      <h2><span data-ar-only>7. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>7. Quick Check (3 MCQs)</span></h2>
+      <span class="sheet-tag">INSTANT GRADING</span>
+    </div>
+
+    <div class="mcq-card" data-ans="c">
+      <div class="mcq-q" data-ar-only>1) في <bdi dir="ltr">CRC</bdi>، إذا كان طول المولد <code>G</code> يساوي 4 بت (مثل <code>1001</code>)، كم عدد الأصفار التي نضيفها يمين البيانات <code>D</code> قبل القسمة؟</div>
+      <div class="mcq-q" data-en-only>1) In CRC, if the generator G has 4 bits (e.g., 1001), how many zero bits are appended to D before division?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">1</button>
+        <button type="button" class="mcq-opt" data-opt="b">2</button>
+        <button type="button" class="mcq-opt" data-opt="c">3 (r = len(G) - 1)</button>
+        <button type="button" class="mcq-opt" data-opt="d">4</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! طول المولد r+1 = 4، إذن r = 3 أصفار." data-ok-en="Correct! Generator length is r+1 = 4, so r = 3 zeros." data-bad-ar="مو صحيح — عدد الأصفار r يساوي دائما طول G ناقص 1، يعني 4 - 1 = 3." data-bad-en="Incorrect — r is always length(G) - 1, so 4 - 1 = 3."></div>
+    </div>
+
+    <div class="mcq-card" data-ans="b">
+      <div class="mcq-q" data-ar-only>2) عندما تعبر حزمة <bdi dir="ltr">IP</bdi> من <bdi dir="ltr">Host A</bdi> إلى <bdi dir="ltr">Host B</bdi> مرورا بالراوتر <bdi dir="ltr">R1</bdi>، ما الذي يتغير عند الراوتر؟</div>
+      <div class="mcq-q" data-en-only>2) When an IP datagram travels from Host A to Host B through Router R1, what changes at R1?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>عناوين IP فقط</span><span data-en-only>Only IP addresses</span></button>
+        <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>عناوين MAC فقط (بينما تبقى IP ثابتة)</span><span data-en-only>Only MAC addresses (IP stays fixed)</span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>كل من IP و MAC يتغيران</span><span data-en-only>Both IP and MAC change</span></button>
+        <button type="button" class="mcq-opt" data-opt="d"><span data-ar-only>لا يتغير أي عنوان</span><span data-en-only>Neither changes</span></button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="ممتاز! عناوين IP تبقى ثابتة من المصدر للوجهة النهائية، والـ MAC يتغير في كل قفزة." data-ok-en="Spot on! IP addresses stay fixed end-to-end; MAC addresses rewrite at every router hop." data-bad-ar="غلط — الراوتر يعيد تغليف الإطار بعنوان MAC جديد للقفزة التالية ويحافظ على Src/Dst IP ثابتين." data-bad-en="Not quite — the router rewrites the link-layer MAC header while keeping Src/Dst IP unchanged."></div>
+    </div>
+
+    <div class="mcq-card" data-ans="a">
+      <div class="mcq-q" data-ar-only>3) في <bdi dir="ltr">Ethernet CSMA/CD</bdi>، بعد التصادم الثالث (<code>m = 3</code>)، من أي مجموعة تختار بطاقة الشبكة قيمة <code>K</code>؟</div>
+      <div class="mcq-q" data-en-only>3) In Ethernet CSMA/CD, after the 3rd collision (m = 3), from which set does the NIC randomly choose K?</div>
+      <div class="mcq-opts">
+        <button type="button" class="mcq-opt" data-opt="a">{0, 1, 2, 3, 4, 5, 6, 7}</button>
+        <button type="button" class="mcq-opt" data-opt="b">{0, 1, 2}</button>
+        <button type="button" class="mcq-opt" data-opt="c">{1, 2, 3}</button>
+        <button type="button" class="mcq-opt" data-opt="d">{0, 1, 2, 3}</button>
+      </div>
+      <div class="mcq-fb" data-ok-ar="صح! 2^3 - 1 = 7، إذن المجموعة هي {0, 1, …, 7}." data-ok-en="Correct! 2^3 - 1 = 7, so K is chosen from {0, 1, …, 7}." data-bad-ar="مو صحيح — القانون هو {0, 1, …, 2^m - 1}، وعند m=3 يكون 2^3 - 1 = 7." data-bad-en="Incorrect — the set is {0, 1, …, 2^m - 1}; for m = 3, 2^3 - 1 = 7."></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-tip" hidden></div>
+<script src="../net-ui.js"></script>
+<script src="sim-ch06.js"></script>
+</body>
+</html>
