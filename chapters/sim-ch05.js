@@ -330,7 +330,7 @@
         } else {
           status.className = 'stage-status err';
           status.textContent = !pickOk
-            ? (isAr() ? `العقدة ${diySelectedNode} ليست الأرخص حاليا — راجع أصغر D(v) في الجدول.` : `${diySelectedNode} is not the minimum-cost unvisited node.`)
+            ? (isAr() ? `العقدة ${diySelectedNode} مو الأرخص الحين — راجع أصغر D(v) في الجدول.` : `${diySelectedNode} is not the minimum-cost unvisited node.`)
             : (isAr() ? 'العقدة صح، بس راجع الحقول الحمراء لـ D(v)!' : 'Node is right, but check the red D(v) fields!');
         }
       });
@@ -467,5 +467,6 @@
   });
 
   window.addEventListener('net:lang', renderAll);
+  window.addEventListener('net:theme', renderSVG);
   rebuild();
 })();

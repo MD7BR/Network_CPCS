@@ -139,7 +139,7 @@
     const hiFill = isPaper ? 'rgba(3,105,161,0.10)' : 'rgba(56,189,248,0.12)';
     const boxFill = isPaper ? 'rgba(4,120,87,0.10)' : 'rgba(52,211,153,0.12)';
 
-    const h = step >= 6 ? 336 : (step >= 5 ? 268 : 178);
+    const h = step >= 6 ? 356 : (step >= 5 ? 286 : 178);
     // Visible sum columns: step 1 -> 12..15, step 2 -> 8..15, step 3 -> 4..15, step >=4 -> 0..15
     const minSolved = step >= 4 ? 0 : (step === 3 ? 4 : (step === 2 ? 8 : (step === 1 ? 12 : 16)));
     const activeNibbleStart = (step >= 1 && step <= 4) ? (16 - step * 4) : -1;
@@ -197,40 +197,49 @@
       svg += `<text x="128" y="137" text-anchor="middle" fill="${carryCol}" font-size="16" font-weight="700">1</text>`;
     }
 
-    // Step 5: Wrap-Around Carry Arrow + Second Addition
+    // Step 5: Wrap-Around Carry Arrow + Second Addition (showing EVERY intermediate wrap-around carry!)
     if (step >= 5) {
       if (r.carry === 1) {
         const lsbX = bitColX(15);
-        // Curved hand-drawn loop arrow from circled Carry-Out (128,144) down and right to LSB (+ 1)
-        svg += `<path class="ink-draw" d="M 128 145 C 128 192, 220 198, ${lsbX - 24} 188" fill="none" stroke="${carryCol}" stroke-width="2.2" marker-end="url(#cs-wrap-arr)"/>`;
-        svg += `<text x="350" y="176" text-anchor="middle" fill="${carryCol}" font-size="11" font-weight="700">Wrap-around carry (+1 to LSB)</text>`;
-        svg += `<text x="102" y="196" text-anchor="end" fill="${carryCol}" font-size="11" font-weight="700">+ Carry</text>`;
-        svg += `<text x="${lsbX - 18}" y="196" text-anchor="middle" fill="${carryCol}" font-size="15" font-weight="700">+</text>`;
-        svg += `<text x="${lsbX}" y="196" text-anchor="middle" fill="${carryCol}" font-size="16.5" font-weight="700">1</text>`;
-        svg += `<line x1="122" y1="208" x2="646" y2="208" stroke="${barCol}" stroke-width="2" stroke-linecap="round"/>`;
+        // Show EVERY intermediate carry generated during the +1 wrap-around addition (clean band at y=162, zero overlap with arrow/label)
+        for (let i = 0; i < 16; i++) {
+          if (r.wrapCarryIn[i] === 1) {
+            const cx = bitColX(i);
+            svg += `<text x="${cx}" y="166" text-anchor="middle" fill="${carryCol}" font-size="11.5" font-weight="700">1</text>`;
+            svg += `<circle cx="${cx}" cy="162" r="8.5" fill="none" stroke="${carryCol}" stroke-width="1" stroke-dasharray="2 2" opacity="0.85"/>`;
+          }
+        }
+        // Curved hand-drawn loop arrow from circled Carry-Out (128,144) sweeping under carries and pointing right at LSB (+1)
+        svg += `<path class="ink-draw" d="M 128 145 C 128 206, 240 212, ${lsbX - 30} 206" fill="none" stroke="${carryCol}" stroke-width="2.2" marker-end="url(#cs-wrap-arr)"/>`;
+        svg += `<text x="330" y="196" text-anchor="middle" fill="${carryCol}" font-size="11" font-weight="700">Wrap-around carry (+1 to LSB)</text>`;
+        svg += `<text x="102" y="212" text-anchor="end" fill="${carryCol}" font-size="11" font-weight="700">+ Carry</text>`;
+        svg += `<text x="${lsbX - 20}" y="212" text-anchor="middle" fill="${carryCol}" font-size="15" font-weight="700">+</text>`;
+        svg += `<text x="${lsbX}" y="212" text-anchor="middle" fill="${carryCol}" font-size="16.5" font-weight="700">1</text>`;
+        svg += `<line x1="122" y1="226" x2="646" y2="226" stroke="${barCol}" stroke-width="2" stroke-linecap="round"/>`;
       } else {
-        svg += `<text x="380" y="182" text-anchor="middle" fill="${okCol}" font-size="12" font-weight="700">Carry-out = 0 (No wrap-around needed)</text>`;
-        svg += `<line x1="122" y1="208" x2="646" y2="208" stroke="${barCol}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+        svg += `<text x="380" y="192" text-anchor="middle" fill="${okCol}" font-size="12" font-weight="700">Carry-out = 0 (No wrap-around needed)</text>`;
+        svg += `<line x1="122" y1="226" x2="646" y2="226" stroke="${barCol}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
       }
-      svg += `<text x="102" y="236" text-anchor="end" fill="${okCol}" font-size="11.5" font-weight="700">Wrapped</text>`;
+      svg += `<text x="102" y="254" text-anchor="end" fill="${okCol}" font-size="11.5" font-weight="700">Wrapped</text>`;
       for (let i = 0; i < 16; i++) {
         const x = bitColX(i);
-        svg += `<text x="${x}" y="237" text-anchor="middle" fill="${okCol}" font-size="16.5" font-weight="700">${r.wrapBits[i]}</text>`;
+        const changed = r.wrapBits[i] !== r.sumBits[i];
+        svg += `<text x="${x}" y="255" text-anchor="middle" fill="${changed ? carryCol : okCol}" font-size="16.5" font-weight="700">${r.wrapBits[i]}</text>`;
       }
     }
 
     // Step 6: 1's Complement Flip (0 <-> 1) + Final Exam Answer Box
     if (step >= 6) {
-      svg += `<text x="102" y="274" text-anchor="end" fill="${muted}" font-size="10.5">Flip 0↔1</text>`;
+      svg += `<text x="102" y="292" text-anchor="end" fill="${muted}" font-size="10.5">Flip 0↔1</text>`;
       for (let n = 0; n < 4; n++) {
         const midX = (bitColX(n * 4) + bitColX(n * 4 + 3)) / 2;
-        svg += `<text x="${midX}" y="274" text-anchor="middle" fill="${invCol}" font-size="13" font-weight="700">↓ 1's comp</text>`;
+        svg += `<text x="${midX}" y="292" text-anchor="middle" fill="${invCol}" font-size="13" font-weight="700">↓ 1's comp</text>`;
       }
-      svg += `<rect x="132" y="286" width="516" height="38" rx="8" fill="${boxFill}" stroke="${invCol}" stroke-width="2"/>`;
-      svg += `<text x="102" y="311" text-anchor="end" fill="${invCol}" font-size="11.5" font-weight="700">Checksum</text>`;
+      svg += `<rect x="132" y="304" width="516" height="38" rx="8" fill="${boxFill}" stroke="${invCol}" stroke-width="2"/>`;
+      svg += `<text x="102" y="329" text-anchor="end" fill="${invCol}" font-size="11.5" font-weight="700">Checksum</text>`;
       for (let i = 0; i < 16; i++) {
         const x = bitColX(i);
-        svg += `<text x="${x}" y="311" text-anchor="middle" fill="${invCol}" font-size="17" font-weight="700">${r.sChk[i]}</text>`;
+        svg += `<text x="${x}" y="329" text-anchor="middle" fill="${invCol}" font-size="17" font-weight="700">${r.sChk[i]}</text>`;
       }
     }
 
@@ -261,7 +270,7 @@
           : t('العمود 12–15 (أقصى اليسار): ما طلع حمل فائض (Carry = 0)، فالمجموع جاهز مباشرة.', 'Nibble 4 (leftmost): no overflow carry (Carry = 0), so no wrap-around is needed.'),
         r.carry
           ? t('لفّ الحمل (Wrap-Around): أخذنا الـ 1 الفائض بسهم للعمود الأيمن (+1) وجمعنا من جديد لنحصل على المجموع النهائي.', 'Wrap-Around: looped the overflow 1 around to the rightmost bit (+1) and added to get the wrapped sum.')
-          : t('لا يوجد حمل للفّ، فالمجموع يبقى كما هو. الخطوة الأخيرة: قلب البتات (1\'s Complement).', 'No carry to wrap, so the sum stays as-is. Final step: flip all bits (1\'s Complement).'),
+          : t('ما فيه حمل للفّ، فالمجموع يبقى زي ما هو. الخطوة الأخيرة: قلب البتات (1\'s Complement).', 'No carry to wrap, so the sum stays as-is. Final step: flip all bits (1\'s Complement).'),
         t('الخطوة الأخيرة (تم!): قلبنا كل 0→1 وكل 1→0 (1\'s Complement) — هذا الجواب النهائي اللي تكتبه بالاختبار!', 'Done! Flipped every bit (0↔1, 1\'s Complement) — this boxed 16-bit Checksum is your final exam answer!')
       ];
       st.className = 'stage-status' + (csState.step === 6 ? ' ok' : '');

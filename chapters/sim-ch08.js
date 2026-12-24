@@ -52,6 +52,110 @@
     return Number(res);
   }
 
+  function modPowTrace(base, exp, mod) {
+    const bin = exp.toString(2);
+    const b0 = ((base % mod) + mod) % mod;
+    const powers = [];
+    let cur = b0;
+    let pw = 1;
+    while (pw <= exp) {
+      if (pw === 1) {
+        powers.push({ pw, val: cur, expr: `${base}^1 mod ${mod} = ${cur}` });
+      } else {
+        const prev = powers[powers.length - 1].val;
+        const sq = prev * prev;
+        cur = sq % mod;
+        powers.push({ pw, val: cur, expr: `${base}^${pw} ≡ ${prev}² = ${sq} ≡ ${cur} (mod ${mod})` });
+      }
+      pw *= 2;
+    }
+    const chosen = powers.filter(item => (exp & item.pw) !== 0).reverse();
+    const decomp = chosen.map(c => c.pw).join(' + ');
+    let acc = chosen[0].val;
+    const combineParts = [`${chosen[0].val}`];
+    const multNotes = [];
+    for (let i = 1; i < chosen.length; i++) {
+      const prod = acc * chosen[i].val;
+      const next = prod % mod;
+      multNotes.push(`${acc} × ${chosen[i].val} = ${prod} ≡ ${next} (mod ${mod})`);
+      acc = next;
+      combineParts.push(`${chosen[i].val}`);
+    }
+    return { bin, powers, chosen, decomp, combineParts, multNotes, result: acc };
+  }
+
+  function buildRsaPaperSVG(st) {
+    const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+    const ink = isPaper ? '#1a2430' : '#e6edf6';
+    const muted = isPaper ? '#5c6c7e' : '#8ea3bd';
+    const acc = isPaper ? '#0369a1' : '#38bdf8';
+    const okCol = isPaper ? '#047857' : '#34d399';
+    const warnCol = isPaper ? '#b45309' : '#fbbf24';
+    const boxFill = isPaper ? 'rgba(4,120,87,0.09)' : 'rgba(52,211,153,0.11)';
+
+    const lines = [];
+    lines.push({ text: `RSA Hand-Calculation Sheet  ·  p = ${st.p},  q = ${st.q},  e = ${st.e},  m = ${st.m}`, col: acc, bold: true, size: 13 });
+
+    if (st.step === 0) {
+      lines.push({ text: 'Click "Next Step" or "Show All Steps" to trace every calculation on paper.', col: muted, size: 12 });
+    }
+    if (st.step >= 1) {
+      lines.push({ text: `1) Modulus:  n = p × q = ${st.p} × ${st.q} = ${st.n}`, col: ink, bold: true });
+    }
+    if (st.step >= 2) {
+      lines.push({ text: `2) Totient:  φ(n) = (p − 1)(q − 1) = (${st.p} − 1)(${st.q} − 1) = ${st.p - 1} × ${st.q - 1} = ${st.phi}`, col: ink, bold: true });
+    }
+    if (st.step >= 3) {
+      const ed = st.e * st.d;
+      const k = Math.floor(ed / st.phi);
+      lines.push({ text: `3) Private Key d:  find d with  ${st.e}·d ≡ 1 (mod ${st.phi})`, col: acc, bold: true });
+      lines.push({ text: `   Verify: ${st.e} × ${st.d} = ${ed} = ${k} × ${st.phi} + 1  ⇒  ${ed} mod ${st.phi} = 1  ✓   (d = ${st.d}, or ${st.dAlt})`, col: okCol, indent: true });
+    }
+    if (st.step >= 4) {
+      const enc = modPowTrace(st.m, st.e, st.n);
+      lines.push({ text: `4) Encrypt  c = ${st.m}^${st.e} mod ${st.n}    [exponent ${st.e} = (${enc.bin})₂ = ${enc.decomp}]`, col: warnCol, bold: true });
+      enc.powers.forEach(p => {
+        const mark = (st.e & p.pw) ? '  ◀ use' : '';
+        lines.push({ text: `   • ${p.expr}${mark}`, col: (st.e & p.pw) ? ink : muted, indent: true });
+      });
+      if (enc.multNotes.length) {
+        enc.multNotes.forEach(note => {
+          lines.push({ text: `   ⇒ Multiply: ${note}`, col: okCol, indent: true });
+        });
+      }
+      lines.push({ text: `   ⇒ Ciphertext c = ${st.c}`, col: okCol, bold: true, indent: true });
+    }
+    if (st.step >= 5) {
+      const dec = modPowTrace(st.c, st.d, st.n);
+      lines.push({ text: `5) Decrypt  m = ${st.c}^${st.d} mod ${st.n}    [exponent ${st.d} = (${dec.bin})₂ = ${dec.decomp}]`, col: acc, bold: true });
+      dec.powers.forEach(p => {
+        const mark = (st.d & p.pw) ? '  ◀ use' : '';
+        lines.push({ text: `   • ${p.expr}${mark}`, col: (st.d & p.pw) ? ink : muted, indent: true });
+      });
+      if (dec.multNotes.length) {
+        dec.multNotes.forEach(note => {
+          lines.push({ text: `   ⇒ Multiply: ${note}`, col: okCol, indent: true });
+        });
+      }
+      lines.push({ text: `   ⇒ Recovered Plaintext m = ${st.mDec}  ✓ (Matches original m = ${st.m}!)`, col: okCol, bold: true, indent: true, box: true });
+    }
+
+    const rowH = 24;
+    const totalH = 22 + lines.length * rowH + 14;
+    const totalW = 740;
+    let svg = `<div class="exam-paper"><svg viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, 'IBM Plex Mono', monospace">
+      <line x1="28" y1="6" x2="28" y2="${totalH - 6}" stroke="rgba(220,38,38,0.32)" stroke-width="1.2"/>`;
+    lines.forEach((ln, idx) => {
+      const y = 26 + idx * rowH;
+      if (ln.box) {
+        svg += `<rect x="38" y="${y - 16}" width="${totalW - 52}" height="24" rx="6" fill="${boxFill}" stroke="${okCol}" stroke-width="1.6"/>`;
+      }
+      svg += `<text x="42" y="${y}" fill="${ln.col}" font-size="${ln.size || 12}" font-weight="${ln.bold ? '700' : '500'}">${ln.text}</text>`;
+    });
+    svg += '</svg></div>';
+    return svg;
+  }
+
   /* Exam-friendly small prime presets */
   const PRESETS = [
     { p: 5, q: 7, e: 5, m: 12 },
@@ -168,6 +272,9 @@
 
     pubPill.textContent = state.step >= 1 ? `Public (n, e): (${state.n}, ${state.e})` : 'Public (n, e): —';
     privPill.textContent = state.step >= 3 ? `Private (n, d): (${state.n}, ${state.d})` : 'Private (n, d): —';
+
+    const paperWrap = document.getElementById('rsa-paper-wrap');
+    if (paperWrap) paperWrap.innerHTML = buildRsaPaperSVG(state);
 
     const msgs = [
       [
@@ -377,6 +484,9 @@
   });
 
   window.addEventListener('net:lang', () => {
+    if (state.mode === 'demo') renderDemo();
+  });
+  window.addEventListener('net:theme', () => {
     if (state.mode === 'demo') renderDemo();
   });
 

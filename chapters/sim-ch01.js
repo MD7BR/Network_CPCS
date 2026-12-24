@@ -339,8 +339,11 @@
   });
 
   window.addEventListener('net:lang', () => {
-    renderSim1();
+    renderSim1(false);
     renderSim2();
+  });
+  window.addEventListener('net:theme', () => {
+    renderSim1(false);
   });
 
   renderSim1();

@@ -87,11 +87,11 @@
     const leftPad = 32 + gWidth + 24; // x where dividend bit 0 starts
     const colX = idx => leftPad + idx * colW + colW / 2;
 
-    const rowQ = 34;       // Quotient on top of vinculum
-    const barY = 48;       // Horizontal long-division vinculum
-    const rowDiv = 74;     // Dividend row
+    const rowQ = 42;       // Quotient on top of vinculum
+    const barY = 56;       // Horizontal long-division vinculum
+    const rowDiv = 82;     // Dividend row
     const stepH = 54;      // Vertical height per XOR step
-    const totalW = Math.max(540, leftPad + dividend.length * colW + 145);
+    const totalW = Math.max(580, leftPad + dividend.length * colW + 195);
     const lastY = rowDiv + Math.max(0, limitSteps) * stepH;
     const totalH = lastY + (showFinal ? 78 : 34);
 
@@ -135,7 +135,7 @@
     if (r > 0) {
       const z1 = colX(crcD.length) - 10;
       const z2 = colX(dividend.length - 1) + 10;
-      svg += `<text x="${(z1 + z2) / 2}" y="${rowQ - 16}" text-anchor="middle" fill="${zeroCol}" font-size="9.5" font-weight="600">+${r} zeros</text>`;
+      svg += `<text x="${(z1 + z2) / 2}" y="16" text-anchor="middle" fill="${zeroCol}" font-size="9.5" font-weight="600">+${r} zeros</text>`;
     }
 
     // Staircase of XOR long-division steps
@@ -337,7 +337,7 @@
     const st = document.getElementById('crc-status');
     st.className = ok ? 'stage-status ok' : 'stage-status err';
     st.textContent = isAr()
-      ? `فحص المستقبِل: قسمنا الإطار ${crcFrame} على ${crcG} → الباقي = ${cur} (${ok ? 'سليم 100% — لا يوجد خطأ!' : 'تم اكتشاف خطأ!'})`
+      ? `فحص المستقبِل: قسمنا الإطار ${crcFrame} على ${crcG} → الباقي = ${cur} (${ok ? 'سليم 100% — ما فيه خطأ!' : 'تم اكتشاف خطأ!'})`
       : `Receiver Check: ${crcFrame} mod ${crcG} → Remainder = ${cur} (${ok ? '0 → Valid frame!' : 'Non-zero → Error detected!'})`;
   });
 

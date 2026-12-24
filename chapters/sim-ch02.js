@@ -449,8 +449,11 @@
   });
 
   window.addEventListener('net:lang', () => {
-    renderDns();
+    renderDns(false);
     renderP2p();
+  });
+  window.addEventListener('net:theme', () => {
+    renderDns(false);
   });
 
   renderDns();

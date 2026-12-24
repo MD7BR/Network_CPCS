@@ -86,8 +86,8 @@
     const R_mbps = pick([2, 4, 8, 10]); // Mbps
     const d_km = pick([1000, 2000, 2500, 4000, 5000]); // km
     const s_ms = 2e8; // 2 * 10^8 m/s
-    const dTransMs = (L_bits / (R_mbps * 1e6)) * 1000;
-    const dPropMs = ((d_km * 1000) / s_ms) * 1000;
+    const dTransMs = Number(((L_bits / (R_mbps * 1e6)) * 1000).toFixed(2));
+    const dPropMs = Number((((d_km * 1000) / s_ms) * 1000).toFixed(2));
     const q1Ans = Number((dTransMs + dPropMs).toFixed(2));
 
     // Q2: Ch02 Client-Server Distribution Time D_cs = max(N*F/u_s, F/d_min)
@@ -111,14 +111,14 @@
     const genBits = '1001';
     const q5Ans = crcRemainder(dataBits, genBits);
 
-    // Q6: Ch08 RSA Ciphertext c = m^e mod n
+    // Q6: Ch08 RSA Ciphertext c = m^e mod n (all strictly valid RSA pairs with gcd(e, φ(n)) = 1)
     const rsaCase = pick([
-      { n: 35, e: 5, m: 12 },
-      { n: 33, e: 7, m: 2 },
-      { n: 33, e: 3, m: 5 },
-      { n: 55, e: 3, m: 7 },
-      { n: 77, e: 3, m: 4 },
-      { n: 35, e: 3, m: 6 }
+      { n: 35, e: 5, m: 12 },   // p=5, q=7, phi=24, gcd(5,24)=1
+      { n: 33, e: 7, m: 2 },    // p=3, q=11, phi=20, gcd(7,20)=1
+      { n: 33, e: 3, m: 5 },    // p=3, q=11, phi=20, gcd(3,20)=1
+      { n: 55, e: 3, m: 7 },    // p=5, q=11, phi=40, gcd(3,40)=1
+      { n: 77, e: 7, m: 4 },    // p=7, q=11, phi=60, gcd(7,60)=1
+      { n: 35, e: 5, m: 6 }     // p=5, q=7, phi=24, gcd(5,24)=1
     ]);
     const q6Ans = modPow(rsaCase.m, rsaCase.e, rsaCase.n);
 
@@ -228,12 +228,24 @@
       card.classList.toggle('is-bad', !ok);
       fb.className = 'exam-fb show ' + (ok ? 'ok' : 'bad');
       fb.textContent = ok
-        ? (ar ? `✓ إجابة صحيحة (+5 درجات) — R = ${probs.q5.ans}` : `✓ Correct (+5 pts) — R = ${probs.q5.ans}`)
-        : (ar ? `✗ الإجابة الصحيحة: ${probs.q5.ans}` : `✗ Correct answer: ${probs.q5.ans}`);
+        ? (ar ? `✓ إجابة صحيحة (+5 درجات) — (${probs.q5.dataBits}000 mod ${probs.q5.genBits}) ⇒ R = ${probs.q5.ans}` : `✓ Correct (+5 pts) — (${probs.q5.dataBits}000 mod ${probs.q5.genBits}) ⇒ R = ${probs.q5.ans}`)
+        : (ar ? `✗ الإجابة الصحيحة: ${probs.q5.ans} (قسمة ${probs.q5.dataBits}000 على ${probs.q5.genBits} بالـ XOR)` : `✗ Correct answer: ${probs.q5.ans} (XOR division of ${probs.q5.dataBits}000 by ${probs.q5.genBits})`);
       if (ok) p1Score += 5;
     }
 
-    checkNum('q6', probs.q6.ans, 0, `${probs.q6.m}^${probs.q6.e} mod ${probs.q6.n} = ${probs.q6.ans}`);
+    // Build concise repeated-squaring trace for Q6 feedback
+    const q6Trace = (() => {
+      const { m, e, n } = probs.q6;
+      const sq = [];
+      let b = m % n, pw = 1;
+      while (pw <= e) {
+        sq.push(`${m}^${pw}≡${b}`);
+        b = (b * b) % n;
+        pw *= 2;
+      }
+      return `${sq.join(', ')} (mod ${n}) ⇒ ${m}^${e} mod ${n} = ${probs.q6.ans}`;
+    })();
+    checkNum('q6', probs.q6.ans, 0, q6Trace);
 
     // Part 2 Self-Grade Rubric
     let p2Score = 0;
@@ -288,6 +300,7 @@
   window.addEventListener('net:lang', () => {
     renderPrompts();
   });
+  window.addEventListener('net:theme', () => {});
 
   renderClock();
   generateProblems();

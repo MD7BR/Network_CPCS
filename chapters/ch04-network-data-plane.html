@@ -235,6 +235,11 @@
       <div class="track-viewport" id="cidr-viewport"></div>
 
       <div class="stage-controls">
+        <div class="ctrl-group" id="cidr-demo-ctrls">
+          <button type="button" class="ctrl-btn primary" id="cidr-step-btn"><span data-ar-only>الخطوة التالية</span><span data-en-only>Next Step</span></button>
+          <button type="button" class="ctrl-btn" id="cidr-all-btn"><span data-ar-only>إظهار الكل</span><span data-en-only>Show All</span></button>
+          <button type="button" class="ctrl-btn" id="cidr-reset-btn"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+        </div>
         <div class="ctrl-group" id="cidr-diy-ctrls" hidden>
           <button type="button" class="ctrl-btn primary" id="cidr-check-btn"><span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span></button>
           <button type="button" class="ctrl-btn" id="cidr-reveal-btn"><span data-ar-only>اكشف الحل</span><span data-en-only>Reveal</span></button>
@@ -273,7 +278,7 @@
           <li data-en-only>Huge <strong>128-bit</strong> addresses to solve IPv4 exhaustion.</li>
           <li data-ar-only>هيدر ثابت الطول <strong>40 بايت</strong> لتسريع معالجة الراوترات.</li>
           <li data-en-only>Fixed-length <strong>40-byte header</strong> for faster router processing.</li>
-          <li data-ar-only><strong>لا يوجد <bdi dir="ltr">Checksum</bdi></strong> في الهيدر، و<strong>لا يوجد تقطيع (<bdi dir="ltr">Fragmentation</bdi>)</strong> في الراوترات الوسطية.</li>
+          <li data-ar-only><strong>ما فيه <bdi dir="ltr">Checksum</bdi></strong> في الهيدر، و<strong>ما فيه تقطيع (<bdi dir="ltr">Fragmentation</bdi>)</strong> في الراوترات الوسطية.</li>
           <li data-en-only><strong>No header checksum</strong> and <strong>no fragmentation</strong> at intermediate routers.</li>
         </ul>
       </div>

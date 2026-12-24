@@ -372,7 +372,7 @@
           <mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo>
           <mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo>
           <mspace width="1.4em"/>
-          <mi class="term-tip" data-tip-title="Public Exponent e" data-tip-ar="أس التشفير العام: لازم يكون أصغر من n ولا يوجد قاسم مشترك بينه وبين φ(n)." data-tip-en="Public encryption exponent: e < n and gcd(e, φ(n)) = 1.">e</mi>
+          <mi class="term-tip" data-tip-title="Public Exponent e" data-tip-ar="أس التشفير العام: لازم يكون أصغر من n وما فيه قاسم مشترك بينه وبين φ(n)." data-tip-en="Public encryption exponent: e < n and gcd(e, φ(n)) = 1.">e</mi>
           <mo>·</mo>
           <mi class="term-tip" data-tip-title="Private Exponent d" data-tip-ar="الأس السري لفك التشفير: يحقق المعادلة ed mod φ(n) = 1." data-tip-en="Private decryption exponent satisfying ed mod φ(n) = 1.">d</mi>
           <mo>≡</mo>
@@ -515,6 +515,8 @@
           <span class="key-pill priv" id="rsa-priv-pill">Private (n, d): —</span>
         </div>
 
+        <div id="rsa-paper-wrap" style="margin-block-start:14px;"></div>
+
         <div class="stage-controls" style="margin-block-start:14px;">
           <div class="ctrl-group">
             <button type="button" class="ctrl-btn primary" id="rsa-btn-next">
@@ -622,7 +624,7 @@
 
     <div class="mcq-card" data-answer="a">
       <div class="mcq-q">
-        <span data-ar-only>3) لماذا تستخدم التطبيقات العملية <bdi dir="ltr">RSA</bdi> مع مفتاح جلسة متماثل (<bdi dir="ltr">Session Key</bdi>) بدل تشفير كل البيانات بـ <bdi dir="ltr">RSA</bdi>؟</span>
+        <span data-ar-only>3) ليش تستخدم التطبيقات العملية <bdi dir="ltr">RSA</bdi> مع مفتاح جلسة متماثل (<bdi dir="ltr">Session Key</bdi>) بدل تشفير كل البيانات بـ <bdi dir="ltr">RSA</bdi>؟</span>
         <span data-en-only>3) Why do real-world systems pair RSA with a symmetric session key instead of encrypting all data directly with RSA?</span>
       </div>
       <div class="mcq-opts">

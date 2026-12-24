@@ -94,6 +94,18 @@ html[data-theme="paper"] .sheet {
   border-color: var(--paper-line);
   box-shadow: 0 2px 10px rgba(26, 36, 48, 0.06);
 }
+html[data-theme="paper"] .chap-card {
+  border-color: var(--paper-line);
+  box-shadow: 0 2px 10px rgba(26, 36, 48, 0.06);
+}
+html[data-theme="paper"] .chap-foot {
+  color: var(--accent);
+}
+html[data-theme="paper"] .battle-banner {
+  color: var(--ink-primary);
+  background: rgba(3, 105, 161, 0.10);
+  border-color: rgba(3, 105, 161, 0.35);
+}
 html[data-theme="paper"] .section-chip {
   background: var(--card-bg);
   color: var(--ink-secondary);
@@ -313,7 +325,7 @@ html[dir="rtl"] .hero-meta { font-family: var(--font-ar-ui); font-size: 0.85rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
-  color: #fff;
+  color: #f4f7fb;
 }
 .layer-l5 { background: var(--l5-app); }
 .layer-l4 { background: var(--l4-trans); }
