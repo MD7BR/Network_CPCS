@@ -107,7 +107,8 @@
     <a class="section-chip" href="#sec-sim"><span class="num">04</span><span data-ar-only>محاكي التوجيه التفاعلي</span><span data-en-only>LS / DV Lab</span></a>
     <a class="section-chip" href="#sec-rip-ospf"><span class="num">05</span><span data-ar-only>RIP مقابل OSPF</span><span data-en-only>RIP vs OSPF</span></a>
     <a class="section-chip" href="#sec-traps"><span class="num">06</span><span data-ar-only>فخاخ الشريحة الواحدة</span><span data-en-only>Single-Slide Traps</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-videos"><span class="num">07</span><span data-ar-only>فيديوهات الشرح والملخص</span><span data-en-only>Video Walkthroughs</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">08</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- SECTION 1: Per-Router vs SDN -->
@@ -445,10 +446,160 @@
     </details>
   </section>
 
-  <!-- SECTION 7: 3 MCQs -->
+  <!-- SECTION 7: REQUIRED VIDEO WALKTHROUGHS -->
+  <section class="sheet" id="sec-videos">
+    <div class="sheet-header">
+      <h2><span data-ar-only>7. فيديوهات الشرح الموصى بها وملخصاتها المكتوبة</span><span data-en-only>7. Required Video Walkthroughs &amp; Written Summaries</span></h2>
+      <span class="sheet-tag">DIJKSTRA (11:41) · DISTANCE VECTOR (15:23)</span>
+    </div>
+
+    <div class="video-stack">
+      <!-- Video A: Dijkstra -->
+      <div class="video-card">
+        <div class="video-head">
+          <div>
+            <h3 class="video-title"><bdi dir="ltr">Level 2 NCEA Networks - Shortest Path (Dijkstra's Algorithm)</bdi></h3>
+            <div class="video-meta-row">
+              <span class="video-badge">YouTube · Video A</span>
+              <span>Maths is Maths</span>
+              <span class="video-badge">11:41</span>
+            </div>
+          </div>
+          <div class="video-btn-row">
+            <a class="video-ext-btn" href="https://youtu.be/O7d-BgIqx-I" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>شاهد شرح Dijkstra ↗</span>
+              <span data-en-only>Watch Dijkstra Walkthrough ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <details class="derive-box">
+          <summary>
+            <span data-ar-only>اضغط لفتح ملخص محتوى فيديو Dijkstra كامل (5 خطوات + الفخاخ)</span>
+            <span data-en-only>Click to expand full Dijkstra video summary (5 Steps + Exam Traps)</span>
+          </summary>
+          <div class="video-summary-body">
+            <h4 data-ar-only>خوارزمية <bdi dir="ltr">Dijkstra</bdi> في 5 خطوات</h4>
+            <h4 data-en-only>Dijkstra's Algorithm in 5 Steps</h4>
+            <ol>
+              <li data-ar-only><strong>التهيئة (<bdi dir="ltr">Initialization</bdi>):</strong> حط مسافة عقدة البداية <code>D(s) = 0</code>، وكل باقي العقد <code>∞</code> (أو تكلفة الوصلة المباشرة للجيران)، وخلي مجموعة العقد المحسومة فاضية أو تبدأ بـ <code>N' = {s}</code>.</li>
+              <li data-en-only><strong>Initialization:</strong> Set source distance <code>D(s) = 0</code>, all other nodes to <code>∞</code> (or direct edge weights for neighbors), and start permanent/visited set <code>N' = {s}</code>.</li>
+              <li data-ar-only><strong>الاختيار (<bdi dir="ltr">Selection</bdi>):</strong> من بين العقد <strong>غير المحسومة</strong> (<code>u ∉ N'</code>)، اختار العقدة صاحبة <strong>أقل مسافة حالية</strong> <code>D(u)</code> وثبّتها بشكل دائم داخل <code>N'</code>.</li>
+              <li data-en-only><strong>Selection:</strong> Among all unvisited nodes (<code>u ∉ N'</code>), pick node <code>u</code> with the smallest tentative distance <code>D(u)</code> and mark it permanent in <code>N'</code>.</li>
+              <li data-ar-only><strong>التحديث (<bdi dir="ltr">Relaxation</bdi>):</strong> لكل جار غير محسوم <code>v</code> للعقدة <code>u</code>، احسب المسافة الجديدة عبر <code>u</code> وحدثها إذا كانت أرخص:</li>
+              <li data-en-only><strong>Relaxation:</strong> For each unvisited neighbor <code>v</code> of <code>u</code>, compute the candidate cost through <code>u</code> and update if strictly smaller:</li>
+            </ol>
+
+            <div class="formula-sheet">
+              <div class="formula-title" data-ar-only>معادلة التحديث (<bdi dir="ltr">Relaxation</bdi>)</div>
+              <div class="formula-title" data-en-only>Relaxation Formula</div>
+              <div class="formula-math">
+                <math display="block">
+                  <msub><mi>D</mi><mtext>new</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo>
+                  <mo>=</mo>
+                  <mi class="term-tip" data-tip-title="D(u)" data-tip-ar="أقصر مسافة محسومة حاليا من المصدر إلى العقدة u." data-tip-en="Confirmed shortest distance from source to node u.">D</mi><mo>(</mo><mi>u</mi><mo>)</mo>
+                  <mo>+</mo>
+                  <mi class="term-tip" data-tip-title="c(u,v)" data-tip-ar="تكلفة الوصلة المباشرة بين العقدة u وجارها v." data-tip-en="Direct link cost between node u and neighbor v.">c</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo>
+                </math>
+                <math display="block">
+                  <mi>D</mi><mo>(</mo><mi>v</mi><mo>)</mo>
+                  <mo>=</mo>
+                  <mo>min</mo><mo>(</mo><mi>D</mi><mo>(</mo><mi>v</mi><mo>)</mo><mo>,</mo><mspace width="0.4em"/><msub><mi>D</mi><mtext>new</mtext></msub><mo>(</mo><mi>v</mi><mo>)</mo><mo>)</mo>
+                </math>
+              </div>
+            </div>
+
+            <ol start="4">
+              <li data-ar-only><strong>التوقف (<bdi dir="ltr">Termination</bdi>):</strong> كرر خطوتي الاختيار والتحديث لين تنضم الوجهة (أو كل العقد) إلى المجموعة الدائمة <code>N'</code>.</li>
+              <li data-en-only><strong>Termination:</strong> Repeat Selection and Relaxation until the destination (or every node) is permanently added to <code>N'</code>.</li>
+              <li data-ar-only><strong>بناء المسار (<bdi dir="ltr">Path Reconstruction</bdi>):</strong> ارجع بالعكس من الوجهة عبر عمود العقدة السابقة <code>p(v)</code> لين توصل لعقدة البداية عشان تكتب المسار الأقصر كامل.</li>
+              <li data-en-only><strong>Path Reconstruction:</strong> Backtrack predecessor pointers <code>p(v)</code> from the destination back to the source to list the exact shortest path.</li>
+            </ol>
+
+            <h4 data-ar-only>أهم فخّين في <bdi dir="ltr">Dijkstra</bdi></h4>
+            <h4 data-en-only>2 Critical Dijkstra Exam Traps</h4>
+            <ul>
+              <li data-ar-only><strong>فخ 1 — لا تعدّل عقدة محسومة أبدا:</strong> أي عقدة دخلت <code>N'</code> وصارت دائمة (<bdi dir="ltr">Permanent / Visited</bdi>) ما تنفحص ولا تتحدث مرة ثانية نهائيا.</li>
+              <li data-en-only><strong>Trap 1 — Never update permanent nodes:</strong> Once a node is added to <code>N'</code> (visited/permanent), its shortest distance is final and must never be re-relaxed.</li>
+              <li data-ar-only><strong>فخ 2 — لا توقف بدري بمجرد اكتشاف الوجهة:</strong> إنك تشوف رقم مبدئي للوجهة مو معناه إنه الأقصر! لازم تكمل لين <strong>تختار الوجهة كأصغر عقدة غير محسومة</strong> وتثبت في <code>N'</code>.</li>
+              <li data-en-only><strong>Trap 2 — Never stop early on first discovery:</strong> Discovering a tentative path to the destination does not guarantee optimality — stop only when the destination is <strong>selected as the minimum unvisited node</strong>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <!-- Video B: Distance Vector -->
+      <div class="video-card">
+        <div class="video-head">
+          <div>
+            <h3 class="video-title"><bdi dir="ltr">Distance Vector Routing Algorithm In Computer Networks</bdi></h3>
+            <div class="video-meta-row">
+              <span class="video-badge">YouTube · Video B</span>
+              <span>Simplilearn</span>
+              <span class="video-badge">15:23</span>
+            </div>
+          </div>
+          <div class="video-btn-row">
+            <a class="video-ext-btn" href="https://youtu.be/hdpnoOcrGck" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>شاهد شرح Distance Vector ↗</span>
+              <span data-en-only>Watch Distance Vector Walkthrough ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <details class="derive-box">
+          <summary>
+            <span data-ar-only>اضغط لفتح ملخص محتوى فيديو Distance Vector كامل (Bellman-Ford + Count-to-Infinity + الفخاخ)</span>
+            <span data-en-only>Click to expand full Distance Vector video summary (Bellman-Ford + Count-to-Infinity + Traps)</span>
+          </summary>
+          <div class="video-summary-body">
+            <h4 data-ar-only>معادلة <bdi dir="ltr">Bellman-Ford</bdi> وآلية التبادل</h4>
+            <h4 data-en-only>Bellman-Ford Equation &amp; Iterative Exchange</h4>
+
+            <div class="formula-sheet">
+              <div class="formula-title" data-ar-only>معادلة <bdi dir="ltr">Bellman-Ford</bdi></div>
+              <div class="formula-title" data-en-only>Bellman-Ford Equation</div>
+              <div class="formula-math">
+                <math display="block">
+                  <msub><mi class="term-tip" data-tip-title="D_x(y)" data-tip-ar="أقل تكلفة مسار من العقدة x إلى الوجهة y." data-tip-en="Least-cost distance from node x to destination y.">D</mi><mi>x</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo>
+                  <mo>=</mo>
+                  <munder><mo>min</mo><mi>v</mi></munder>
+                  <mo>{</mo>
+                  <mi class="term-tip" data-tip-title="c(x,v)" data-tip-ar="تكلفة الوصلة المباشرة بين x وجارها v (لا تنسى تضيفها!)." data-tip-en="Direct link cost from x to neighbor v (never omit this!).">c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>v</mi><mo>)</mo>
+                  <mo>+</mo>
+                  <msub><mi class="term-tip" data-tip-title="D_v(y)" data-tip-ar="المسافة المعلنة من الجار v إلى الوجهة y." data-tip-en="Neighbor v's advertised distance to destination y.">D</mi><mi>v</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo>
+                  <mo>}</mo>
+                </math>
+              </div>
+            </div>
+
+            <ul>
+              <li data-ar-only><strong>التهيئة والتبادل المتكرر:</strong> كل راوتر يبدأ بجدول فيه تكلفة وصلاته المباشرة لجيرانه بس (والباقي <code>∞</code>)، ثم يرسل متجه المسافات (<bdi dir="ltr">DV</bdi>) لجيرانه المباشرين فقط. أي راوتر يستلم جدول جديد يعيد حساب <bdi dir="ltr">Bellman-Ford</bdi>، وإذا تغيّر جدوله يبلغ جيرانه لين تستقر الشبكة (<bdi dir="ltr">Convergence</bdi>).</li>
+              <li data-en-only><strong>Init &amp; Iterative Exchange:</strong> Each router initializes distances to direct neighbors only (others <code>∞</code>) and sends its DV to direct neighbors. On receiving a neighbor's DV, it recomputes Bellman-Ford and advertises any changes until all tables converge.</li>
+              <li data-ar-only><strong>مشكلة العد لما لا نهاية (<bdi dir="ltr">Count-to-Infinity</bdi>):</strong> لما تنقطع وصلة أو تزيد تكلفتها فجأة، الجيران يتناقلون مسارات قديمة متبادلة فتقعد التكلفة تزيد دورة ورا دورة ببطء شديد.</li>
+              <li data-en-only><strong>Count-to-Infinity:</strong> When a link fails or its cost spikes, neighbors bounce stale routes back and forth, incrementing costs slowly toward infinity.</li>
+              <li data-ar-only><strong>الحلول — <bdi dir="ltr">Split Horizon</bdi> و <bdi dir="ltr">Poisoned Reverse</bdi>:</strong> في <strong><bdi dir="ltr">Split Horizon</bdi></strong> الراوتر ما يعلن مسار لنفس الجار اللي تعلّمه منه؛ وفي <strong><bdi dir="ltr">Poisoned Reverse</bdi></strong> يعلن له المسافة <code>∞</code> صراحة عشان يكسر حلقات العقدتين.</li>
+              <li data-en-only><strong>Split Horizon &amp; Poisoned Reverse:</strong> <strong>Split Horizon</strong> omits advertising a route back to the neighbor it was learned from; <strong>Poisoned Reverse</strong> explicitly advertises <code>∞</code> back to that neighbor to break 2-node loops.</li>
+            </ul>
+
+            <h4 data-ar-only>أهم فخّين في <bdi dir="ltr">Distance Vector</bdi></h4>
+            <h4 data-en-only>2 Critical Distance Vector Exam Traps</h4>
+            <ul>
+              <li data-ar-only><strong>فخ 1 — خريطة شاملة مقابل الجيران بس:</strong> <bdi dir="ltr">Link-State (Dijkstra)</bdi> يعتمد على معرفة شاملة لكل الشبكة (<bdi dir="ltr">Global Topology</bdi>)، بينما <bdi dir="ltr">Distance Vector</bdi> لامركزي ويعرف جداول <strong>جيرانه المباشرين بس</strong>.</li>
+              <li data-en-only><strong>Trap 1 — Global vs Neighbor-Only:</strong> Link-State requires global topology knowledge (via flooding), whereas Distance Vector is decentralized and relies strictly on direct neighbors' vectors.</li>
+              <li data-ar-only><strong>فخ 2 — نسيان تكلفة الوصلة المباشرة <code>c(x,v)</code>:</strong> كثير طلاب ياخذون <code>D_v(y)</code> من جدول الجار مباشرة وينسون يجمعون معها <code>c(x,v)</code> عشان يوصلون للجار <code>v</code> أصلا!</li>
+              <li data-en-only><strong>Trap 2 — Forgetting direct link cost <code>c(x,v)</code>:</strong> Always add the hop cost <code>c(x,v)</code> to reach neighbor <code>v</code> on top of neighbor <code>v</code>'s advertised <code>D_v(y)</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: 3 MCQs -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>7. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>7. Quick Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>8. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>8. Quick Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT GRADING</span>
     </div>
 

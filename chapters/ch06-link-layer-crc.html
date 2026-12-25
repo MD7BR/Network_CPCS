@@ -119,7 +119,8 @@
     <a class="section-chip" href="#sec-hop-sim"><span class="num">05</span><span data-ar-only>انتقال الحزم بين الشبكات</span><span data-en-only>Multi-Hop Transit</span></a>
     <a class="section-chip" href="#sec-eth"><span class="num">06</span><span data-ar-only>إطار Ethernet</span><span data-en-only>Ethernet Frame</span></a>
     <a class="section-chip" href="#sec-traps"><span class="num">07</span><span data-ar-only>فخاخ الشريحة الواحدة</span><span data-en-only>Single-Slide Traps</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">08</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-videos"><span class="num">08</span><span data-ar-only>فيديو شرح CRC الموحد</span><span data-en-only>CRC Video Guide</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">09</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- SECTION 1: Link Layer Services & NIC -->
@@ -517,10 +518,146 @@
     </details>
   </section>
 
-  <!-- SECTION 8: 3 MCQs -->
+  <!-- SECTION 8: COMBINED CRC VIDEO GUIDE -->
+  <section class="sheet" id="sec-videos">
+    <div class="sheet-header">
+      <h2><span data-ar-only>8. دليل فيديوهات <bdi dir="ltr">CRC</bdi> الموحد (المرسل + المستقبل)</span><span data-en-only>8. Combined CRC Video Guide (Sender + Receiver)</span></h2>
+      <span class="sheet-tag">NESO ACADEMY · 09:08 + 05:45</span>
+    </div>
+
+    <div class="video-stack">
+      <div class="video-card">
+        <div class="video-head">
+          <div>
+            <h3 class="video-title"><bdi dir="ltr">CRC (Cyclic Redundancy Check) — Part 1 (Sender) &amp; Part 2 (Receiver)</bdi></h3>
+            <div class="video-meta-row">
+              <span class="video-badge">YouTube · 2-Part Series</span>
+              <span>Neso Academy</span>
+              <span class="video-badge">Part 1: 09:08</span>
+              <span class="video-badge">Part 2: 05:45</span>
+            </div>
+          </div>
+          <div class="video-btn-row">
+            <a class="video-ext-btn" href="https://youtu.be/A9g6rTMblz4" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>الجزء 1 — المرسل (09:08) ↗</span>
+              <span data-en-only>Part 1 — Sender (09:08) ↗</span>
+            </a>
+            <a class="video-ext-btn alt" href="https://youtu.be/wQGwfBS3gpk" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>الجزء 2 — المستقبل (05:45) ↗</span>
+              <span data-en-only>Part 2 — Receiver (05:45) ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <details class="derive-box">
+          <summary>
+            <span data-ar-only>اضغط لفتح الملخص الموحد للجزأين كامل (جدول XOR + المرسل + المستقبل + الفخاخ)</span>
+            <span data-en-only>Click to expand unified Part 1 + Part 2 summary (XOR Table + Sender + Receiver + Traps)</span>
+          </summary>
+          <div class="video-summary-body">
+            <h4 data-ar-only>1) جدول الحقيقة لقسمة <bdi dir="ltr">Modulo-2 (XOR)</bdi> — بدون استلاف وبدون حمل</h4>
+            <h4 data-en-only>1) Modulo-2 XOR Truth Table (No Carries, No Borrows)</h4>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><code>A</code></th>
+                    <th><code>B</code></th>
+                    <th><code>A ⊕ B</code></th>
+                    <th><span data-ar-only>القاعدة السريعة</span><span data-en-only>Quick Rule</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>0</code></td><td><code>0</code></td><td><strong><code>0</code></strong></td><td><span data-ar-only>متشابهين ← 0</span><span data-en-only>Same → 0</span></td></tr>
+                  <tr><td><code>0</code></td><td><code>1</code></td><td><strong><code>1</code></strong></td><td><span data-ar-only>مختلفين ← 1</span><span data-en-only>Different → 1</span></td></tr>
+                  <tr><td><code>1</code></td><td><code>0</code></td><td><strong><code>1</code></strong></td><td><span data-ar-only>مختلفين ← 1</span><span data-en-only>Different → 1</span></td></tr>
+                  <tr><td><code>1</code></td><td><code>1</code></td><td><strong><code>0</code></strong></td><td><span data-ar-only>متشابهين ← 0</span><span data-en-only>Same → 0</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="formula-sheet">
+              <div class="formula-title" data-ar-only>معادلات <bdi dir="ltr">CRC</bdi> عند المرسل والمستقبل</div>
+              <div class="formula-title" data-en-only>Sender Encoding &amp; Receiver Verification Formulas</div>
+              <div class="formula-math">
+                <math display="block">
+                  <mi class="term-tip" data-tip-title="R (CRC Remainder)" data-tip-ar="باقي القسمة المكون من r بت بعد قسمة D مضافا لها r أصفار على المولد G." data-tip-en="r-bit CRC remainder from dividing D padded with r zeros by generator G.">R</mi>
+                  <mo>=</mo>
+                  <mo>(</mo><mi class="term-tip" data-tip-title="D (Data Bits)" data-tip-ar="البيانات الأصلية المراد إرسالها." data-tip-en="Original data bits to transmit.">D</mi><mo>⋅</mo><msup><mn>2</mn><mi class="term-tip" data-tip-title="r" data-tip-ar="عدد الأصفار المضافة = طول المولد G ناقص 1." data-tip-en="Number of appended zeros = length(G) - 1.">r</mi></msup><mo>)</mo>
+                  <mspace width="0.4em"/><mo>mod</mo><mspace width="0.4em"/>
+                  <mi class="term-tip" data-tip-title="G (Generator)" data-tip-ar="المولد المتفق عليه بطول r + 1 بت." data-tip-en="Agreed generator bit pattern of length r + 1.">G</mi>
+                </math>
+                <math display="block">
+                  <mi>T</mi>
+                  <mo>=</mo>
+                  <mi>D</mi><mo>∥</mo><mi>R</mi>
+                  <mo>=</mo>
+                  <mi>D</mi><mo>⋅</mo><msup><mn>2</mn><mi>r</mi></msup><mo>⊕</mo><mi>R</mi>
+                </math>
+                <math display="block">
+                  <msup><mi>T</mi><mo>′</mo></msup><mspace width="0.4em"/><mo>mod</mo><mspace width="0.4em"/><mi>G</mi>
+                  <mo>=</mo><mn>0</mn>
+                  <mspace width="0.8em"/><mtext>(Accept)</mtext>
+                  <mspace width="1.4em"/>
+                  <msup><mi>T</mi><mo>′</mo></msup><mspace width="0.4em"/><mo>mod</mo><mspace width="0.4em"/><mi>G</mi>
+                  <mo>≠</mo><mn>0</mn>
+                  <mspace width="0.8em"/><mtext>(Reject)</mtext>
+                </math>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <div class="sub-card">
+                <h3 data-ar-only>2) خطوات المرسل (<bdi dir="ltr">Part 1 — Sender, 5 Steps</bdi>)</h3>
+                <h3 data-en-only>2) Sender Algorithm (Part 1 — 5 Steps)</h3>
+                <ol>
+                  <li data-ar-only>شوف طول المولد <code>G</code>؛ إذا طوله <code>r + 1</code> بت، إذن عدد الأصفار هو <code>r</code>.</li>
+                  <li data-en-only>Determine generator length <code>r + 1</code> bits → pad length is <code>r</code>.</li>
+                  <li data-ar-only>أضف <code>r</code> أصفار يمين البيانات <code>D</code> لتكوين المقسوم <code>D · 2^r</code>.</li>
+                  <li data-en-only>Append <code>r</code> zeros to the right of data <code>D</code> to form <code>D · 2^r</code>.</li>
+                  <li data-ar-only>اقسم <code>D · 2^r</code> على <code>G</code> باستخدام <bdi dir="ltr">XOR</bdi> فقط (بدون استلاف).</li>
+                  <li data-en-only>Divide <code>D · 2^r</code> by <code>G</code> using Modulo-2 XOR (no borrows).</li>
+                  <li data-ar-only>خذ الباقي <code>R</code> (لازم يكون طوله بالضبط <code>r</code> بت؛ لو أقل كمّله بأصفار من اليسار).</li>
+                  <li data-en-only>Extract the exact <code>r</code>-bit remainder <code>R</code> (left-pad with zeros if shorter).</li>
+                  <li data-ar-only>ألصق الباقي مكان الأصفار وأرسل الإطار النهائي <code>T = D ∥ R</code>.</li>
+                  <li data-en-only>Concatenate <code>R</code> to <code>D</code> and transmit the codeword <code>T = D ∥ R</code>.</li>
+                </ol>
+              </div>
+
+              <div class="sub-card">
+                <h3 data-ar-only>3) خطوات المستقبل (<bdi dir="ltr">Part 2 — Receiver, 3 Steps</bdi>)</h3>
+                <h3 data-en-only>3) Receiver Algorithm (Part 2 — 3 Steps)</h3>
+                <ol>
+                  <li data-ar-only>استقبل الإطار <code>T'</code> واقسمه بالكامل على نفس المولد <code>G</code> بقسمة <bdi dir="ltr">Modulo-2 XOR</bdi>.</li>
+                  <li data-en-only>Take the received frame <code>T'</code> and divide by the exact same generator <code>G</code> via Modulo-2 XOR.</li>
+                  <li data-ar-only>إذا طلع الباقي <strong>كلّه أصفار</strong> (<code>T' mod G == 0</code>) ← <strong>اقبل البيانات</strong> (ما انكشف خطأ).</li>
+                  <li data-en-only>If the remainder is <strong>all zeros</strong> (<code>T' mod G == 0</code>) → <strong>Accept</strong> (no error detected).</li>
+                  <li data-ar-only>إذا طلع الباقي <strong>مو صفر</strong> (<code>T' mod G ≠ 0</code>) ← <strong>ارفض الإطار</strong> (صار خطأ أثناء الإرسال).</li>
+                  <li data-en-only>If the remainder is <strong>non-zero</strong> (<code>T' mod G ≠ 0</code>) → <strong>Reject / Drop</strong> (error detected).</li>
+                </ol>
+              </div>
+            </div>
+
+            <h4 data-ar-only>أهم 3 فخاخ في مسائل <bdi dir="ltr">CRC</bdi></h4>
+            <h4 data-en-only>Top 3 CRC Exam Traps</h4>
+            <ul>
+              <li data-ar-only><strong>فخ 1 — عدد الأصفار <code>r</code> مو <code>r + 1</code>:</strong> لو المولد <code>G = 1001</code> (4 بت)، تضيف <strong>3 أصفار بس</strong> مو 4!</li>
+              <li data-en-only><strong>Trap 1 — Append <code>r</code> zeros, NOT <code>r + 1</code>:</strong> For a 4-bit generator like <code>1001</code>, append <strong>3 zeros</strong>, not 4.</li>
+              <li data-ar-only><strong>فخ 2 — استخدم <bdi dir="ltr">XOR</bdi> مو الطرح العادي:</strong> في <bdi dir="ltr">CRC</bdi> ما في استلاف (<bdi dir="ltr">Borrow</bdi>) نهائيا؛ <code>0 ⊕ 1 = 1</code> و <code>1 ⊕ 1 = 0</code>.</li>
+              <li data-en-only><strong>Trap 2 — XOR, NOT binary subtraction with borrow:</strong> There is never any borrow in Modulo-2 arithmetic; <code>0 ⊕ 1 = 1</code> and <code>1 ⊕ 1 = 0</code>.</li>
+              <li data-ar-only><strong>فخ 3 — محاذاة المولد مع أول <code>1</code> من اليسار:</strong> دايما احذف الأصفار البادئة من اليسار وطابق بداية <code>G</code> مع <strong>أول <code>1</code> على اليسار</strong>؛ وإذا بقى عدد البتات أقل من طول <code>G</code> توقف فورا وهذا هو الباقي <code>R</code>!</li>
+              <li data-en-only><strong>Trap 3 — Align divisor with leftmost <code>1</code>:</strong> Always drop leading zeros and align <code>G</code> under the <strong>leftmost <code>1</code></strong>; stop as soon as fewer than <code>r + 1</code> bits remain.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 9: 3 MCQs -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>8. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>8. Quick Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>9. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>9. Quick Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT GRADING</span>
     </div>
 

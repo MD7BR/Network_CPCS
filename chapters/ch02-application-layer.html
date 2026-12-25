@@ -85,7 +85,8 @@
     <a class="section-chip" href="#sec-p2p"><span class="num">04</span><span data-ar-only>P2P و BitTorrent</span><span data-en-only>P2P &amp; BitTorrent</span></a>
     <a class="section-chip" href="#sec-p2p-sim"><span class="num">05</span><span data-ar-only>ورشة P2P</span><span data-en-only>P2P Workbench</span></a>
     <a class="section-chip" href="#sec-traps"><span class="num">06</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
+    <a class="section-chip" href="#sec-videos"><span class="num">07</span><span data-ar-only>التمرين التفاعلي والملخص</span><span data-en-only>Interactive Lab &amp; Summary</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">08</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
   </nav>
 
   <!-- SECTION 1: E-MAIL -->
@@ -519,11 +520,160 @@
     </div>
   </section>
 
-  <!-- SECTION 7: PRACTICE MCQS -->
+  <!-- SECTION 7: INTERACTIVE LAB & WRITTEN SUMMARY -->
+  <section id="sec-videos" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>7. التمرين التفاعلي الموصى به وملخص القوانين الكامل</h2>
+      <h2 data-en-only>7. Required Interactive Exercise &amp; Full Written Summary</h2>
+      <span class="sheet-tag">DNS + HTTP DELAY · KUROSE &amp; ROSS</span>
+    </div>
+
+    <div class="video-stack">
+      <div class="video-card">
+        <div class="video-head">
+          <div>
+            <h3 class="video-title"><bdi dir="ltr">DNS and HTTP delays</bdi></h3>
+            <div class="video-meta-row">
+              <span class="video-badge">Interactive Web Exercise</span>
+              <span>Kurose &amp; Ross · Ch. 2 Sec. 2.2.1, 2.2.2, 2.4</span>
+            </div>
+          </div>
+          <div class="video-btn-row">
+            <a class="video-ext-btn" href="https://gaia.cs.umass.edu/kurose_ross/interactive/DNS_HTTP_delay.php" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>افتح تمرين DNS &amp; HTTP التفاعلي ↗</span>
+              <span data-en-only>Open DNS &amp; HTTP Interactive Exercise ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <details class="derive-box">
+          <summary>
+            <span data-ar-only>اضغط لفتح ملخص محتوى التمرين كامل (القوانين + المثال المحلول)</span>
+            <span data-en-only>Click to expand full walkthrough summary (Formulas + Worked Example)</span>
+          </summary>
+          <div class="video-summary-body">
+            <h4 data-ar-only>النموذج الرياضي العام (<bdi dir="ltr">Generalized Mathematical Model</bdi>)</h4>
+            <h4 data-en-only>Generalized Mathematical Model</h4>
+            <p data-ar-only>قبل ما تحمل صفحة الويب، جهازك أول شي يسوي استعلامات <bdi dir="ltr">DNS</bdi> بمجموع أزمنة <code>T_DNS</code>، وبعدها يفتح اتصالات <bdi dir="ltr">TCP/HTTP</bdi> بزمن <code>RTT_HTTP</code> لجلب ملف <bdi dir="ltr">HTML</bdi> الأساسي ثم <code>M</code> عنصر مدمج باستخدام حد أقصى <code>P</code> اتصال متوازي:</p>
+            <p data-en-only>Before loading a web page, the client pays the sum of DNS lookup RTTs (<code>T_DNS</code>), then fetches the base HTML file and <code>M</code> referenced objects using up to <code>P</code> parallel TCP connections:</p>
+
+            <div class="formula-sheet">
+              <div class="formula-title" data-ar-only>القوانين الخمسة لحساب زمن <bdi dir="ltr">DNS + HTTP</bdi></div>
+              <div class="formula-title" data-en-only>The 5 Core DNS + HTTP Delay Formulas</div>
+              <div class="formula-math">
+                <math display="block">
+                  <msub><mi class="term-tip" data-tip-title="T_DNS" data-tip-ar="مجموع كل أزمنة RTT المستغرقة في استعلامات DNS قبل معرفة IP سيرفر الويب." data-tip-en="Total time spent on all DNS lookups to resolve the web server IP.">T</mi><mtext>DNS</mtext></msub>
+                  <mo>=</mo>
+                  <munder><mo>∑</mo><mi>i</mi></munder>
+                  <msub><mtext class="term-tip" data-tip-title="RTT_i" data-tip-ar="زمن الذهاب والعودة لكل سيرفر DNS تم التواصل معه." data-tip-en="Round-trip time to each contacted DNS server.">RTT</mtext><mi>i</mi></msub>
+                </math>
+                <math display="block">
+                  <mtext>Q1 (Base HTML only):</mtext><mspace width="0.6em"/>
+                  <msub><mi>T</mi><mn>1</mn></msub>
+                  <mo>=</mo>
+                  <msub><mi>T</mi><mtext>DNS</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo>
+                  <msub><mtext class="term-tip" data-tip-title="RTT_HTTP" data-tip-ar="زمن الذهاب والعودة بين العميل وسيرفر الويب (1 RTT لمصافحة TCP + 1 RTT لطلب ورد HTTP)." data-tip-en="Round-trip time between client and web server (1 RTT TCP handshake + 1 RTT HTTP req/res).">RTT</mtext><mtext>HTTP</mtext></msub>
+                </math>
+                <math display="block">
+                  <mtext>Q2 (Non-Persistent Serial):</mtext><mspace width="0.6em"/>
+                  <msub><mi>T</mi><mn>2</mn></msub>
+                  <mo>=</mo>
+                  <msub><mi>T</mi><mtext>DNS</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo>
+                  <mi class="term-tip" data-tip-title="M" data-tip-ar="عدد العناصر المدمجة في الصفحة (صور، ملفات) غير ملف HTML الأساسي." data-tip-en="Number of embedded/referenced objects besides the base HTML file.">M</mi>
+                  <mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                </math>
+                <math display="block">
+                  <mtext>Q3 (Non-Persistent Parallel, max P):</mtext><mspace width="0.6em"/>
+                  <msub><mi>T</mi><mn>3</mn></msub>
+                  <mo>=</mo>
+                  <msub><mi>T</mi><mtext>DNS</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo>
+                  <mo>⌈</mo><mfrac><mi>M</mi><mi class="term-tip" data-tip-title="P" data-tip-ar="الحد الأقصى لعدد اتصالات TCP المتوازية المفتوحة بنفس الوقت." data-tip-en="Maximum number of parallel TCP connections allowed simultaneously.">P</mi></mfrac><mo>⌉</mo>
+                  <mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                </math>
+                <math display="block">
+                  <mtext>Q4 (Persistent Parallel, max P):</mtext><mspace width="0.6em"/>
+                  <msub><mi>T</mi><mn>4</mn></msub>
+                  <mo>=</mo>
+                  <msub><mi>T</mi><mtext>DNS</mtext></msub>
+                  <mo>+</mo>
+                  <mn>2</mn><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                  <mo>+</mo>
+                  <mo>⌈</mo><mfrac><mi>M</mi><mi>P</mi></mfrac><mo>⌉</mo>
+                  <mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+                </math>
+              </div>
+              <div class="symbol-key">
+                <div><code>Q5 (Fastest Order)</code> — <span data-ar-only><bdi dir="ltr">Persistent-Parallel &lt; Non-Persistent-Parallel &lt; Non-Persistent-Serial</bdi></span><span data-en-only>Persistent-Parallel &lt; Non-Persistent-Parallel &lt; Non-Persistent-Serial</span></div>
+              </div>
+            </div>
+
+            <h4 data-ar-only>مثال محلول ومتحقق منه خطوة بخطوة</h4>
+            <h4 data-en-only>Verified Worked Example</h4>
+            <p data-ar-only>افترض المعطيات: <code>RTT_0 = 3 ms</code>، <code>RTT_1 = 6 ms</code> ← إذن <code>T_DNS = 3 + 6 = 9 ms</code>، ومع <code>RTT_HTTP = 21 ms</code>، وعدد العناصر <code>M = 4</code>، وحد التوازي <code>P = 5</code>:</p>
+            <p data-en-only>Given: <code>RTT_0 = 3 ms</code>, <code>RTT_1 = 6 ms</code> → <code>T_DNS = 9 ms</code>, <code>RTT_HTTP = 21 ms</code>, <code>M = 4</code> objects, max parallel <code>P = 5</code>:</p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><span data-ar-only>السؤال</span><span data-en-only>Question</span></th>
+                    <th><span data-ar-only>التعويض</span><span data-en-only>Substitution</span></th>
+                    <th><span data-ar-only>الناتج النهائي</span><span data-en-only>Result</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Q1</strong> · <span data-ar-only>ملف HTML الأساسي بس</span><span data-en-only>Base HTML only</span></td>
+                    <td><code>9 + 2(21) = 9 + 42</code></td>
+                    <td><strong><code>51 ms</code></strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Q2</strong> · <span data-ar-only>Non-Persistent متسلسل</span><span data-en-only>Non-Persistent Serial</span></td>
+                    <td><code>9 + 2(21) + 2(4)(21) = 51 + 168</code></td>
+                    <td><strong><code>219 ms</code></strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Q3</strong> · <span data-ar-only>Non-Persistent متوازي (P=5)</span><span data-en-only>Non-Persistent Parallel (P=5)</span></td>
+                    <td><code>9 + 2(21) + 2·⌈4/5⌉(21) = 51 + 2(1)(21)</code></td>
+                    <td><strong><code>93 ms</code></strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Q4</strong> · <span data-ar-only>Persistent متوازي (P=5)</span><span data-en-only>Persistent Parallel (P=5)</span></td>
+                    <td><code>9 + 2(21) + ⌈4/5⌉(21) = 51 + 1(21)</code></td>
+                    <td><strong><code>72 ms</code></strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Q5</strong> · <span data-ar-only>الأسرع</span><span data-en-only>Fastest Mode</span></td>
+                    <td><code>72 ms &lt; 93 ms &lt; 219 ms</code></td>
+                    <td><strong><bdi dir="ltr">Persistent Parallel</bdi></strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p data-ar-only><strong>ملاحظة للتدريب:</strong> كل ما تسوي تحديث (<bdi dir="ltr">Refresh</bdi>) لصفحة التمرين التفاعلي، الموقع يولّد لك مسألة جديدة بأرقام مختلفة عشان تتدرب عليها لين تتقنها 100%.</p>
+            <p data-en-only><strong>Practice Tip:</strong> Refreshing the linked interactive page generates a brand-new randomized problem every single time so you can drill until it is second nature.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: PRACTICE MCQS -->
   <section id="sec-practice" class="sheet">
     <div class="sheet-header">
-      <h2 data-ar-only>7. اختبر فهمك السريع (3 أسئلة)</h2>
-      <h2 data-en-only>7. Quick Knowledge Check (3 MCQs)</h2>
+      <h2 data-ar-only>8. اختبر فهمك السريع (3 أسئلة)</h2>
+      <h2 data-en-only>8. Quick Knowledge Check (3 MCQs)</h2>
       <span class="sheet-tag">Instant Feedback</span>
     </div>
 

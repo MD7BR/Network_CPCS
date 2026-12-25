@@ -115,7 +115,8 @@
     <a class="section-chip" href="#sec-ipv4"><span class="num">02</span><span data-ar-only>هيدر IPv4 و CIDR</span><span data-en-only>IPv4 &amp; CIDR</span></a>
     <a class="section-chip" href="#sec-dhcp"><span class="num">03</span><span data-ar-only>DHCP و IPv6</span><span data-en-only>DHCP &amp; IPv6</span></a>
     <a class="section-chip" href="#sec-traps"><span class="num">04</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-videos"><span class="num">05</span><span data-ar-only>فيديو Subnetting والملخص</span><span data-en-only>Subnetting Video &amp; Summary</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- ==================== SECTION 1: ROUTER & LPM ==================== -->
@@ -388,10 +389,142 @@
     </div>
   </section>
 
-  <!-- ==================== SECTION 5: MCQS ==================== -->
+  <!-- ==================== SECTION 5: VIDEO WALKTHROUGH ==================== -->
+  <section class="sheet" id="sec-videos">
+    <div class="sheet-header">
+      <h2><span data-ar-only>05 · فيديو الشرح الموصى به وورقة غش الـ <bdi dir="ltr">Subnetting</bdi></span><span data-en-only>05 · Required Video Walkthrough &amp; Subnetting Cheat Sheet</span></h2>
+      <span class="sheet-tag">CIDR TABLE METHOD · 13:33</span>
+    </div>
+
+    <div class="video-stack">
+      <div class="video-card">
+        <div class="video-head">
+          <div>
+            <h3 class="video-title"><bdi dir="ltr">subnetting is simple</bdi></h3>
+            <div class="video-meta-row">
+              <span class="video-badge">YouTube</span>
+              <span>Sunny Classroom</span>
+              <span class="video-badge">13:33</span>
+            </div>
+          </div>
+          <div class="video-btn-row">
+            <a class="video-ext-btn" href="https://youtu.be/ecCuyq-Wprc" target="_blank" rel="noopener noreferrer">
+              <span data-ar-only>شاهد الفيديو على يوتيوب ↗</span>
+              <span data-en-only>Watch on YouTube ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <details class="derive-box">
+          <summary>
+            <span data-ar-only>اضغط لفتح ملخص محتوى الفيديو كامل (جدول التقسيم السريع + القوانين + الفخاخ)</span>
+            <span data-en-only>Click to expand full video content summary (Cheat Sheet Table + Formulas + Traps)</span>
+          </summary>
+          <div class="video-summary-body">
+            <h4 data-ar-only>طريقة الجدول السريع (<bdi dir="ltr">Subnetting Cheat Sheet: /24 → /32</bdi>)</h4>
+            <h4 data-en-only>The Subnetting Cheat Sheet / Table Method (/24 to /32)</h4>
+            <p data-ar-only>بدل ما تضيع وقتك في الاختبار بالتحويل للثنائي بكل سؤال، ارسم هالجدول الصغير بأول 20 ثانية: تبدأ بحجم البلوك <code>256</code> وتقسّم على 2 كل خطوة، والقناع للأوكتت الأخير يساوي دايما <code>256 − Block Size</code>:</p>
+            <p data-en-only>Draw this compact table at the top of your exam paper: start at Block Size <code>256</code> and halve each step; the last-octet mask is always <code>256 − Block Size</code>:</p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><bdi dir="ltr">CIDR</bdi></th>
+                    <th><code>/24</code></th>
+                    <th><code>/25</code></th>
+                    <th><code>/26</code></th>
+                    <th><code>/27</code></th>
+                    <th><code>/28</code></th>
+                    <th><code>/29</code></th>
+                    <th><code>/30</code></th>
+                    <th><code>/31</code></th>
+                    <th><code>/32</code></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><span data-ar-only>حجم البلوك (<bdi dir="ltr">Block Size / Total IPs</bdi>)</span><span data-en-only>Block Size (Total IPs)</span></strong></td>
+                    <td><code>256</code></td>
+                    <td><code>128</code></td>
+                    <td><code>64</code></td>
+                    <td><code>32</code></td>
+                    <td><code>16</code></td>
+                    <td><code>8</code></td>
+                    <td><code>4</code></td>
+                    <td><code>2</code></td>
+                    <td><code>1</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong><span data-ar-only>قناع الأوكتت الأخير (<bdi dir="ltr">Last-Octet Mask</bdi>)</span><span data-en-only>Last-Octet Mask</span></strong></td>
+                    <td><code>0</code></td>
+                    <td><code>128</code></td>
+                    <td><code>192</code></td>
+                    <td><code>224</code></td>
+                    <td><code>240</code></td>
+                    <td><code>248</code></td>
+                    <td><code>252</code></td>
+                    <td><code>254</code></td>
+                    <td><code>255</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong><span data-ar-only>الأجهزة الصالحة (<bdi dir="ltr">Usable Hosts</bdi>)</span><span data-en-only>Usable Hosts</span></strong></td>
+                    <td><code>254</code></td>
+                    <td><code>126</code></td>
+                    <td><code>62</code></td>
+                    <td><code>30</code></td>
+                    <td><code>14</code></td>
+                    <td><code>6</code></td>
+                    <td><code>2</code></td>
+                    <td><code>0</code></td>
+                    <td><code>0</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="formula-sheet">
+              <div class="formula-title" data-ar-only>قوانين <bdi dir="ltr">Subnetting</bdi> الأساسية</div>
+              <div class="formula-title" data-en-only>Exact Subnetting Formulas</div>
+              <div class="formula-math">
+                <math display="block">
+                  <msub><mi>N</mi><mtext>subnets</mtext></msub>
+                  <mo>=</mo>
+                  <msup><mn>2</mn><mi class="term-tip" data-tip-title="s (Borrowed Bits)" data-tip-ar="عدد البتات المستعارة من جزء الأجهزة لتكوين شبكات فرعية جديدة." data-tip-en="Number of bits borrowed from the host portion to create subnets.">s</mi></msup>
+                </math>
+                <math display="block">
+                  <msub><mi>N</mi><mtext>total IPs</mtext></msub>
+                  <mo>=</mo>
+                  <msup><mn>2</mn><mi class="term-tip" data-tip-title="h (Host Bits)" data-tip-ar="عدد بتات الأجهزة المتبقية: h = 32 - CIDR." data-tip-en="Remaining host bits: h = 32 - CIDR.">h</mi></msup>
+                </math>
+                <math display="block">
+                  <msub><mi>N</mi><mtext>usable hosts</mtext></msub>
+                  <mo>=</mo>
+                  <msup><mn>2</mn><mi>h</mi></msup><mo>−</mo><mn>2</mn>
+                </math>
+              </div>
+            </div>
+
+            <h4 data-ar-only>أهم 3 فخاخ في اختبارات الـ <bdi dir="ltr">Subnetting</bdi></h4>
+            <h4 data-en-only>Top 3 Subnetting Exam Traps</h4>
+            <ul>
+              <li data-ar-only><strong>فخ 1 — إجمالي العناوين مقابل الأجهزة الصالحة:</strong> دايما فرق بين السؤال عن <strong><bdi dir="ltr">Total IPs</bdi></strong> (<code>2^h</code>) والسؤال عن <strong><bdi dir="ltr">Usable Hosts</bdi></strong> (<code>2^h − 2</code>، بعد طرح عنوان الشبكة وعنوان البث <bdi dir="ltr">Broadcast</bdi>).</li>
+              <li data-en-only><strong>Trap 1 — Total vs Usable:</strong> Never confuse total addresses (<code>2^h</code>) with usable host addresses (<code>2^h − 2</code>, excluding Network ID and Broadcast).</li>
+              <li data-ar-only><strong>فخ 2 — أول وآخر عنوان صالح:</strong> دايما <code>First Usable = Network ID + 1</code>، و <code>Last Usable = Broadcast − 1</code> (وعنوان البث هو عنوان الشبكة التالية ناقص 1).</li>
+              <li data-en-only><strong>Trap 2 — First &amp; Last Usable:</strong> Always <code>First = Network ID + 1</code> and <code>Last = Broadcast − 1</code> (where Broadcast = Next Subnet − 1).</li>
+              <li data-ar-only><strong>فخ 3 — الأوكتت المهم في <code>/16</code> إلى <code>/23</code>:</strong> لو البادئة بين <code>/16</code> و <code>/23</code>، الشغل وحجم البلوك يصير في <strong>الأوكتت الثالث (<bdi dir="ltr">3rd Octet</bdi>)</strong> مو الرابع! والأوكتت الرابع يمشي كامل من <code>0</code> إلى <code>255</code>.</li>
+              <li data-en-only><strong>Trap 3 — Interesting 3rd Octet (<code>/16</code>–<code>/23</code>):</strong> For prefixes between <code>/16</code> and <code>/23</code>, the block size steps in the <strong>3rd octet</strong> (not the 4th), while the 4th octet spans <code>0</code>–<code>255</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: MCQS ==================== -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>05 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>05 · Quick Self-Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>06 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>06 · Quick Self-Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT FEEDBACK</span>
     </div>
 
