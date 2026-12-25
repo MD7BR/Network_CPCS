@@ -334,36 +334,105 @@
     };
   }
 
+  function buildP2pPaper(step) {
+    const v = p2pValues();
+    const sumUp = p2p.us + p2p.N * p2p.ui;
+    const scenarioAr = `<strong>السيناريو:</strong> سيرفر يبي يوزع ملف حجمه <code>F = ${p2p.F_mb} Mb</code> على <code>N = ${p2p.N}</code> أجهزة. سرعة رفع السيرفر <code>u_s = ${p2p.us} Mbps</code>، أبطأ سرعة تحميل عند الأجهزة <code>d_min = ${p2p.dmin} Mbps</code>، وسرعة رفع كل جهاز <code>u_i = ${p2p.ui} Mbps</code>. احسب أقل زمن توزيع بـ Client-Server ثم بـ P2P.`;
+    const scenarioEn = `<strong>Scenario:</strong> A server distributes a file of size <code>F = ${p2p.F_mb} Mb</code> to <code>N = ${p2p.N}</code> peers. Server upload rate <code>u_s = ${p2p.us} Mbps</code>, slowest peer download rate <code>d_min = ${p2p.dmin} Mbps</code>, and each peer upload rate <code>u_i = ${p2p.ui} Mbps</code>. Compute minimum distribution time for Client-Server vs P2P.`;
+    let blocks = [`<div style="padding:10px 12px; border-radius:6px; background:rgba(234,231,224,0.05); border-inline-start:3px solid var(--accent-bright); margin-block-end:12px; font-size:0.9rem; direction:${isEn() ? 'ltr' : 'rtl'}; text-align:start;">${T(scenarioAr, scenarioEn)}</div>`];
+
+    if (step >= 1) {
+      blocks.push(`
+        <div style="padding:10px 0; border-block-end:1px dashed var(--paper-line);">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--l3-bright); margin-block-end:6px;">1) Client-Server — Formula → Substitution → Result</div>
+          <math display="block">
+            <msub><mi>D</mi><mtext>cs</mtext></msub>
+            <mo>≥</mo>
+            <mo>max</mo><mo>(</mo>
+              <mfrac><mrow><mi>N</mi><mo>⋅</mo><mi>F</mi></mrow><msub><mi>u</mi><mi>s</mi></msub></mfrac>
+              <mo>,</mo>
+              <mfrac><mi>F</mi><msub><mi>d</mi><mtext>min</mtext></msub></mfrac>
+            <mo>)</mo>
+            <mo>=</mo>
+            <mo>max</mo><mo>(</mo>
+              <mfrac><mrow><mn>${p2p.N}</mn><mo>×</mo><mn>${p2p.F_mb}</mn></mrow><mn>${p2p.us}</mn></mfrac>
+              <mo>,</mo>
+              <mfrac><mn>${p2p.F_mb}</mn><mn>${p2p.dmin}</mn></mfrac>
+            <mo>)</mo>
+            <mo>=</mo>
+            <mo>max</mo><mo>(</mo><mn>${v.nf_us}</mn><mo>,</mo><mn>${v.f_dmin}</mn><mo>)</mo>
+            <mo>=</mo>
+            <mn style="color:var(--l3-bright);font-weight:700;">${v.dcs}</mn><mtext>&nbsp;s</mtext>
+          </math>
+        </div>`);
+    }
+    if (step >= 2) {
+      blocks.push(`
+        <div style="padding:10px 0;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--ok-bright); margin-block-end:6px;">2) P2P — Formula → Substitution → Result</div>
+          <math display="block">
+            <msub><mi>D</mi><mtext>P2P</mtext></msub>
+            <mo>≥</mo>
+            <mo>max</mo><mo>(</mo>
+              <mfrac><mi>F</mi><msub><mi>u</mi><mi>s</mi></msub></mfrac>
+              <mo>,</mo>
+              <mfrac><mi>F</mi><msub><mi>d</mi><mtext>min</mtext></msub></mfrac>
+              <mo>,</mo>
+              <mfrac><mrow><mi>N</mi><mo>⋅</mo><mi>F</mi></mrow><mrow><msub><mi>u</mi><mi>s</mi></msub><mo>+</mo><mo>∑</mo><msub><mi>u</mi><mi>i</mi></msub></mrow></mfrac>
+            <mo>)</mo>
+          </math>
+          <math display="block" style="margin-top:8px;">
+            <mo>=</mo>
+            <mo>max</mo><mo>(</mo>
+              <mfrac><mn>${p2p.F_mb}</mn><mn>${p2p.us}</mn></mfrac>
+              <mo>,</mo>
+              <mfrac><mn>${p2p.F_mb}</mn><mn>${p2p.dmin}</mn></mfrac>
+              <mo>,</mo>
+              <mfrac><mrow><mn>${p2p.N}</mn><mo>×</mo><mn>${p2p.F_mb}</mn></mrow><mrow><mn>${p2p.us}</mn><mo>+</mo><mn>${p2p.N}</mn><mo>×</mo><mn>${p2p.ui}</mn></mrow></mfrac>
+            <mo>)</mo>
+            <mo>=</mo>
+            <mo>max</mo><mo>(</mo><mn>${v.f_us}</mn><mo>,</mo><mn>${v.f_dmin}</mn><mo>,</mo><mfrac><mn>${p2p.N * p2p.F_mb}</mn><mn>${sumUp}</mn></mfrac><mo>)</mo>
+            <mo>=</mo>
+            <mn style="color:var(--ok-bright);font-weight:700;">${v.dp2p}</mn><mtext>&nbsp;s</mtext>
+          </math>
+        </div>`);
+    }
+    return `<div class="exam-paper">${blocks.join('')}</div>`;
+  }
+
   function renderP2p() {
     const paramsEl = document.getElementById('p2p-params');
+    const vp = document.getElementById('p2p-viewport');
     const status = document.getElementById('p2p-status');
     const v = p2pValues();
     document.getElementById('p2p-demo-ctrls').hidden = p2p.mode !== 'demo';
     document.getElementById('p2p-diy-ctrls').hidden = p2p.mode !== 'diy';
     status.className = 'stage-status';
 
-    paramsEl.textContent = `N = ${p2p.N} peers · F = ${p2p.F_mb} Mb · u_s = ${p2p.us} Mbps · d_min = ${p2p.dmin} Mbps · u_i = ${p2p.ui} Mbps (each)`;
+    paramsEl.textContent = `N = ${p2p.N} peers · F = ${p2p.F_mb} Mb · u_s = ${p2p.us} Mbps · d_min = ${p2p.dmin} Mbps · u_i = ${p2p.ui} Mbps`;
 
     if (p2p.mode === 'diy') {
+      if (vp) vp.innerHTML = buildP2pPaper(0);
       status.textContent = T(
-        'احسب D_cs و D_P2P بالثواني من المعطيات فوق واكتبهم تحت، ثم اضغط تحقق.',
-        'Compute D_cs and D_P2P in seconds from the values above, enter them below, and click Check Answer.'
+        'عوّض المعطيات اللي بالسيناريو فوق في قانوني D_cs و D_P2P واكتب الناتج بالثواني تحت.',
+        'Plug the scenario values above into the D_cs and D_P2P formulas, enter your answers in seconds, and click Check.'
       );
       return;
     }
 
+    if (vp) vp.innerHTML = buildP2pPaper(p2p.step);
     if (p2p.step === 0) {
-      status.textContent = T('اضغط "الخطوة التالية" عشان نحسب D_cs ثم D_P2P ونقارن بينهم.', 'Click "Next Step" to compute D_cs, then D_P2P, and compare them.');
+      status.textContent = T('اضغط «الخطوة التالية» لعرض القانون وتعويض الأرقام خطوة بخطوة.', 'Click "Next Step" to reveal the formula, exact substitution, and evaluated result.');
     } else if (p2p.step === 1) {
       status.textContent = T(
-        `الخطوة 1 (Client-Server): D_cs = max(N·F/u_s, F/d_min) = max(${v.nf_us}, ${v.f_dmin}) = ${v.dcs} s.`,
-        `Step 1 (Client-Server): D_cs = max(N·F/u_s, F/d_min) = max(${v.nf_us}, ${v.f_dmin}) = ${v.dcs} s.`
+        `الخطوة 1 (Client-Server): عوّضنا بالقانون وطلع D_cs = ${v.dcs} ثانية. اضغط التالي لنقارن مع P2P.`,
+        `Step 1 (Client-Server): Substituted values give D_cs = ${v.dcs} s. Click Next for P2P.`
       );
     } else {
       status.classList.add('ok');
       status.textContent = T(
-        `الخطوة 2 (P2P): D_P2P = max(F/u_s, F/d_min, N·F/(u_s+N·u_i)) = max(${v.f_us}, ${v.f_dmin}, ${v.nf_sum}) = ${v.dp2p} s (أسرع من ${v.dcs} s!).`,
-        `Step 2 (P2P): D_P2P = max(F/u_s, F/d_min, N·F/(u_s+N·u_i)) = max(${v.f_us}, ${v.f_dmin}, ${v.nf_sum}) = ${v.dp2p} s (vs ${v.dcs} s!).`
+        `تم! P2P خلّص في ${v.dp2p} ثانية مقارنة بـ ${v.dcs} ثانية في Client-Server لأن كل جهاز ساعد بالرفع.`,
+        `Done! P2P finishes in ${v.dp2p} s vs ${v.dcs} s for Client-Server because peers contribute upload bandwidth.`
       );
     }
   }
@@ -448,11 +517,11 @@
     });
   });
 
-  /* ==================== SIM 3: PEN-AND-PAPER DNS + HTTP DELAY WORKBENCH ==================== */
+  /* ==================== SIM 3: MATHML FORMULA WALKTHROUGH — DNS + HTTP DELAYS ==================== */
   let hd = {
-    dnsRtts: [3, 6],
-    rttHttp: 21,
-    M: 4,
+    dnsRtts: [4, 49, 12, 32],
+    rttHttp: 40,
+    M: 10,
     P: 5,
     mode: 'demo',
     step: 0,
@@ -471,28 +540,73 @@
 
   function buildHdPaper(limitStep) {
     const v = hdCalc();
-    const dnsExpr = hd.dnsRtts.join(' + ');
-    let rows = [];
-    rows.push(`<div style="color:var(--ink-muted); font-size:0.84rem; margin-block-end:8px;">Given: DNS RTTs = [${hd.dnsRtts.join(', ')}] ms · RTT_HTTP = ${hd.rttHttp} ms · M = ${hd.M} objects · P = ${hd.P} parallel</div>`);
+    const k = hd.dnsRtts.length;
+    const dnsSumMath = hd.dnsRtts.map(n => `<mn>${n}</mn>`).join('<mo>+</mo>');
+    const scenAr = `<strong>السيناريو:</strong> ضغطت على رابط صفحة ويب، والـ IP مو محفوظ بالكاش. تم التواصل مع <strong>${k}</strong> سيرفرات DNS بأزمنة <code>${hd.dnsRtts.join(', ')} ms</code> بالترتيب. زمن الذهاب والعودة لسيرفر الويب <code>RTT_HTTP = ${hd.rttHttp} ms</code>، والصفحة فيها ملف HTML أساسي يطلب <code>M = ${hd.M}</code> عناصر صغيرة، بحد أقصى <code>P = ${hd.P}</code> اتصالات TCP متوازية (بإهمال زمن الإرسال).`;
+    const scenEn = `<strong>Scenario:</strong> You click a link (IP not cached). <strong>${k}</strong> DNS servers are visited with RTTs of <code>${hd.dnsRtts.join(', ')} ms</code>. The RTT to the web server is <code>RTT_HTTP = ${hd.rttHttp} ms</code>. The base HTML references <code>M = ${hd.M}</code> tiny objects on the same server, with max <code>P = ${hd.P}</code> parallel TCP connections (neglect transmission time).`;
+
+    let rows = [`<div style="padding:10px 12px; border-radius:6px; background:rgba(234,231,224,0.05); border-inline-start:3px solid var(--accent-bright); margin-block-end:12px; font-size:0.9rem; direction:${isEn() ? 'ltr' : 'rtl'}; text-align:start;">${T(scenAr, scenEn)}</div>`];
+
     if (limitStep >= 1) {
-      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 1 · T_DNS:</strong> ${dnsExpr} = <strong style="color:var(--accent-bright);">${v.tDns} ms</strong></div>`);
+      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-bright); margin-block-end:4px;">Step 1 · Total DNS Lookup Time (T_DNS)</div>
+        <math display="block">
+          <msub><mi>T</mi><mtext>DNS</mtext></msub>
+          <mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mtext>RTT</mtext><mi>i</mi></msub>
+          <mo>=</mo>${dnsSumMath}
+          <mo>=</mo><mn style="color:var(--accent-bright);font-weight:700;">${v.tDns}</mn><mtext>&nbsp;ms</mtext>
+        </math>
+      </div>`);
     }
     if (limitStep >= 2) {
-      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 2 · Q1 (Base HTML only):</strong> T_DNS + 2·RTT_HTTP = ${v.tDns} + 2(${hd.rttHttp}) = ${v.tDns} + ${2 * hd.rttHttp} = <strong style="color:var(--ok-bright);">${v.q1} ms</strong></div>`);
+      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--ok-bright); margin-block-end:4px;">Step 2 · Q1 — Base HTML Object Only</div>
+        <math display="block">
+          <msub><mi>T</mi><mn>1</mn></msub>
+          <mo>=</mo><msub><mi>T</mi><mtext>DNS</mtext></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+          <mo>=</mo><mn>${v.tDns}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn>${v.tDns}</mn><mo>+</mo><mn>${2 * hd.rttHttp}</mn>
+          <mo>=</mo><mn style="color:var(--ok-bright);font-weight:700;">${v.q1}</mn><mtext>&nbsp;ms</mtext>
+        </math>
+      </div>`);
     }
     if (limitStep >= 3) {
-      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 3 · Q2 (Non-Persistent Serial):</strong> ${v.q1} + 2·(${hd.M})·(${hd.rttHttp}) = ${v.q1} + ${2 * hd.M * hd.rttHttp} = <strong style="color:var(--l3-bright);">${v.q2} ms</strong></div>`);
+      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--l3-bright); margin-block-end:4px;">Step 3 · Q2 — Non-Persistent HTTP (Serial, No Parallel)</div>
+        <math display="block">
+          <msub><mi>T</mi><mn>2</mn></msub>
+          <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><mi>M</mi><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${hd.M}</mn><mo>)</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>${2 * hd.M * hd.rttHttp}</mn>
+          <mo>=</mo><mn style="color:var(--l3-bright);font-weight:700;">${v.q2}</mn><mtext>&nbsp;ms</mtext>
+        </math>
+      </div>`);
     }
     if (limitStep >= 4) {
-      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 4 · Q3 (Non-Persistent Parallel, max P=${hd.P}):</strong> Rounds = ⌈${hd.M}/${hd.P}⌉ = <strong>${v.rounds}</strong> → ${v.q1} + 2(${v.rounds})(${hd.rttHttp}) = ${v.q1} + ${2 * v.rounds * hd.rttHttp} = <strong style="color:var(--accent-bright);">${v.q3} ms</strong></div>`);
+      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-bright); margin-block-end:4px;">Step 4 · Q3 — Non-Persistent HTTP (Max P=${hd.P} Parallel TCP)</div>
+        <math display="block">
+          <msub><mi>T</mi><mn>3</mn></msub>
+          <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><mo>⌈</mo><mfrac><mi>M</mi><mi>P</mi></mfrac><mo>⌉</mo><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>⋅</mo><mo>⌈</mo><mfrac><mn>${hd.M}</mn><mn>${hd.P}</mn></mfrac><mo>⌉</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${v.rounds}</mn><mo>)</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn style="color:var(--accent-bright);font-weight:700;">${v.q3}</mn><mtext>&nbsp;ms</mtext>
+        </math>
+      </div>`);
     }
     if (limitStep >= 5) {
-      rows.push(`<div style="padding:6px 0;"><strong>Step 5 · Q4 (Persistent Parallel, max P=${hd.P}):</strong> ${v.q1} + (${v.rounds})(${hd.rttHttp}) = ${v.q1} + ${v.rounds * hd.rttHttp} = <strong style="color:var(--ok-bright);">${v.q4} ms</strong> &nbsp;·&nbsp; <span style="color:var(--ok-bright);">Fastest: Persistent-Parallel</span></div>`);
+      rows.push(`<div style="padding:8px 0;">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--ok-bright); margin-block-end:4px;">Step 5 · Q4 — Persistent HTTP (Max P=${hd.P} Parallel TCP) &amp; Q5 Fastest</div>
+        <math display="block">
+          <msub><mi>T</mi><mn>4</mn></msub>
+          <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mo>⌈</mo><mfrac><mi>M</mi><mi>P</mi></mfrac><mo>⌉</mo><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mo>⌈</mo><mfrac><mn>${hd.M}</mn><mn>${hd.P}</mn></mfrac><mo>⌉</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>${v.rounds}</mn><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
+          <mo>=</mo><mn style="color:var(--ok-bright);font-weight:700;">${v.q4}</mn><mtext>&nbsp;ms</mtext>
+        </math>
+      </div>`);
     }
-    if (limitStep === 0) {
-      rows.push(`<div style="color:var(--ink-muted); padding:8px 0;">${T('اضغط «الخطوة التالية» لكتابة كل خطوة على ورقة الحل بالترتيب.', 'Click "Next Step" to write each calculation line on the exam worksheet.')}</div>`);
-    }
-    return `<div class="exam-paper" style="font-family:var(--font-mono); font-size:0.9rem; line-height:1.7;">${rows.join('')}</div>`;
+    return `<div class="exam-paper">${rows.join('')}</div>`;
   }
 
   function renderHd() {

@@ -118,6 +118,7 @@ html[data-theme="paper"] .section-chip:hover {
 html[data-theme="paper"] .section-chip .num { color: var(--accent); }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; font-size: 16px; }
 
 body {
