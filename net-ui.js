@@ -51,7 +51,20 @@
 
   const curPath = window.location.pathname;
   const chMatch = curPath.match(/ch0[1-8]/);
+  const inSub = curPath.includes('/chapters/');
+  const logoSrc = (inSub ? '../' : '') + 'assets/logo-mark.jpg';
   document.documentElement.setAttribute('data-chapter', chMatch ? chMatch[0] : (curPath.includes('exam-simulator') ? 'exam' : 'index'));
+
+  // Inject bespoke concrete-and-copper emblem into topbar brand mark + browser favicon
+  const bm = document.querySelector('.brand-mark');
+  if (bm) bm.innerHTML = `<img src="${logoSrc}" alt="Protocol Field Guide emblem" />`;
+  if (!document.querySelector('link[rel="icon"]')) {
+    const ico = document.createElement('link');
+    ico.rel = 'icon';
+    ico.type = 'image/jpeg';
+    ico.href = logoSrc;
+    document.head.appendChild(ico);
+  }
 
   /* ==================== 1. 3-WAY LANGUAGE & AL-ZUBDA SWITCHER ==================== */
   const langSwitch = document.querySelector('.lang-switch');

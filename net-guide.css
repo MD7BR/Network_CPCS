@@ -178,18 +178,21 @@ html[data-lang="ar"] [data-en-only] { display: none !important; }
   color: var(--chalk-primary);
 }
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border-radius: 6px;
-  border: 1.5px solid var(--accent-bright);
+  border: 1px solid var(--navy-line);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   color: var(--accent-bright);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 700;
+  flex-shrink: 0;
 }
+.brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .topbar-links {
   display: flex;
   flex-wrap: wrap;
