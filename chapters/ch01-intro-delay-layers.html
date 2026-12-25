@@ -104,7 +104,8 @@
     <a class="section-chip" href="#sec-queue-thru"><span class="num">03</span><span data-ar-only>الازدحام والإنتاجية</span><span data-en-only>Queueing &amp; Throughput</span></a>
     <a class="section-chip" href="#sec-encap-sim"><span class="num">04</span><span data-ar-only>الطبقات والتغليف</span><span data-en-only>5 Layers &amp; Encapsulation</span></a>
     <a class="section-chip" href="#sec-security"><span class="num">05</span><span data-ar-only>أمن الشبكات</span><span data-en-only>Network Security</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">06</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
   </nav>
 
   <!-- SECTION 1: 4 DELAY SOURCES -->
@@ -432,11 +433,153 @@
     </div>
   </section>
 
-  <!-- SECTION 6: PRACTICE MCQS -->
+  <!-- SECTION 6: SINGLE-SLIDE TRAPS & COMPLETE SLIDE FOOTNOTES -->
+  <section id="sec-traps" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</h2>
+      <h2 data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</h2>
+      <span class="sheet-tag">HIGH-YIELD · FULL SLIDE COVERAGE</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>ليش هذا القسم مهم؟</h3>
+      <h3 data-en-only>Why This Section Matters</h3>
+      <p data-ar-only>كثير من أسئلة الاختبار تجي من معلومة موجودة في شريحة وحدة بس! هنا جمعنا كل حواشي الفصل الأول: شدة الترافيك، جدول المسار متعدد الوصلات، تحويل الوحدات في الإنتاجية، <bdi dir="ltr">HFC</bdi> مقابل <bdi dir="ltr">DSL</bdi>، تبديل الدوائر مقابل الحزم، هيكل الإنترنت، <bdi dir="ltr">traceroute</bdi>، والفرق بين <bdi dir="ltr">OSI</bdi> و <bdi dir="ltr">TCP/IP</bdi>.</p>
+      <p data-en-only>Many exam questions target facts that appear on a single slide. Every Ch 01 footnote is locked down here: traffic intensity regimes, multi-link store-and-forward, unit conversions, HFC vs DSL, circuit vs packet switching, Internet peering/IXP, traceroute, and OSI vs TCP/IP layers.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>قوانين شدة الترافيك، وقت نقل الملف، وسعة تبديل الدوائر</div>
+      <div class="formula-title" data-en-only>Traffic Intensity, File Transfer Time &amp; Circuit-Switching Capacity</div>
+      <div class="formula-math">
+        <math display="block">
+          <mtext>Traffic Intensity</mtext>
+          <mo>=</mo>
+          <mfrac>
+            <mrow>
+              <mi class="term-tip" data-tip-title="L (bits)" data-tip-ar="طول الحزمة الواحدة بالبتات." data-tip-en="Packet length in bits.">L</mi>
+              <mo>⋅</mo>
+              <mi class="term-tip" data-tip-title="a (pkts/s)" data-tip-ar="متوسط معدل وصول الحزم (حزمة في الثانية)." data-tip-en="Average packet arrival rate (packets/sec).">a</mi>
+            </mrow>
+            <mi class="term-tip" data-tip-title="R (bps)" data-tip-ar="سرعة إرسال الرابط بالبت في الثانية." data-tip-en="Link transmission rate in bps.">R</mi>
+          </mfrac>
+        </math>
+        <math display="block">
+          <msub><mi>T</mi><mtext>file</mtext></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mi class="term-tip" data-tip-title="F (bits)" data-tip-ar="حجم الملف بالبتات. انتبه: 1 MB = 10^6 bytes = 8×10^6 bits." data-tip-en="File size in bits. Watch unit trap: 1 MB = 10^6 B = 8×10^6 bits.">F</mi>
+            <mrow><mo>min</mo><mo>(</mo><msub><mi>R</mi><mi>s</mi></msub><mo>,</mo><msub><mi>R</mi><mi>c</mi></msub><mo>,</mo><mfrac><mi>R</mi><mi>N</mi></mfrac><mo>)</mo></mrow>
+          </mfrac>
+        </math>
+        <math display="block">
+          <msub><mi>N</mi><mtext>circuit, max</mtext></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mi class="term-tip" data-tip-title="R" data-tip-ar="السعة الكلية للخط (مثل 1 Gbps)." data-tip-en="Total link bandwidth (e.g., 1 Gbps).">R</mi>
+            <msub><mi class="term-tip" data-tip-title="r_user" data-tip-ar="السرعة المحجوزة لكل مستخدم (مثل 100 Mbps)." data-tip-en="Dedicated rate per user (e.g., 100 Mbps).">r</mi><mtext>user</mtext></msub>
+          </mfrac>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>La/R ≈ 0</code> — <span data-ar-only>تأخير الطابور صغير جدا</span><span data-en-only>Small queueing delay</span></div>
+        <div><code>La/R → 1</code> — <span data-ar-only>تأخير الطابور يكبر بسرعة هائلة</span><span data-en-only>Queueing delay grows very large</span></div>
+        <div><code>La/R &gt; 1</code> — <span data-ar-only>تأخير لا نهائي وفقدان حزم</span><span data-en-only>Infinite average delay &amp; loss</span></div>
+        <div><code>1 MB</code> — <span data-ar-only>في الشبكات = <code>10⁶ B = 8×10⁶ bits</code></span><span data-en-only>In networking = <code>10⁶ B = 8×10⁶ bits</code></span></div>
+      </div>
+    </div>
+
+    <div class="sub-card" style="margin-block: 14px;">
+      <h3 data-ar-only>مثال تطبيقي: مسار متعدد الوصلات <bdi dir="ltr">Store-and-Forward (A → R1 → R2 → B)</bdi></h3>
+      <h3 data-en-only>Worked Table: Multi-Link Store-and-Forward (A → R1 → R2 → B)</h3>
+      <p data-ar-only>حزمة حجمها <code>L = 10,000 bits</code> وسرعة الانتشار <code>s = 2×10⁸ m/s</code> (بافتراض <code>d_proc = d_queue = 0</code>). لأن كل راوتر يستلم الحزمة كاملة قبل ما يرسلها، نجمع <code>d_trans + d_prop</code> لكل وصلة:</p>
+      <p data-en-only>Packet <code>L = 10,000 bits</code>, propagation speed <code>s = 2×10⁸ m/s</code> (assuming <code>d_proc = d_queue = 0</code>). Under store-and-forward, each router receives the entire packet before forwarding, so sum <code>d_trans + d_prop</code> per hop:</p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-ar-only>الوصلة (Hop)</th><th data-en-only>Hop</th>
+            <th><code>R</code></th>
+            <th><code>d</code></th>
+            <th><code>d_trans = L/R</code></th>
+            <th><code>d_prop = d/s</code></th>
+            <th data-ar-only>مجموع الوصلة</th><th data-en-only>Hop Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>A → R1</code></td><td><code>10 Mbps</code></td><td><code>200 km</code></td><td><code>1.0 ms</code></td><td><code>1.0 ms</code></td><td><code>2.0 ms</code></td></tr>
+          <tr><td><code>R1 → R2</code></td><td><code>2 Mbps</code></td><td><code>1,000 km</code></td><td><code>5.0 ms</code></td><td><code>5.0 ms</code></td><td><code>10.0 ms</code></td></tr>
+          <tr><td><code>R2 → B</code></td><td><code>100 Mbps</code></td><td><code>400 km</code></td><td><code>0.1 ms</code></td><td><code>2.0 ms</code></td><td><code>2.1 ms</code></td></tr>
+          <tr><td><strong data-ar-only>الإجمالي (End-to-End)</strong><strong data-en-only>End-to-End Total</strong></td><td colspan="4" data-ar-only>مجموع كل الوصلات (لو كانت <code>N</code> وصلة متطابقة بدون انتشار تصير <code>N·L/R</code>)</td><td colspan="4" data-en-only>Sum across all hops (for <code>N</code> identical links with 0 prop: <code>N·L/R</code>)</td><td><strong><code>14.1 ms</code></strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>شبكات الوصول (<bdi dir="ltr">HFC</bdi> مقابل <bdi dir="ltr">DSL</bdi>) والوسائط الفيزيائية</h3>
+        <h3 data-en-only>Access Networks (HFC vs DSL) &amp; Physical Media</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">HFC Cable</bdi>:</strong> وسط <strong>مشترك (<bdi dir="ltr">Shared</bdi>)</strong> بين البيوت لين <bdi dir="ltr">Cable Headend</bdi> (سرعة التحميل أعلى من الرفع — <bdi dir="ltr">Asymmetric</bdi>).</li>
+          <li data-en-only><strong>HFC Cable:</strong> <strong>shared</strong> access medium from homes to the cable headend; asymmetric (downstream &gt; upstream).</li>
+          <li data-ar-only><strong><bdi dir="ltr">DSL</bdi>:</strong> خط هاتف <strong>مخصص (<bdi dir="ltr">Dedicated</bdi>)</strong> لكل بيت لين الـ <strong><bdi dir="ltr">DSLAM</bdi></strong> في السنترال (الصوت والبيانات على ترددات مختلفة).</li>
+          <li data-en-only><strong>DSL:</strong> <strong>dedicated</strong> existing telephone line to the central office <strong>DSLAM</strong> (voice &amp; data on different frequencies).</li>
+          <li data-ar-only><strong>وسائط موجّهة (<bdi dir="ltr">Guided</bdi>):</strong> <bdi dir="ltr">Twisted Pair</bdi> (نحاس مجدول)، <bdi dir="ltr">Coaxial</bdi> (نحاس متحد المركز، <bdi dir="ltr">Broadband</bdi> ثنائي الاتجاه)، <bdi dir="ltr">Fiber Optic</bdi> (نبضات ضوء، سرعة عالية ومناعة ضد التشويش الكهرومغناطيسي).</li>
+          <li data-en-only><strong>Guided Media:</strong> Twisted Pair (copper), Coax (concentric copper, broadband bidirectional), Fiber Optic (light pulses, low error, immune to EM noise).</li>
+          <li data-ar-only><strong>وسائط غير موجّهة (<bdi dir="ltr">Wireless Radio</bdi>):</strong> بث مشترك، <strong>نصف مزدوج (<bdi dir="ltr">Half-Duplex</bdi>)</strong>، ويتأثر بالانعكاس والعوائق وتداخل المسارات المتعددة (<strong><bdi dir="ltr">Multipath</bdi></strong>).</li>
+          <li data-en-only><strong>Wireless Radio:</strong> broadcast, <strong>half-duplex</strong>, affected by reflection, obstruction, and <strong>multipath</strong> interference.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>تبديل الدوائر (<bdi dir="ltr">Circuit</bdi>) مقابل تبديل الحزم (<bdi dir="ltr">Packet</bdi>)</h3>
+        <h3 data-en-only>Circuit Switching vs Packet Switching (FDM &amp; TDM)</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Circuit Switching</bdi>:</strong> حجز موارد مخصصة طول المكالمة بدون مشاركة (أداء مضمون، لكن السعة تضيع وقت الصمت). أقصى عدد مستخدمين = <code>R / r_user</code>.</li>
+          <li data-en-only><strong>Circuit Switching:</strong> dedicated end-to-end resources (guaranteed rate, idle time wasted). Max users = <code>R / r_user</code>.</li>
+          <li data-ar-only><strong><bdi dir="ltr">FDM</bdi> مقابل <bdi dir="ltr">TDM</bdi>:</strong> في <bdi dir="ltr">FDM</bdi> كل مستخدم ياخذ نطاق ترددي لحاله طول الوقت؛ في <bdi dir="ltr">TDM</bdi> كل مستخدم ياخذ شريحة زمنية دورية بكامل التردد.</li>
+          <li data-en-only><strong>FDM vs TDM:</strong> FDM gives each call its own narrow frequency band continuously; TDM gives periodic time slots at full bandwidth.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Packet Switching</bdi>:</strong> تجميع إحصائي (<bdi dir="ltr">Statistical Multiplexing</bdi>) ممتاز للبيانات المتقطعة (<bdi dir="ltr">Bursty</bdi>) ويخدم مستخدمين أكثر بكثير بدون إعداد مكالمة.</li>
+          <li data-en-only><strong>Packet Switching:</strong> statistical multiplexing excels for bursty traffic—supports far more users with no call setup.</li>
+          <li data-ar-only><strong>عيب تبديل الحزم:</strong> ممكن يصير ازدحام شديد يسبب تأخير متغير وفقدان حزم (<bdi dir="ltr">Buffer Overflow</bdi>)، ويحتاج بروتوكولات للموثوقية والتحكم بالازدحام.</li>
+          <li data-en-only><strong>Packet-Switching Disadvantage:</strong> excessive congestion causes queueing delay and packet loss; requires reliability &amp; congestion protocols.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>هيكل الإنترنت (<bdi dir="ltr">IXP / Tier-1 / Peering</bdi>) و <bdi dir="ltr">traceroute</bdi></h3>
+        <h3 data-en-only>Internet Structure (Tier-1, IXP, Peering) &amp; traceroute</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Tier-1 ISP</bdi>:</strong> مزودات عالمية في قمة الهرم تربط المزودات الإقليمية ومزودات الوصول.</li>
+          <li data-en-only><strong>Tier-1 ISPs:</strong> commercial global/national backbones interconnecting regional &amp; access ISPs.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Peering</bdi> و <bdi dir="ltr">IXP</bdi>:</strong> مزودان يتصلون مباشرة لتبادل الترافيك (<bdi dir="ltr">Peering Link</bdi>)، أو يلتقي عدة مزودين في نقطة تبادل واحدة (<bdi dir="ltr">Internet Exchange Point — IXP</bdi>).</li>
+          <li data-en-only><strong>Peering &amp; IXP:</strong> ISPs connect directly via peering links or meet at a shared <strong>IXP</strong> (Internet Exchange Point); content providers run private networks close to access ISPs.</li>
+          <li data-ar-only><strong>أداة <bdi dir="ltr">traceroute</bdi>:</strong> ترسل 3 حزم فحص لكل راوتر على الطريق (بزيادة <code>TTL = 1, 2, 3...</code>)؛ كل راوتر يرجع رد <bdi dir="ltr">ICMP</bdi> عشان نحسب الـ <bdi dir="ltr">RTT</bdi> لكل قفزة.</li>
+          <li data-en-only><strong><code>traceroute</code>:</strong> sends 3 probes per hop with increasing <code>TTL</code>; each router replies so the source measures per-router RTT.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>فخ <bdi dir="ltr">OSI</bdi> (7 طبقات) مقابل <bdi dir="ltr">TCP/IP</bdi> (5 طبقات)</h3>
+        <h3 data-en-only>OSI 7-Layer vs Internet 5-Layer Trap</h3>
+        <ul>
+          <li data-ar-only>نموذج <strong><bdi dir="ltr">ISO/OSI</bdi></strong> فيه طبقتين زيادة مو موجودة في مكدس الإنترنت ذي الـ 5 طبقات:</li>
+          <li data-en-only>The <strong>ISO/OSI</strong> 7-layer model includes 2 extra layers absent from the 5-layer Internet stack:</li>
+          <li data-ar-only><strong>1. طبقة العرض (<bdi dir="ltr">Presentation</bdi>):</strong> مسؤولة عن التشفير، الضغط، وترجمة صيغة البيانات بين الأجهزة.</li>
+          <li data-en-only><strong>1. Presentation Layer:</strong> encryption, compression, and machine-specific data formatting.</li>
+          <li data-ar-only><strong>2. طبقة الجلسة (<bdi dir="ltr">Session</bdi>):</strong> مسؤولة عن المزامنة، نقاط الحفظ (<bdi dir="ltr">Checkpointing</bdi>)، واسترجاع تبادل البيانات.</li>
+          <li data-en-only><strong>2. Session Layer:</strong> synchronization, checkpointing, and recovery of data exchange.</li>
+          <li data-ar-only>في الإنترنت، إذا التطبيق احتاج هالخدمات لازم يبرمجها بنفسه داخل <strong>طبقة التطبيقات (<bdi dir="ltr">Application Layer</bdi>)</strong>.</li>
+          <li data-en-only>In the Internet stack, if an app needs these services, it must implement them inside the <strong>Application Layer</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: PRACTICE MCQS -->
   <section id="sec-practice" class="sheet">
     <div class="sheet-header">
-      <h2 data-ar-only>6. اختبر فهمك السريع (3 أسئلة)</h2>
-      <h2 data-en-only>6. Quick Knowledge Check (3 MCQs)</h2>
+      <h2 data-ar-only>7. اختبر فهمك السريع (3 أسئلة)</h2>
+      <h2 data-en-only>7. Quick Knowledge Check (3 MCQs)</h2>
       <span class="sheet-tag">Instant Feedback</span>
     </div>
 

@@ -106,7 +106,8 @@
     <a class="section-chip" href="#sec-udp"><span class="num">02</span><span data-ar-only>UDP و Checksum</span><span data-en-only>UDP &amp; Checksum</span></a>
     <a class="section-chip" href="#sec-rdt"><span class="num">03</span><span data-ar-only>تطور rdt والـ Pipelining</span><span data-en-only>rdt &amp; Pipelining</span></a>
     <a class="section-chip" href="#sec-tcp"><span class="num">04</span><span data-ar-only>بروتوكول TCP والمصافحة</span><span data-en-only>TCP &amp; Handshake</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">05</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- ==================== SECTION 1: MUX / DEMUX ==================== -->
@@ -369,10 +370,140 @@
     </details>
   </section>
 
-  <!-- ==================== SECTION 5: MCQS ==================== -->
+  <!-- ==================== SECTION 5: SINGLE-SLIDE TRAPS ==================== -->
+  <section class="sheet" id="sec-traps">
+    <div class="sheet-header">
+      <h2><span data-ar-only>05 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>05 · Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
+      <span class="sheet-tag">CUMULATIVE ACK · CHECKSUM · HANDSHAKE</span>
+    </div>
+
+    <div class="intuition-panel" style="border-inline-start-color: var(--l3-bright);">
+      <h3 data-ar-only>فخ الاختبار الأخطر: <bdi dir="ltr">TCP Cumulative ACK</bdi> مع تخزين الحزم الخارجة عن الترتيب!</h3>
+      <h3 data-en-only>Critical Exam Trap: TCP Cumulative ACK + Out-of-Order Buffering + Jump-Over!</h3>
+      <p data-ar-only>انتبه تخلط بين <bdi dir="ltr">TCP</bdi> و <bdi dir="ltr">Selective Repeat</bdi>! صحيح إن مستقبل <bdi dir="ltr">TCP</bdi> <strong>يخزن القطع اللي توصل خارج الترتيب</strong> في الـ <bdi dir="ltr">Buffer</bdi> (مثل <bdi dir="ltr">SR</bdi>)، لكن تأكيدات <bdi dir="ltr">TCP</bdi> <strong>دائما تراكمية (<bdi dir="ltr">Cumulative ACKs</bdi>)</strong> — يعني دايما يرسل رقم <strong>أول بايت ناقص ينتظره</strong>! وعند وصول <strong>3 <bdi dir="ltr">Duplicate ACKs</bdi></strong> يصير <bdi dir="ltr">Fast Retransmit</bdi> للقطعة المفقودة بس، وأول ما توصل، الـ <bdi dir="ltr">ACK</bdi> التراكمي <strong>يقفز مباشرة</strong> فوق كل القطع اللي كانت مخزنة من قبل!</p>
+      <p data-en-only>Do NOT confuse TCP with pure SR! Even though a TCP receiver <strong>buffers out-of-order segments</strong> (like SR), TCP ACKs are <strong>ALWAYS Cumulative ACKs</strong> (the next expected byte in sequence). Receiving <strong>3 duplicate ACKs</strong> triggers <strong>Fast Retransmit</strong> of the missing segment; once it arrives, the cumulative ACK <strong>jumps straight past</strong> all already-buffered segments!</p>
+    </div>
+
+    <div class="sub-card" style="margin-block: 14px;">
+      <h3 data-ar-only>تتبع كامل محلول: إرسال 5 قطع (<bdi dir="ltr">400 B</bdi> لكل قطعة، بداية من <bdi dir="ltr">Seq = 1000</bdi>) مع ضياع <bdi dir="ltr">Seg 2</bdi></h3>
+      <h3 data-en-only>Complete Worked Trace: Seg 1..5 (400 B each, start Seq = 1000), Seg 2 Lost</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-ar-only>الحدث</th><th data-en-only>Event</th>
+            <th data-ar-only>نطاق البايتات</th><th data-en-only>Byte Range</th>
+            <th data-ar-only>حالة مخزن المستقبل B</th><th data-en-only>Receiver B Buffer</th>
+            <th data-ar-only>رد B (Cumulative ACK)</th><th data-en-only>B's Reply (Cumulative ACK)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Seg 1 (Seq=1000)</code></td>
+            <td><code>1000..1399</code></td>
+            <td data-ar-only>وصلت بالترتيب ← سُلّمت للتطبيق</td><td data-en-only>In-order → delivered to app</td>
+            <td><code>ACK = 1400</code> <span data-ar-only>(طبيعي)</span><span data-en-only>(normal)</span></td>
+          </tr>
+          <tr>
+            <td><code>Seg 2 (Seq=1400)</code></td>
+            <td><code>1400..1799</code></td>
+            <td data-ar-only><strong>ضاعت بالشبكة (LOST!)</strong></td><td data-en-only><strong>LOST in network!</strong></td>
+            <td><code>—</code></td>
+          </tr>
+          <tr>
+            <td><code>Seg 3 (Seq=1800)</code></td>
+            <td><code>1800..2199</code></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td><code>ACK = 1400</code> <span data-ar-only>(Dup #1)</span><span data-en-only>(Dup #1)</span></td>
+          </tr>
+          <tr>
+            <td><code>Seg 4 (Seq=2200)</code></td>
+            <td><code>2200..2599</code></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td><code>ACK = 1400</code> <span data-ar-only>(Dup #2)</span><span data-en-only>(Dup #2)</span></td>
+          </tr>
+          <tr>
+            <td><code>Seg 5 (Seq=2600)</code></td>
+            <td><code>2600..2999</code></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td><code>ACK = 1400</code> <span data-ar-only>(Dup #3 → Fast Retransmit!)</span><span data-en-only>(Dup #3 → Fast Retransmit!)</span></td>
+          </tr>
+          <tr>
+            <td><strong><span data-ar-only>إعادة إرسال</span><span data-en-only>Retransmit</span> <code>Seg 2 (Seq=1400)</code></strong></td>
+            <td><code>1400..1799</code></td>
+            <td data-ar-only>سدّت الفجوة ← تُسلّم <code>Seg 2,3,4,5</code> كلها!</td><td data-en-only>Fills gap → delivers <code>Seg 2,3,4,5</code>!</td>
+            <td><strong><code>ACK = 3000</code></strong> <span data-ar-only>(قفز فوق المخزن!)</span><span data-en-only>(jumps straight to 3000!)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>قوانين كفاءة Stop-and-Wait، الإنتاجية الفعلية، وكفاءة Pipelining</div>
+      <div class="formula-title" data-en-only>Stop-and-Wait Utilization, Effective Throughput &amp; Pipelined Utilization</div>
+      <div class="formula-math">
+        <math display="block">
+          <mtext>Effective Throughput</mtext>
+          <mo>=</mo>
+          <msub><mi class="term-tip" data-tip-title="U_sender" data-tip-ar="نسبة استغلال المرسل في Stop-and-Wait." data-tip-en="Stop-and-Wait sender utilization.">U</mi><mtext>sender</mtext></msub>
+          <mo>×</mo>
+          <mi class="term-tip" data-tip-title="R (bps)" data-tip-ar="سرعة الرابط الأصلية بالبت في الثانية." data-tip-en="Link transmission rate in bps.">R</mi>
+          <mo>=</mo>
+          <mfrac>
+            <mi>L</mi>
+            <mrow><mtext>RTT</mtext><mo>+</mo><mi>L</mi><mo>/</mo><mi>R</mi></mrow>
+          </mfrac>
+        </math>
+        <math display="block">
+          <msub><mi>U</mi><mtext>pipelined</mtext></msub>
+          <mo>=</mo>
+          <mo>min</mo>
+          <mo>(</mo>
+          <mn>1</mn>
+          <mo>,</mo>
+          <mfrac>
+            <mrow><mi class="term-tip" data-tip-title="N" data-tip-ar="عدد الحزم المرسلة بالنافذة قبل انتظار ACK." data-tip-en="Window size: number of pipelined packets in flight.">N</mi><mo>⋅</mo><mo>(</mo><mi>L</mi><mo>/</mo><mi>R</mi><mo>)</mo></mrow>
+            <mrow><mtext>RTT</mtext><mo>+</mo><mi>L</mi><mo>/</mo><mi>R</mi></mrow>
+          </mfrac>
+          <mo>)</mo>
+        </math>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>فخاخ <bdi dir="ltr">rdt 2.1</bdi> و <bdi dir="ltr">GBN</bdi> و <bdi dir="ltr">Checksum</bdi></h3>
+        <h3 data-en-only>rdt 2.1, GBN Timeout &amp; Checksum Edge Cases</h3>
+        <ul>
+          <li data-ar-only><strong>ليش رقمين تسلسل فقط (<code>0, 1</code>) تكفي في <bdi dir="ltr">rdt 2.1</bdi>؟</strong> لأنه <bdi dir="ltr">Stop-and-Wait</bdi> (حزمة وحدة بس في الطريق)، فالمستقبل بس يحتاج يفرّق بين حزمة جديدة وإعادة إرسال للحزمة اللي قبلها.</li>
+          <li data-en-only><strong>Why 2 seq numbers (<code>0, 1</code>) suffice in rdt 2.1:</strong> it is Stop-and-Wait (at most 1 packet in flight), so the receiver only distinguishes a new packet from a retransmission of the previous one.</li>
+          <li data-ar-only><strong>فخ <bdi dir="ltr">GBN Timeout</bdi>:</strong> فيه مؤقت واحد بس لأقدم حزمة غير مؤكدة (<code>send_base</code>)؛ إذا خلص المؤقت يعيد إرسال <strong>كل الحزم غير المؤكدة في النافذة</strong>، مو حزمة وحدة!</li>
+          <li data-en-only><strong>GBN Timeout Trap:</strong> single timer for oldest unACKed packet; on timeout, GBN retransmits <strong>ALL</strong> unACKed packets in the window, not just one.</li>
+          <li data-ar-only><strong>فحص <bdi dir="ltr">Checksum</bdi> عند المستقبل:</strong> المستقبل يجمع كل الكلمات مع الـ <bdi dir="ltr">Checksum</bdi> المستلم (مع <bdi dir="ltr">Wrap-around</bdi>)؛ لو ما فيه خطأ لازم الناتج يطلع <strong>كله وحدات (<code>1111 1111 1111 1111</code>)</strong>.</li>
+          <li data-en-only><strong>Checksum Receiver Check:</strong> summing all 16-bit words plus the received Checksum (with wrap-around) must equal <strong>all <code>1</code>s (<code>1111 1111 1111 1111</code>)</strong> if no error is detected.</li>
+          <li data-ar-only><strong>ضعف <bdi dir="ltr">Checksum</bdi>:</strong> لو صار خطأين في نفس الخانة في كلمتين مختلفتين (مثلا <code>0→1</code> في كلمة و <code>1→0</code> في كلمة ثانية)، الخطأين <strong>يلغون بعض</strong> والـ <bdi dir="ltr">Checksum</bdi> ما يكشفهم!</li>
+          <li data-en-only><strong>Checksum Blind Spot:</strong> two bit flips in the same column across different words (<code>0→1</code> and <code>1→0</code>) <strong>cancel out</strong>, leaving the sum unchanged so the error escapes detection!</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>ليش المصافحة الثنائية تفشل؟ وإنهاء <bdi dir="ltr">TCP</bdi> ورايات الهيدر</h3>
+        <h3 data-en-only>Why 2-Way Handshake Fails, Teardown &amp; Header Flags</h3>
+        <ul>
+          <li data-ar-only><strong>ليش <bdi dir="ltr">2-Way Handshake</bdi> تفشل؟</strong> بسبب تأخير الشبكة وإعادة الإرسال، ممكن طلب <code>SYN</code> قديم مكرر يوصل متأخر بعد ما يتقفل الاتصال، فيفتح السيرفر <strong>اتصال نص مفتوح (<bdi dir="ltr">Half-Open Connection</bdi>)</strong> ويحجز موارد لعميل مو موجود! المصافحة الثلاثية تحلها بالـ <code>ACK</code> الثالث.</li>
+          <li data-en-only><strong>Why 2-Way Handshake Fails:</strong> variable delays + retransmissions can deliver a stale duplicate <code>SYN</code> after close, creating a <strong>half-open connection</strong> (server allocates state/accepts stale data with no live client). The 3rd <code>ACK</code> prevents this.</li>
+          <li data-ar-only><strong>إنهاء <bdi dir="ltr">TCP</bdi> وحالة <code>TIMED_WAIT</code>:</strong> العميل يرسل <code>FIN</code> ← السيرفر يرد <code>ACK</code> ثم <code>FIN</code> ← العميل يرسل آخر <code>ACK</code> ويدخل حالة <strong><code>TIMED_WAIT</code></strong> (ينتظر <code>2×MSL</code>، عادة 30 ثانية) عشان لو ضاع آخر <code>ACK</code> يقدر يرد على إعادة إرسال الـ <code>FIN</code>.</li>
+          <li data-en-only><strong>TCP Teardown &amp; <code>TIMED_WAIT</code>:</strong> each side sends <code>FIN</code> and receives <code>ACK</code>; after sending its final <code>ACK</code>, the client waits in <strong><code>TIMED_WAIT</code></strong> (<code>2×MSL</code>, ~30s) in case the final <code>ACK</code> is lost and the server resends <code>FIN</code>.</li>
+          <li data-ar-only><strong>رايات هيدر <bdi dir="ltr">TCP</bdi> الستة:</strong> <code>SYN</code> (بدء اتصال)، <code>ACK</code> (رقم التأكيد صالح)، <code>FIN</code> (إنهاء سليم)، <code>RST</code> (قطع فوري)، <code>PSH</code> (مرر البيانات فورا للتطبيق)، <code>URG</code> (بيانات عاجلة).</li>
+          <li data-en-only><strong>6 TCP Header Flags:</strong> <code>SYN</code> (setup), <code>ACK</code> (ACK valid), <code>FIN</code> (graceful close), <code>RST</code> (abrupt reset), <code>PSH</code> (push immediately), <code>URG</code> (urgent pointer valid).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: MCQS ==================== -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>05 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>05 · Quick Self-Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>06 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>06 · Quick Self-Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT FEEDBACK</span>
     </div>
 

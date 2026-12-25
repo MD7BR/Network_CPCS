@@ -202,7 +202,8 @@
     <a class="section-chip" href="#sec-symmetric"><span class="num">02</span><span data-ar-only>التشفير المتماثل DES/AES</span><span data-en-only>Symmetric DES/AES</span></a>
     <a class="section-chip" href="#sec-rsa-math"><span class="num">03</span><span data-ar-only>قوانين RSA</span><span data-en-only>RSA Formulas</span></a>
     <a class="section-chip" href="#sec-rsa-lab"><span class="num">04</span><span data-ar-only>ورشة RSA التفاعلية</span><span data-en-only>RSA Workbench</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>اختبر فهمك</span><span data-en-only>Practice MCQs</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">05</span><span data-ar-only>فخاخ الشريحة الواحدة</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>اختبر فهمك</span><span data-en-only>Practice MCQs</span></a>
   </nav>
 
   <!-- ==================== SECTION 1: PROPERTIES & THREATS ==================== -->
@@ -583,7 +584,91 @@
     </div>
   </section>
 
-  <!-- ==================== SECTION 5: PRACTICE MCQs ==================== -->
+  <!-- ==================== SECTION 5: SINGLE-SLIDE TRAPS & COMPLETE SLIDE FOOTNOTES ==================== -->
+  <section class="sheet" id="sec-traps">
+    <div class="sheet-header">
+      <h2>
+        <span class="layer-badge layer-l1">TRAPS</span>
+        <span data-ar-only>فخاخ الشريحة الواحدة وحواشي السلايدات</span>
+        <span data-en-only>Single-Slide Traps &amp; Complete Slide Footnotes</span>
+      </h2>
+      <span class="sheet-tag">SINGLE-SLIDE TRAPS · ZERO GAPS</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>ليش هالحواشي تجي دايما بعد مسألة <bdi dir="ltr">RSA</bdi>؟</h3>
+      <h3 data-en-only>Why These Footnotes Appear Right After RSA Calculations</h3>
+      <p data-ar-only>مسألة <bdi dir="ltr">RSA</bdi> الحسابية لحالها ما تكفي — الاختبار دايما يلحقها بأسئلة «ليش؟» من سلايدات الفصل الثامن: متطابقات الحساب المعياري (<bdi dir="ltr">Modular Arithmetic</bdi>)، إثبات ليش <bdi dir="ltr">RSA</bdi> يشتغل، خاصية الإبدال (<bdi dir="ltr">Commutativity</bdi>) للتوقيع الرقمي، التشفير متعدد الأبجديات (<bdi dir="ltr">Polyalphabetic</bdi>)، <bdi dir="ltr">CBC</bdi> و <bdi dir="ltr">3DES</bdi>، وليش نحتاج <bdi dir="ltr">Session Keys</bdi>.</p>
+      <p data-en-only>Solving RSA arithmetic is only half the battle — exams love following up with single-slide "Why?" questions: modular arithmetic identities, why RSA actually works, commutativity for digital signatures, polyalphabetic cycling, DES CBC/3DES vs AES, and why RSA pairs with symmetric session keys.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>متطابقات الحساب المعياري (<bdi dir="ltr">Modular Arithmetic</bdi>) وإثبات عمل <bdi dir="ltr">RSA</bdi></div>
+      <div class="formula-title" data-en-only>Modular Arithmetic Identities &amp; Proof of Why RSA Works</div>
+      <div class="formula-math">
+        <math display="block">
+          <mo>[</mo><mo>(</mo><mi class="term-tip" data-tip-ar="العدد الأول قبل أخذ باقي القسمة على n" data-tip-en="First integer before taking modulo n">a</mi><mo>mod</mo><mi>n</mi><mo>)</mo><mo>+</mo><mo>(</mo><mi>b</mi><mo>mod</mo><mi>n</mi><mo>)</mo><mo>]</mo><mo>mod</mo><mi>n</mi><mo>=</mo><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo><mo>mod</mo><mi>n</mi>
+        </math>
+        <math display="block">
+          <mo>[</mo><mo>(</mo><mi>a</mi><mo>mod</mo><mi>n</mi><mo>)</mo><mo>·</mo><mo>(</mo><mi>b</mi><mo>mod</mo><mi>n</mi><mo>)</mo><mo>]</mo><mo>mod</mo><mi>n</mi><mo>=</mo><mo>(</mo><mi>a</mi><mo>·</mo><mi>b</mi><mo>)</mo><mo>mod</mo><mi>n</mi>
+          <mspace width="1.6em"/>
+          <msup><mrow><mo>(</mo><mi>a</mi><mo>mod</mo><mi>n</mi><mo>)</mo></mrow><mi>d</mi></msup><mo>mod</mo><mi>n</mi><mo>=</mo><msup><mi>a</mi><mi>d</mi></msup><mo>mod</mo><mi>n</mi>
+        </math>
+        <math display="block">
+          <msup><mi>c</mi><mi>d</mi></msup><mo>mod</mo><mi>n</mi>
+          <mo>=</mo>
+          <msup><mrow><mo>(</mo><msup><mi>m</mi><mi>e</mi></msup><mo>mod</mo><mi>n</mi><mo>)</mo></mrow><mi>d</mi></msup><mo>mod</mo><mi>n</mi>
+          <mo>=</mo>
+          <msup><mi>m</mi><mrow><mi>e</mi><mi>d</mi></mrow></msup><mo>mod</mo><mi>n</mi>
+          <mo>=</mo>
+          <msup><mi>m</mi><mrow><mo>(</mo><mi>e</mi><mi>d</mi><mo>mod</mo><mi class="term-tip" data-tip-ar="دالة أويلر φ(n) = z = (p-1)(q-1)؛ ولأن ed mod φ(n) = 1 يرجع الأس إلى 1!" data-tip-en="Euler totient φ(n) = z = (p-1)(q-1); since ed mod φ(n) = 1, the exponent collapses to 1!">ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo></mrow></msup><mo>mod</mo><mi>n</mi>
+          <mo>=</mo>
+          <msup><mi>m</mi><mn>1</mn></msup><mo>mod</mo><mi>n</mi>
+          <mo>=</mo>
+          <mi>m</mi>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><span data-ar-only>القاعدة السرية اللي يبنى عليها الإثبات: لأي <code>x, y</code> حيث <code>n = pq</code> و <code>φ(n) = (p−1)(q−1)</code>: <code>x^y mod n = x^(y mod φ(n)) mod n</code>.</span><span data-en-only>Key number-theory fact: for <code>n = pq</code> and <code>φ(n) = (p−1)(q−1)</code>, <code>x^y mod n = x^(y mod φ(n)) mod n</code>.</span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>1) التشفير المتماثل: <bdi dir="ltr">Polyalphabetic</bdi> و <bdi dir="ltr">DES (CBC / 3DES)</bdi> مقابل <bdi dir="ltr">AES</bdi></span><span data-en-only>1) Polyalphabetic Ciphers, DES (CBC/3DES) vs AES</span></h3>
+        <ul>
+          <li data-ar-only><strong>التشفير متعدد الأبجديات (<bdi dir="ltr">Polyalphabetic</bdi>):</strong> يستخدم <code>n</code> جداول استبدال <code>M₁, M₂, …, Mₙ</code> بنمط دوري متكرر (مثلا <code>M₁, M₃, M₄, M₃, M₂</code> — فكلمة <code>dog</code> تشفر <code>d</code> بـ <code>M₁</code>، و <code>o</code> بـ <code>M₃</code>، و <code>g</code> بـ <code>M₄</code>). <strong>فخ:</strong> المفتاح هنا هو الجداول <strong>+</strong> النمط الدوري معا (مو بس عدد بتات!).</li>
+          <li data-en-only><strong>Polyalphabetic Substitution:</strong> Cycles through <code>n</code> substitution tables <code>M₁…Mₙ</code> in a repeating pattern (e.g., <code>M₁, M₃, M₄, M₃, M₂</code>). The key is BOTH the <code>n</code> ciphers AND the cyclic pattern.</li>
+          <li data-ar-only><strong><bdi dir="ltr">DES</bdi> و <bdi dir="ltr">CBC</bdi>:</strong> مفتاح <code>56-bit</code>، بلوك <code>64-bit</code>، ويستخدم <strong><bdi dir="ltr">Cipher Block Chaining (CBC)</bdi></strong> عشان البلوكات المتشابهة ما تطلع بنفس النص المشفر! ما فيه هجوم تحليلي قوي عليه لكنه ينكسر بالـ <bdi dir="ltr">Brute Force</bdi> في أقل من يوم ← فطلعوا <strong><bdi dir="ltr">3DES</bdi></strong> (3 تشفيرات بـ 3 مفاتيح مختلفة).</li>
+          <li data-en-only><strong>DES &amp; CBC:</strong> 56-bit key, 64-bit block, uses <strong>Cipher Block Chaining (CBC)</strong>. No known strong analytic attack, but brute-forced in &lt; 1 day → strengthened by <strong>3DES</strong> (3 encryptions with 3 distinct keys).</li>
+          <li data-ar-only><strong><bdi dir="ltr">AES</bdi> (NIST 2001):</strong> بلوك <code>128-bit</code>، مفاتيح <code>128 / 192 / 256-bit</code>. الرقم الشهير بالسلايدات: هجوم <bdi dir="ltr">Brute Force</bdi> يأخذ <strong>ثانية واحدة</strong> على <bdi dir="ltr">DES</bdi> يأخذ <strong>149 تريليون سنة</strong> على <bdi dir="ltr">AES</bdi>!</li>
+          <li data-en-only><strong>AES (NIST 2001):</strong> 128-bit blocks with 128/192/256-bit keys; brute force taking <strong>1 second</strong> on DES takes <strong>149 trillion years</strong> on AES.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span data-ar-only>2) خاصية الإبدال (<bdi dir="ltr">Commutativity</bdi>) وأمان <bdi dir="ltr">RSA</bdi> ومفاتيح الجلسة</span><span data-en-only>2) RSA Commutativity, Security &amp; Session Keys</span></h3>
+        <ul>
+          <li data-ar-only><strong>خاصية الإبدال (التوقيع الرقمي!):</strong> <code>K_B^-(K_B^+(m)) = K_B^+(K_B^-(m)) = m</code> لأن <code>m^(ed) mod n = m^(de) mod n</code>. يعني تقدر تطبق <strong>المفتاح الخاص أول</strong> (توقيع رقمي ما يقدر يسويه إلا <bdi dir="ltr">Bob</bdi>) وبعدين أي أحد يتحقق بالمفتاح العام!</li>
+          <li data-en-only><strong>Commutativity (Digital Signatures!):</strong> <code>K_B^-(K_B^+(m)) = K_B^+(K_B^-(m)) = m</code> because <code>m^(ed) mod n = m^(de) mod n</code>. Applying the private key first produces a digital signature verifiable by anyone with the public key!</li>
+          <li data-ar-only><strong>ليش <bdi dir="ltr">RSA</bdi> آمن؟</strong> حتى لو عرفت المفتاح العام <code>(n, e)</code>، عشان تحسب <code>d</code> لازم تطلع <code>φ(n)</code>، وهذا يتطلب تحليل العدد الضخم <code>n = pq</code> لعوامله الأولية — و<strong>تحليل الأعداد الكبيرة صعب جدا حسابيا</strong>.</li>
+          <li data-en-only><strong>Why is RSA secure?</strong> Finding <code>d</code> from public key <code>(n, e)</code> essentially requires factoring huge <code>n = pq</code> into <code>p</code> and <code>q</code> — and integer factorization is computationally hard.</li>
+          <li data-ar-only><strong>السرعة ومفاتيح الجلسة (<bdi dir="ltr">Session Keys</bdi>):</strong> <bdi dir="ltr">DES</bdi> أسرع من <bdi dir="ltr">RSA</bdi> بـ <strong>100 مرة على الأقل</strong>! لذلك نستخدم <bdi dir="ltr">RSA</bdi> مرة واحدة بالبداية لتبادل مفتاح جلسة متماثل <code>K_S</code>، وبعدها نشفر كل البيانات بسرعة بالتشفير المتماثل.</li>
+          <li data-en-only><strong>Speed &amp; Session Keys:</strong> DES is at least <strong>100× faster</strong> than RSA! Systems use RSA once to exchange a symmetric session key <code>K_S</code>, then switch to symmetric crypto for bulk traffic.</li>
+          <li data-ar-only><strong>أمثلة واقعية لـ <bdi dir="ltr">Alice &amp; Bob</bdi>:</strong> متصفح وخادم للتسوق/البنوك، خوادم <bdi dir="ltr">DNS</bdi>، وراوترات <bdi dir="ltr">BGP</bdi> اللي تتبادل جداول التوجيه!</li>
+          <li data-en-only><strong>Real-life Alice &amp; Bob:</strong> Browser/server for e-commerce &amp; banking, DNS servers, and BGP routers exchanging routing updates.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary><span data-ar-only>فخ اختبار سريع: وش الفرق بين <bdi dir="ltr">Known-Plaintext</bdi> و <bdi dir="ltr">Chosen-Plaintext</bdi>؟</span><span data-en-only>Quick Exam Trap: Known-Plaintext vs Chosen-Plaintext Attack</span></summary>
+      <p data-ar-only style="margin-block:8px 0;">في <strong><bdi dir="ltr">Known-Plaintext</bdi></strong> المهاجم عنده أزواج جاهزة من نص أصلي ونصه المشفر (مثلا يعرف إن الرسالة تبدأ بكلمة <code>alice</code> فيكشف مقابل حروفها). أما في <strong><bdi dir="ltr">Chosen-Plaintext</bdi></strong> المهاجم أقوى بكثير لأنه يقدر <strong>يختار أي نص أصلي يبيه</strong> ويخلي النظام يشفره له ويشوف النتيجة!</p>
+      <p data-en-only style="margin-block:8px 0;">In a <strong>Known-Plaintext</strong> attack, Trudy passively possesses some plaintext-ciphertext pairs (e.g., knowing a message contains <code>alice</code>). In a <strong>Chosen-Plaintext</strong> attack, Trudy actively chooses any plaintext she wants and obtains its corresponding ciphertext — a strictly stronger attack model.</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 6: PRACTICE MCQs ==================== -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
       <h2>

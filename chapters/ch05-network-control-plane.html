@@ -106,7 +106,8 @@
     <a class="section-chip" href="#sec-ls-dv"><span class="num">03</span><span data-ar-only>Dijkstra و Bellman-Ford</span><span data-en-only>LS &amp; DV Equations</span></a>
     <a class="section-chip" href="#sec-sim"><span class="num">04</span><span data-ar-only>محاكي التوجيه التفاعلي</span><span data-en-only>LS / DV Lab</span></a>
     <a class="section-chip" href="#sec-rip-ospf"><span class="num">05</span><span data-ar-only>RIP مقابل OSPF</span><span data-en-only>RIP vs OSPF</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">06</span><span data-ar-only>فخاخ الشريحة الواحدة</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- SECTION 1: Per-Router vs SDN -->
@@ -343,10 +344,111 @@
     </details>
   </section>
 
-  <!-- SECTION 6: 3 MCQs -->
+  <!-- SECTION 6: SINGLE-SLIDE TRAPS & COMPLETE SLIDE FOOTNOTES -->
+  <section class="sheet" id="sec-traps">
+    <div class="sheet-header">
+      <h2><span data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
+      <span class="sheet-tag">SINGLE-SLIDE TRAPS · ZERO GAPS</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>ليش هالقسم مهم مرة؟</h3>
+      <h3 data-en-only>Why This Section Matters</h3>
+      <p data-ar-only>كثير أسئلة اختبار تجي من سطر واحد في شريحة أو سؤال «ليش؟» بعد ما تخلص جدول <bdi dir="ltr">Dijkstra</bdi> أو <bdi dir="ltr">Bellman-Ford</bdi>. هنا جمعنا كل حواشي الفصل الخامس: تذبذب <bdi dir="ltr">LS</bdi>، العد لما لا نهاية في <bdi dir="ltr">DV</bdi> وفشل <bdi dir="ltr">Poisoned Reverse</bdi>، التوجيه الهرمي <bdi dir="ltr">AS / BGP / Hot-Potato</bdi>، و <bdi dir="ltr">ICMP / SNMP</bdi>.</p>
+      <p data-en-only>Exam questions often target single-slide facts or "Why?" follow-ups right after a calculation. Every Chapter 5 edge case is gathered here: LS oscillation, DV Count-to-Infinity and Poisoned Reverse limits, Hierarchical AS routing (OSPF vs BGP &amp; Hot-Potato), ICMP, and SNMP.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>1) تعقيد <bdi dir="ltr">Dijkstra (LS)</bdi> ومشكلة التذبذب (<bdi dir="ltr">Oscillation</bdi>)</span><span data-en-only>1) LS (Dijkstra) Complexity &amp; Oscillation Problem</span></h3>
+        <ul>
+          <li data-ar-only><strong>التعقيد الحسابي:</strong> في التطبيق البسيط نفحص كل العقد غير المحسومة في كل دورة: <code>n(n+1)/2</code> ← تعقيد <code>O(n²)</code>. ومع استخدام <bdi dir="ltr">Priority Queue / Heap</bdi> يصير <code>O(n log n)</code>. وتعقيد الرسائل للبث هو <code>O(|N|·|E|)</code>.</li>
+          <li data-en-only><strong>Algorithm Complexity:</strong> Naive scan across iterations checks <code>n(n+1)/2</code> nodes → <code>O(n²)</code>; with a min-heap it improves to <code>O(n log n)</code>. Link-state broadcast message complexity is <code>O(|N|·|E|)</code>.</li>
+          <li data-ar-only><strong>مشكلة التذبذب (<bdi dir="ltr">Route Oscillation</bdi>):</strong> إذا كانت تكلفة الوصلة تعتمد على حجم الازدحام (المرور المحمول)، كل الراوترات تعيد الحساب مع بعض وتحول كل الترافيك للمسار الأرخص ← فجأة يصير هالمسار مزدحم وغالي، وفي الدورة الجاية يرجعون كلهم للمسار الأول، وتقعد المسارات تتذبذب رايحة جاية!</li>
+          <li data-en-only><strong>Oscillation Problem:</strong> When link costs depend on carried traffic load, all routers recompute simultaneously and shift all traffic onto the cheaper path → that path becomes congested/expensive → next round traffic flips back, causing endless route flapping.</li>
+          <li data-ar-only><strong>الحل:</strong> منع الراوترات من تشغيل <bdi dir="ltr">LS</bdi> في نفس اللحظة (توزيع عشوائي لوقت بث تحديثات حالة الوصلة).</li>
+          <li data-en-only><strong>Mitigation:</strong> Ensure routers do not run LS at the same time by randomizing link-state advertisement intervals.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span data-ar-only>2) <bdi dir="ltr">DV</bdi>: «الأخبار الزينة تطير والسيئة تمشي ببطء» + <bdi dir="ltr">Poisoned Reverse</bdi></span><span data-en-only>2) DV: Good News Fast, Bad News Slow &amp; Poisoned Reverse</span></h3>
+        <ul>
+          <li data-ar-only><strong>الأخبار الزينة (<bdi dir="ltr">Good news travels fast</bdi>):</strong> لو نقصت تكلفة وصلة (مثلا من 4 إلى 1)، العقد تلقط المسار الأرخص فورا وتتفق خلال دورتين بس.</li>
+          <li data-en-only><strong>Good news travels fast:</strong> When a link cost drops (e.g., 4 → 1), nodes adopt the cheaper route immediately and converge in just a couple of rounds.</li>
+          <li data-ar-only><strong>الأخبار السيئة (<bdi dir="ltr">Count-to-Infinity</bdi>):</strong> لو زادت تكلفة وصلة فجأة (مثلا <code>c(x,y)</code> قفزت من 4 إلى 60)، العقدة <code>y</code> تشوف جارها <code>z</code> عنده مسار قديم لـ <code>x</code> بتكلفة 5 (وهو أصلا كان يمر عبر <code>y</code>!)، فتحدث <code>y</code> مسارها لـ <code>6</code>، ثم <code>z</code> يحدث لـ <code>7</code> ← حلقة توجيه (<bdi dir="ltr">Routing Loop</bdi>) تقعد تعد لفوق عشرات الدورات لين توصل 50 (أو ∞ لو انقطعت الوصلة)!</li>
+          <li data-en-only><strong>Bad news travels slow (Count-to-Infinity):</strong> When a link cost jumps (e.g., <code>c(x,y)</code> 4 → 60), <code>y</code> sees neighbor <code>z</code>'s stale cost <code>5</code> (which actually went through <code>y</code>), updates to <code>6</code>, then <code>z</code> updates to <code>7</code> → a routing loop bouncing up for dozens of iterations toward infinity.</li>
+          <li data-ar-only><strong>العكس المسموم (<bdi dir="ltr">Poisoned Reverse</bdi>):</strong> إذا <code>z</code> توصل للوجهة <code>x</code> عن طريق <code>y</code>، تكذب <code>z</code> على <code>y</code> وتعلن لها إن <code>D_z(x) = ∞</code> عشان <code>y</code> ما تحاول ترجع عبر <code>z</code>.</li>
+          <li data-en-only><strong>Poisoned Reverse:</strong> If <code>z</code> routes to <code>x</code> through <code>y</code>, <code>z</code> advertises <code>D_z(x) = ∞</code> back to <code>y</code> so <code>y</code> never loops through <code>z</code>.</li>
+          <li data-ar-only><strong>فخ الاختبار!</strong> <bdi dir="ltr">Poisoned Reverse</bdi> يحل حلقات <strong>عقدتين فقط</strong> — لكنه <strong>يفشل في الحلقات اللي فيها 3 عقد أو أكثر</strong>!</li>
+          <li data-en-only><strong>Exam Trap!</strong> Poisoned Reverse eliminates 2-node loops, but <strong>fails to prevent loops involving 3 or more nodes</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>ملخص معادلات التعقيد وقاعدة <bdi dir="ltr">Poisoned Reverse</bdi></div>
+      <div class="formula-title" data-en-only>Complexity &amp; Poisoned Reverse Quick Formulas</div>
+      <div class="formula-math">
+        <math display="block">
+          <mtext>Dijkstra (naive)</mtext><mo>=</mo><mi>O</mi><mo>(</mo><msup><mi class="term-tip" data-tip-ar="عدد العقد (الراوترات) في الشبكة" data-tip-en="Number of nodes (routers) in the network">n</mi><mn>2</mn></msup><mo>)</mo>
+          <mspace width="1.6em"/>
+          <mtext>Dijkstra (heap)</mtext><mo>=</mo><mi>O</mi><mo>(</mo><mi>n</mi><mo>log</mo><mi>n</mi><mo>)</mo>
+          <mspace width="1.6em"/>
+          <mtext>Poisoned Reverse:</mtext><mspace width="0.5em"/>
+          <msub><mi class="term-tip" data-tip-ar="المسافة المعلنة من z إلى الجار y نحو الوجهة x؛ تُرسل ∞ لمنع حلقة العقدتين" data-tip-en="Distance advertised by z to neighbor y for destination x; set to ∞ to break 2-node loops">D</mi><mi>z</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mo>∞</mo>
+        </math>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>المفهوم / البروتوكول</span><span data-en-only>Concept / Protocol</span></th>
+          <th><span data-ar-only>النطاق والدور</span><span data-en-only>Scope &amp; Role</span></th>
+          <th><span data-ar-only>تفاصيل الشريحة الواحدة اللي تجي بالاختبار</span><span data-en-only>Exact Single-Slide Exam Facts</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><bdi dir="ltr">Hierarchical Routing (AS)</bdi></strong></td>
+          <td><span data-ar-only>تقسيم الإنترنت لأنظمة مستقلة</span><span data-en-only>Autonomous Systems</span></td>
+          <td><span data-ar-only>التوجيه المسطّح مستحيل لمليارات الأجهزة (جداول ضخمة + بث يغرق الشبكة) + كل مزود خدمة (<bdi dir="ltr">ISP</bdi>) يبي استقلالية إدارية (<bdi dir="ltr">Administrative Autonomy</bdi>). فجمعنا الراوترات في أنظمة مستقلة (<bdi dir="ltr">AS</bdi>).</span><span data-en-only>Flat routing cannot scale to billions of hosts and ISPs want administrative autonomy; routers are aggregated into Autonomous Systems (AS).</span></td>
+        </tr>
+        <tr>
+          <td><strong><bdi dir="ltr">Intra-AS: RIP &amp; OSPF</bdi></strong></td>
+          <td><span data-ar-only>داخل نفس الـ <bdi dir="ltr">AS</bdi> (يركز على الأداء)</span><span data-en-only>Within same AS (Performance)</span></td>
+          <td><span data-ar-only><strong><bdi dir="ltr">RIP</bdi>:</strong> <bdi dir="ltr">DV</bdi>، حد أقصى <strong>15 قفزة</strong> (16 = ∞)، فوق <bdi dir="ltr">UDP 520</bdi>. <strong><bdi dir="ltr">OSPF</bdi>:</strong> <bdi dir="ltr">LS</bdi>، يبث <bdi dir="ltr">LSA</bdi> مباشرة فوق <bdi dir="ltr">IP</bdi>، يدعم <strong>المصادقة الأمنية (<bdi dir="ltr">Authentication</bdi>)</strong>، تعدد المسارات المتساوية، و<strong>المناطق الهرمية (<bdi dir="ltr">Local Areas + Backbone Area 0</bdi>)</strong>.</span><span data-en-only><strong>RIP:</strong> DV, max <strong>15 hops</strong> (16 = ∞), UDP 520. <strong>OSPF:</strong> LS, floods LSAs directly over IP, supports <strong>authentication</strong>, multiple equal-cost paths, and <strong>hierarchical areas</strong> (local areas + backbone Area 0).</span></td>
+        </tr>
+        <tr>
+          <td><strong><bdi dir="ltr">Inter-AS: BGP</bdi></strong></td>
+          <td><span data-ar-only>بين الأنظمة المستقلة (يركز على السياسة <bdi dir="ltr">Policy</bdi>)</span><span data-en-only>Between ASes (Policy)</span></td>
+          <td><span data-ar-only><strong><bdi dir="ltr">eBGP</bdi></strong> يجيب المسارات من الـ <bdi dir="ltr">AS</bdi> المجاور، و <strong><bdi dir="ltr">iBGP</bdi></strong> ينشرها لراوترات الـ <bdi dir="ltr">AS</bdi> الداخلي. أهم سمتين: <code>AS-PATH</code> (قائمة الـ <bdi dir="ltr">AS</bdi> لمنع الحلقات) و <code>NEXT-HOP</code> (عنوان راوتر الخروج). <strong><bdi dir="ltr">Hot-Potato Routing</bdi>:</strong> ارمِ الحزمة لأقرب بوابة خروج بأقل تكلفة <bdi dir="ltr">Intra-AS</bdi> بدون ما تهتم بتكلفتها برا شبكتك!</span><span data-en-only><strong>eBGP</strong> obtains reachability from neighbor ASes; <strong>iBGP</strong> propagates it internally. Key attributes: <code>AS-PATH</code> (loop prevention &amp; path length) and <code>NEXT-HOP</code>. <strong>Hot-Potato Routing:</strong> pick the gateway with lowest Intra-AS cost to get packets out of your AS ASAP, ignoring Inter-AS cost.</span></td>
+        </tr>
+        <tr>
+          <td><strong><bdi dir="ltr">ICMP</bdi></strong></td>
+          <td><span data-ar-only>تقارير الأخطاء والتشخيص (فوق <bdi dir="ltr">IP</bdi> مباشرة)</span><span data-en-only>Network-layer signaling over IP</span></td>
+          <td><span data-ar-only>يشتغل فوق <bdi dir="ltr">IP</bdi> مباشرة. يشغّل <code>ping</code> (طلب/رد صدى <bdi dir="ltr">Echo Request/Reply</bdi>) و <code>traceroute</code> (يرسل حزم <bdi dir="ltr">UDP</bdi> بقيم <code>TTL = 1, 2, 3…</code>؛ كل راوتر ينقص الـ <bdi dir="ltr">TTL</bdi> لصفر ويرجع رسالة <bdi dir="ltr">ICMP Time Exceeded</bdi>، والوجهة ترجع <bdi dir="ltr">Port Unreachable</bdi>).</span><span data-en-only>Carried directly inside IP datagrams. Powers <code>ping</code> (Echo Request/Reply) and <code>traceroute</code> (sends UDP probes with <code>TTL = 1, 2, 3…</code>; routers return ICMP Time Exceeded, destination returns Port Unreachable).</span></td>
+        </tr>
+        <tr>
+          <td><strong><bdi dir="ltr">SNMP &amp; NETCONF/YANG</bdi></strong></td>
+          <td><span data-ar-only>إدارة الشبكة وتكوينها</span><span data-en-only>Network Management &amp; Config</span></td>
+          <td><span data-ar-only><strong><bdi dir="ltr">SNMP</bdi></strong> يراقب الأجهزة المدارة عبر قاعدة بيانات <bdi dir="ltr">MIB</bdi> (نمط طلب/رد + تنبيهات فورية <bdi dir="ltr">Traps</bdi>). و <strong><bdi dir="ltr">NETCONF/YANG</bdi></strong> لإدارة وتكوين الأجهزة بطريقة برمجية منظمة عبر <bdi dir="ltr">XML</bdi>.</span><span data-en-only><strong>SNMP</strong> monitors managed devices via MIB objects (request/response polling + asynchronous Traps). <strong>NETCONF/YANG</strong> provides structured, model-driven XML configuration management.</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <details class="derive-box">
+      <summary><span data-ar-only>سؤال «ليش؟» متكرر: ليش <bdi dir="ltr">Poisoned Reverse</bdi> ما يوقف حلقة من 3 عقد؟</span><span data-en-only>"Why?" Follow-Up: Why Does Poisoned Reverse Fail on 3-Node Loops?</span></summary>
+      <p data-ar-only style="margin-block:8px 0;">لأن <bdi dir="ltr">Poisoned Reverse</bdi> يخلي العقدة تكذب بـ <code>∞</code> على <strong>الجار المباشر</strong> اللي تستخدمه كـ <bdi dir="ltr">next-hop</bdi> بس. لو عندنا حلقة <code>A → B → C → A</code>، العقدة <code>C</code> ترسل <code>∞</code> لـ <code>B</code> بس، لكنها ترسل مسافة طبيعية لـ <code>A</code>! فـ <code>A</code> تصدق <code>C</code> وتكمل الحلقة الثلاثية والعد لما لا نهاية.</p>
+      <p data-en-only style="margin-block:8px 0;">Poisoned Reverse only advertises <code>∞</code> to the single direct neighbor used as next-hop. In a 3-node loop <code>A → B → C → A</code>, <code>C</code> poisons <code>B</code>, not <code>A</code> — so <code>A</code> trusts <code>C</code>'s stale route and the 3-node loop still counts to infinity.</p>
+    </details>
+  </section>
+
+  <!-- SECTION 7: 3 MCQs -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>6. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>6. Quick Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>7. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>7. Quick Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT GRADING</span>
     </div>
 

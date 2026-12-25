@@ -118,7 +118,8 @@
     <a class="section-chip" href="#sec-arp"><span class="num">04</span><span data-ar-only>عناوين MAC و ARP</span><span data-en-only>MAC &amp; ARP</span></a>
     <a class="section-chip" href="#sec-hop-sim"><span class="num">05</span><span data-ar-only>انتقال الحزم بين الشبكات</span><span data-en-only>Multi-Hop Transit</span></a>
     <a class="section-chip" href="#sec-eth"><span class="num">06</span><span data-ar-only>إطار Ethernet</span><span data-en-only>Ethernet Frame</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">07</span><span data-ar-only>فخاخ الشريحة الواحدة</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">08</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- SECTION 1: Link Layer Services & NIC -->
@@ -413,10 +414,106 @@
     </div>
   </section>
 
-  <!-- SECTION 7: 3 MCQs -->
+  <!-- SECTION 7: SINGLE-SLIDE TRAPS & COMPLETE SLIDE FOOTNOTES -->
+  <section class="sheet" id="sec-traps">
+    <div class="sheet-header">
+      <h2><span data-ar-only>7. فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>7. Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
+      <span class="sheet-tag">SINGLE-SLIDE TRAPS · ZERO GAPS</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>وش اللي يصيد الطلاب في الفصل السادس؟</h3>
+      <h3 data-en-only>Where Chapter 6 Traps Catch Students</h3>
+      <p data-ar-only>بعد ما تتقن قسمة <bdi dir="ltr">CRC</bdi> وانتقال الحزم، الاختبار غالبا يسألك أسئلة سريعة من حواشي السلايدات: الفرق بين <bdi dir="ltr">FEC</bdi> و <bdi dir="ltr">ARQ</bdi>، ليش تصير تصادمات في <bdi dir="ltr">CSMA</bdi> رغم الاستماع، تصنيف <bdi dir="ltr">Multiple Access</bdi>، حد <code>m=10</code> في <bdi dir="ltr">CSMA/CD</bdi>، ليش نحتاج <bdi dir="ltr">MAC</bdi> و <bdi dir="ltr">IP</bdi> سوا، والفرق بين السويتش والراوتر.</p>
+      <p data-en-only>Beyond hand-solved CRC and multi-hop MAC/IP, exams frequently test single-slide footnotes: FEC vs ARQ, why CSMA still collides, the Multiple Access taxonomy, the <code>m=10</code> backoff cap, why both MAC and IP exist, ARP scope limits, and Switches vs Routers.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span data-ar-only>1) اكتشاف وتصحيح الأخطاء (<bdi dir="ltr">FEC vs ARQ</bdi>) و <bdi dir="ltr">CRC</bdi></span><span data-en-only>1) Error Detection vs Correction (FEC vs ARQ) &amp; CRC</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">FEC</bdi> مقابل <bdi dir="ltr">ARQ</bdi>:</strong> في <strong>التصحيح (<bdi dir="ltr">FEC</bdi>)</strong> المستقبِل يكتشف ويصلح البت الغلط مباشرة بدون إعادة إرسال. أما في <strong>الاكتشاف (<bdi dir="ltr">ARQ</bdi>)</strong> يكتشف الخطأ ويطلب إعادة الإرسال أو يحذف الإطار. وتذكر: اكتشاف الأخطاء مو مضمون 100% — كل ما كبر حقل <bdi dir="ltr">EDC</bdi> زادت الدقة!</li>
+          <li data-en-only><strong>FEC vs ARQ:</strong> Error correction (FEC) identifies and fixes flipped bits at the receiver without retransmission; error detection (ARQ) detects corruption and drops/retransmits. Detection is never 100% guaranteed — larger EDC fields yield better detection.</li>
+          <li data-ar-only><strong><bdi dir="ltr">1D Parity</bdi> مقابل <bdi dir="ltr">2D Parity</bdi>:</strong> الأحادي يكشف أي عدد <strong>فردي</strong> من الأخطاء بس (ويفوته لو تغير بتين!) ولا يصحح. الثنائي (صفوف + أعمدة) <strong>يكشف ويصحح</strong> خطأ بت واحد عند تقاطع الصف والعمود الغلط!</li>
+          <li data-en-only><strong>1D vs 2D Parity:</strong> 1D detects any odd number of bit flips (misses 2-bit errors) and cannot correct. 2D row/column parity both <strong>detects and corrects</strong> any single-bit error at the bad row/column intersection.</li>
+          <li data-ar-only><strong>ضمانات <bdi dir="ltr">CRC</bdi> والعتاد:</strong> يكشف <strong>كل</strong> أخطاء الانفجار (<bdi dir="ltr">Burst Errors</bdi>) الأقل من <code>r + 1</code> بت (يعني حتى <code>r</code> بت متتالية)، ويتنفذ بسرعة عالية في <strong>العتاد (<bdi dir="ltr">Hardware</bdi>)</strong> باستخدام <bdi dir="ltr">Shift Registers</bdi> وبوابات <bdi dir="ltr">XOR</bdi>.</li>
+          <li data-en-only><strong>CRC Guarantees &amp; Hardware:</strong> Detects ALL burst errors shorter than <code>r + 1</code> bits and is implemented in hardware using shift registers and XOR gates.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span data-ar-only>2) فخاخ <bdi dir="ltr">CSMA</bdi> و <bdi dir="ltr">CSMA/CD</bdi></span><span data-en-only>2) CSMA &amp; CSMA/CD Traps</span></h3>
+        <ul>
+          <li data-ar-only><strong>ليش تصير تصادمات في <bdi dir="ltr">CSMA</bdi> رغم إن الجهاز «يستمع قبل يرسل»؟</strong> بسبب <strong>تأخير الانتشار (<bdi dir="ltr">Propagation Delay d_prop</bdi>)</strong>! الجهاز <bdi dir="ltr">A</bdi> يسمع القناة فاضية ويبدأ يرسل، وقبل ما توصل إشارته عبر السلك للجهاز <bdi dir="ltr">B</bdi>، يسمع <bdi dir="ltr">B</bdi> القناة فاضية هو بعد ويرسل ← يصير تصادم ويضيع وقت الإطار كامل في <bdi dir="ltr">CSMA</bdi> العادي!</li>
+          <li data-en-only><strong>Why do collisions still happen in CSMA?</strong> Because of <strong>propagation delay (<code>d_prop</code>)</strong>! Node A senses idle and starts sending; before its signal physically reaches Node B, B also senses idle and starts sending → collision (wasting the entire packet time in plain CSMA).</li>
+          <li data-ar-only><strong>تفاصيل <bdi dir="ltr">CSMA/CD</bdi> الدقيقة:</strong> عند اكتشاف التصادم يوقف الإرسال فورا ويرسل إشارة تشويش <strong><bdi dir="ltr">Jam Signal</bdi> (48 بت)</strong>. في التراجع الأسي الثنائي يختار <code>K ∈ {0, …, 2^m − 1}</code> <strong>بسقف أقصى عند <code>m = 10</code></strong> (أكبر مدى <code>{0..1023}</code>) وينتظر <code>K × 512 bit times</code>.</li>
+          <li data-en-only><strong>CSMA/CD Exact Limits:</strong> On collision, abort immediately and send a 48-bit <strong>Jam Signal</strong>. Binary Exponential Backoff picks <code>K ∈ {0, …, 2^m − 1}</code> <strong>capped at <code>m = 10</code></strong> (max set <code>{0..1023}</code>) and waits <code>K × 512 bit times</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span data-ar-only>فئة الوصول المتعدد (<bdi dir="ltr">MAC Taxonomy</bdi>)</span><span data-en-only>Multiple Access Class</span></th>
+          <th><span data-ar-only>أمثلة البروتوكولات</span><span data-en-only>Protocols</span></th>
+          <th><span data-ar-only>الميزة والفخ</span><span data-en-only>Key Fact &amp; Trade-Off</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><span data-ar-only>تقسيم القناة (<bdi dir="ltr">Channel Partitioning</bdi>)</span><span data-en-only>Channel Partitioning</span></strong></td>
+          <td><code>TDMA</code>, <code>FDMA</code></td>
+          <td><span data-ar-only>عادل وبدون تصادمات وقت الضغط العالي، لكنه بطيء وقت الضغط الخفيف (الشرائح/الترددات الفاضية تضيع بدون استخدام، وجهاز واحد بس يأخذ <code>1/N</code> من السرعة!).</span><span data-en-only>Fair and collision-free at high load, but inefficient at low load (unused slots/bands go idle; a single active node still gets only <code>1/N</code> bandwidth).</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>الوصول العشوائي (<bdi dir="ltr">Random Access</bdi>)</span><span data-en-only>Random Access</span></strong></td>
+          <td><code>Pure ALOHA</code> (18%), <code>Slotted ALOHA</code> (37%), <code>CSMA</code>, <code>CSMA/CD</code>, <code>CSMA/CA</code></td>
+          <td><span data-ar-only>جهاز واحد يقدر يأخذ السرعة كاملة <code>R</code> وقت الضغط الخفيف؛ لكن وقت الضغط العالي تزيد التصادمات. كفاءة <bdi dir="ltr">Slotted ALOHA</bdi> هي <code>1/e ≈ 37%</code> و <bdi dir="ltr">Pure ALOHA</bdi> هي <code>1/(2e) ≈ 18%</code>.</span><span data-en-only>Single node utilizes full rate <code>R</code> at low load; collision overhead rises at high load. Max efficiency: Slotted ALOHA = <code>1/e ≈ 37%</code>, Pure ALOHA = <code>1/(2e) ≈ 18%</code>.</span></td>
+        </tr>
+        <tr>
+          <td><strong><span data-ar-only>تبادل الأدوار (<bdi dir="ltr">Taking Turns</bdi>)</span><span data-en-only>Taking Turns</span></strong></td>
+          <td><code>Polling</code>, <code>Token Passing</code></td>
+          <td><span data-ar-only>يجمع ميزتي الفئتين؛ لكن في <strong><bdi dir="ltr">Polling</bdi></strong> (السيد يدعو التابعين) و <strong><bdi dir="ltr">Token Passing</bdi></strong> (تمرير التوكن) عندنا حمل إضافي وتأخير و<strong>نقطة فشل وحيدة (<bdi dir="ltr">Single Point of Failure</bdi>)</strong> (لو طاح السيد أو ضاع التوكن!).</span><span data-en-only>Aims for best of both worlds, but Polling (master invites slaves) and Token Passing introduce control overhead, latency, and a <strong>single point of failure</strong> (master crash or lost token).</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="split-grid" style="margin-block-start:14px;">
+      <div class="sub-card">
+        <h3><span data-ar-only>3) فخاخ <bdi dir="ltr">MAC</bdi> و <bdi dir="ltr">ARP</bdi></span><span data-en-only>3) MAC Portability &amp; ARP Scope Traps</span></h3>
+        <ul>
+          <li data-ar-only><strong>ليش عندنا <bdi dir="ltr">MAC</bdi> و <bdi dir="ltr">IP</bdi> الاثنين؟</strong> عشان <strong>قابلية التنقل (<bdi dir="ltr">Portability</bdi>)</strong> وفصل الطبقات! عنوان <bdi dir="ltr">MAC</bdi> (48-bit توزع مساحته <bdi dir="ltr">IEEE</bdi> على المصنعين) مسطّح مثل رقم الهوية ينتقل مع جهازك لأي شبكة، بينما <bdi dir="ltr">IP</bdi> هرمي مثل العنوان البريدي يتغير حسب الشبكة الفرعية لتسهيل التوجيه العالمي.</li>
+          <li data-en-only><strong>Why both MAC and IP?</strong> Portability &amp; layer separation! MAC (48-bit flat, allocated by IEEE) moves with the NIC like an SSN, while IP is hierarchical like a postal address for scalable routing.</li>
+          <li data-ar-only><strong>حواشي <bdi dir="ltr">ARP</bdi> المهمة:</strong> يعمل تلقائيا (<bdi dir="ltr">Plug-and-Play</bdi>)، مدة بقاء السجل <bdi dir="ltr">TTL ≈ 20 دقيقة</bdi>، استعلام <bdi dir="ltr">ARP Query</bdi> يكون <strong>بث عام (<bdi dir="ltr">Broadcast</bdi> إلى <code>FF-FF-FF-FF-FF-FF</code>)</strong>، والرد <strong>أحادي (<bdi dir="ltr">Unicast</bdi>)</strong>، و<strong>يشتغل داخل نفس الـ <bdi dir="ltr">LAN / Subnet</bdi> بس</strong> (الراوتر ما يمرر بث <bdi dir="ltr">ARP</bdi> لشبكة ثانية!).</li>
+          <li data-en-only><strong>ARP Exact Rules:</strong> Plug-and-play (zero admin setup), entry TTL ≈ 20 min, <strong>ARP Query = Broadcast (<code>FF-FF-FF-FF-FF-FF</code>)</strong>, <strong>ARP Reply = Unicast</strong>, and <strong>ARP works ONLY within the same LAN/subnet</strong> (routers do not forward L2 broadcasts).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span data-ar-only>4) السويتش (<bdi dir="ltr">Switch</bdi>) مقابل الراوتر (<bdi dir="ltr">Router</bdi>)</span><span data-en-only>4) Switches vs Routers Footnote</span></h3>
+        <ul>
+          <li data-ar-only><strong>وجه الشبه:</strong> كلاهما <strong>تخزين وتمرير (<bdi dir="ltr">Store-and-Forward</bdi>)</strong> وكلاهما عنده جدول تمرير.</li>
+          <li data-en-only><strong>Similarity:</strong> Both are store-and-forward devices and maintain forwarding tables.</li>
+          <li data-ar-only><strong>السويتش (<bdi dir="ltr">Layer 2</bdi>):</strong> يفحص عناوين <strong><bdi dir="ltr">MAC</bdi></strong>، شفاف للأجهزة (<bdi dir="ltr">Transparent</bdi>)، و<strong>يتعلم ذاتيا (<bdi dir="ltr">Self-Learning</bdi>)</strong> بتسجيل <code>(Src MAC, Port, TTL)</code> لكل إطار واصل؛ يمرر لمنفذ محدد لو عرف الوجهة، ويحذف الإطار لو الوجهة على نفس منفذ القدوم، ويبثه لكل المنافذ الأخرى (<bdi dir="ltr">Flood</bdi>) لو كانت الوجهة مجهولة! وكل منفذ فيه نطاق تصادم مستقل (<bdi dir="ltr">Full-Duplex</bdi> بدون تصادم).</li>
+          <li data-en-only><strong>Switch (Layer 2):</strong> Examines <strong>MAC</strong> headers, transparent, plug-and-play &amp; <strong>self-learning</strong> (records <code>&lt;Src MAC, port, TTL&gt;</code>); selectively forwards if known, drops if on same incoming segment, floods all other ports if unknown; isolates collision domains (full-duplex).</li>
+          <li data-ar-only><strong>الراوتر (<bdi dir="ltr">Layer 3</bdi>):</strong> يفحص عناوين <strong><bdi dir="ltr">IP</bdi></strong>، يبني جدوله بخوارزميات التوجيه (<bdi dir="ltr">LS / DV</bdi>)، ويفصل نطاقات البث (<bdi dir="ltr">Broadcast Domains</bdi>).</li>
+          <li data-en-only><strong>Router (Layer 3):</strong> Examines <strong>IP</strong> headers, computes tables via routing algorithms (LS/DV), and isolates broadcast domains.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="derive-box">
+      <summary><span data-ar-only>سؤال «ليش؟» متكرر: ليش نسوي نقل موثوق في طبقة الربط إذا <bdi dir="ltr">TCP</bdi> أصلا موثوق؟</span><span data-en-only>"Why?" Follow-Up: Why Have Both Link-Level and End-to-End Reliability?</span></summary>
+      <p data-ar-only style="margin-block:8px 0;">على الوصلات اللاسلكية (<bdi dir="ltr">WiFi</bdi>) نسبة تلف البتات عالية جدا. لو استنينا <bdi dir="ltr">TCP</bdi> يكتشف التلف من الطرف للطرف وينتظر الـ <bdi dir="ltr">Timeout</bdi> ويعيد الإرسال عبر الإنترنت كامل، الأداء راح ينهار! فتصحيح الخطأ محليا على القفزة اللاسلكية أسرع بمراحل، بينما الوصلات السلكية النظيفة (الألياف و <bdi dir="ltr">Ethernet</bdi>) ما تحتاجها وتعتمد على <bdi dir="ltr">TCP</bdi>.</p>
+      <p data-en-only style="margin-block:8px 0;">Wireless links suffer high bit-error rates; correcting a corrupted frame locally over that single hop is far faster than waiting for an end-to-end TCP timeout and retransmission across the whole Internet. Low-error wired links (fiber/Ethernet) skip L2 reliability and leave recovery to TCP.</p>
+    </details>
+  </section>
+
+  <!-- SECTION 8: 3 MCQs -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>7. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>7. Quick Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>8. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>8. Quick Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT GRADING</span>
     </div>
 

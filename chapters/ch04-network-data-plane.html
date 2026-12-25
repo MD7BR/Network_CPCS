@@ -114,7 +114,8 @@
     <a class="section-chip" href="#sec-router"><span class="num">01</span><span data-ar-only>الراوتر و LPM</span><span data-en-only>Router &amp; LPM</span></a>
     <a class="section-chip" href="#sec-ipv4"><span class="num">02</span><span data-ar-only>هيدر IPv4 و CIDR</span><span data-en-only>IPv4 &amp; CIDR</span></a>
     <a class="section-chip" href="#sec-dhcp"><span class="num">03</span><span data-ar-only>DHCP و IPv6</span><span data-en-only>DHCP &amp; IPv6</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">04</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">04</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">05</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick Check</span></a>
   </nav>
 
   <!-- ==================== SECTION 1: ROUTER & LPM ==================== -->
@@ -300,10 +301,97 @@
     </details>
   </section>
 
-  <!-- ==================== SECTION 4: MCQS ==================== -->
+  <!-- ==================== SECTION 4: SINGLE-SLIDE TRAPS ==================== -->
+  <section class="sheet" id="sec-traps">
+    <div class="sheet-header">
+      <h2><span data-ar-only>04 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>04 · Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
+      <span class="sheet-tag">HOL · FABRIC · FRAG · DHCP · OPENFLOW</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>تفاصيل الراوتر و <bdi dir="ltr">IPv4/IPv6</bdi> اللي تجي في الاختبار</h3>
+      <h3 data-en-only>High-Yield Single-Slide Details in Chapter 04</h3>
+      <p data-ar-only>هنا كل حواشي الفصل الرابع اللي تجي كأسئلة دقيقة: حجب مقدمة الطابور (<bdi dir="ltr">HOL Blocking</bdi>)، أنواع نسيج التحويل (<bdi dir="ltr">Switching Fabric</bdi>)، جدولة المخارج، وحدة الـ <code>8-byte</code> في تقطيع <bdi dir="ltr">IPv4</bdi>، تجميع المسارات (<bdi dir="ltr">Route Aggregation</bdi>)، منافذ <bdi dir="ltr">DHCP (67/68)</bdi>، وحقول <bdi dir="ltr">IPv6</bdi> و <bdi dir="ltr">OpenFlow</bdi>.</p>
+      <p data-en-only>Every Ch 04 single-slide trap in one place: HOL blocking, Memory/Bus/Crossbar fabrics, output scheduling (FIFO/Priority/RR/WFQ), IPv4 fragmentation 8-byte offset units, CIDR route aggregation, DHCP UDP ports 67/68 &amp; 4 returned items, IPv6 header fields, and OpenFlow Match+Action.</p>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only>معمارية الراوتر، <bdi dir="ltr">HOL Blocking</bdi>، ونسيج التحويل</h3>
+        <h3 data-en-only>Router Architecture, HOL Blocking &amp; Switching Fabrics</h3>
+        <ul>
+          <li data-ar-only><strong>منفذ الدخل (<bdi dir="ltr">Input Port</bdi>):</strong> ينفّذ البحث اللامركزي في نسخة محلية من جدول التمرير (<bdi dir="ltr">Decentralized Lookup</bdi>).</li>
+          <li data-en-only><strong>Input Port:</strong> performs decentralized lookup using a local copy of the forwarding table.</li>
+          <li data-ar-only><strong>حجب مقدمة الطابور (<bdi dir="ltr">Head-of-Line — HOL Blocking</bdi>):</strong> يصير في <strong>طابور الدخل</strong> لما حزمة في المقدمة تنتظر مخرج مشغول، فتوقف الحزم اللي وراها حتى لو مخارجها فاضية تماما!</li>
+          <li data-en-only><strong>Head-of-Line (HOL) Blocking:</strong> occurs at the <strong>input queue</strong> when a front packet waiting for a busy output blocks packets behind it even though <em>their</em> output ports are idle.</li>
+          <li data-ar-only><strong>3 أنواع لنسيج التحويل (<bdi dir="ltr">Switching Fabric</bdi>):</strong>
+            (1) <strong><bdi dir="ltr">Memory</bdi></strong> (الأبطأ، تمر بالـ <bdi dir="ltr">CPU</bdi> ومحدودة بعبورين للذاكرة)،
+            (2) <strong><bdi dir="ltr">Bus</bdi></strong> (ناقل مشترك، حزمة وحدة بالمرة)،
+            (3) <strong><bdi dir="ltr">Crossbar</bdi></strong> (الأسرع، مسارات متوازية تنقل عدة حزم بنفس اللحظة لمخارج مختلفة).</li>
+          <li data-en-only><strong>3 Switching Fabrics (slowest → fastest):</strong>
+            (1) <strong>Memory</strong> (CPU-copied, 2 bus crossings),
+            (2) <strong>Bus</strong> (shared bus, 1 packet at a time),
+            (3) <strong>Crossbar</strong> (parallel non-blocking paths across distinct input/output pairs).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>طوابير المخرج (<bdi dir="ltr">Output Queueing</bdi>) وسياسات الجدولة</h3>
+        <h3 data-en-only>Output Queueing, Drop-Tail &amp; Packet Scheduling</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Output Queueing</bdi>:</strong> يصير لما سرعة وصول الحزم من الـ <bdi dir="ltr">Fabric</bdi> تتعدى سرعة خط المخرج <code>R</code>.</li>
+          <li data-en-only><strong>Output Queueing:</strong> happens when packet arrival rate from the fabric exceeds output link rate <code>R</code>.</li>
+          <li data-ar-only><strong><bdi dir="ltr">Drop-Tail</bdi>:</strong> لما يمتلي البفر، الراوتر يرمي الحزمة الجديدة اللي توها واصلة.</li>
+          <li data-en-only><strong>Drop-Tail:</strong> when the output buffer is full, drop the newly arriving packet.</li>
+          <li data-ar-only><strong>سياسات الجدولة (<bdi dir="ltr">Scheduling</bdi>):</strong>
+            <code>FIFO</code> (بترتيب الوصول)،
+            <code>Priority</code> (الأولوية الأعلى دايما أول — قد تسبب مجاعة للأولوية الأقل)،
+            <code>Round-Robin (RR)</code> (دور دائري عادل بين الصفوف)،
+            <code>Weighted Fair Queueing (WFQ)</code> (تطوير للـ <bdi dir="ltr">RR</bdi> يعطي كل فئة حصة موزونة <code>w_i / Σw_j</code>).</li>
+          <li data-en-only><strong>Scheduling Policies:</strong>
+            <code>FIFO</code> (arrival order),
+            <code>Priority</code> (strict highest-class first),
+            <code>Round-Robin (RR)</code> (cyclically serves each class),
+            <code>WFQ</code> (generalized RR giving class <code>i</code> weighted share <code>w_i / Σw_j</code>).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>حقول هيدر <bdi dir="ltr">IPv4</bdi> (20 بايت) وفخ التقطيع (<bdi dir="ltr">Fragmentation</bdi>)</h3>
+        <h3 data-en-only>IPv4 20-Byte Header Fields &amp; Fragmentation Trap</h3>
+        <ul>
+          <li data-ar-only><strong><code>TTL</code>:</strong> ينقص <code>1</code> عند كل راوتر؛ وإذا وصل <code>0</code> تُرمى الحزمة لمنع الدوران اللانهائي (<bdi dir="ltr">Routing Loops</bdi>).</li>
+          <li data-en-only><strong><code>TTL</code>:</strong> decremented by <code>1</code> at every router; dropped at <code>0</code> to prevent routing loops.</li>
+          <li data-ar-only><strong><code>Header Checksum</code>:</strong> ينحسب من جديد عند <strong>كل راوتر</strong> لأن قيمة <code>TTL</code> تتغير بكل قفزة!</li>
+          <li data-en-only><strong><code>Header Checksum</code>:</strong> recomputed at <strong>every router</strong> because <code>TTL</code> changes at each hop.</li>
+          <li data-ar-only><strong><code>Protocol</code>:</strong> يحدد بروتوكول الطبقة العليا عند الوجهة فقط (<code>6 = TCP</code>، <code>17 = UDP</code>).</li>
+          <li data-en-only><strong><code>Protocol</code>:</strong> identifies upper-layer L4 protocol at the destination (<code>6 = TCP</code>, <code>17 = UDP</code>).</li>
+          <li data-ar-only><strong>تقطيع <bdi dir="ltr">IPv4 (Fragmentation)</bdi>:</strong> يستخدم <code>ID</code> (نفس الرقم لكل القطع)، <code>Flags</code> (<code>MF=1</code> باقي قطع، <code>MF=0</code> آخر قطعة)، و <strong><code>Offset</code> بوحدات 8 بايت</strong> (<code>offset = byte_start / 8</code>). إعادة التجميع تصير <strong>عند جهاز الوجهة النهائي فقط</strong>!</li>
+          <li data-en-only><strong>IPv4 Fragmentation:</strong> uses <code>16-bit ID</code>, <code>Flags</code> (<code>MF=1</code> more fragments, <code>MF=0</code> last), and <strong><code>13-bit Offset</code> in 8-byte units</strong> (<code>start_byte / 8</code>). Reassembly happens <strong>ONLY at the final destination host</strong>!</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>تجميع <bdi dir="ltr">CIDR</bdi>، تفاصيل <bdi dir="ltr">DHCP</bdi>، <bdi dir="ltr">IPv6</bdi> و <bdi dir="ltr">OpenFlow</bdi></h3>
+        <h3 data-en-only>CIDR Aggregation, DHCP Details, IPv6 &amp; OpenFlow</h3>
+        <ul>
+          <li data-ar-only><strong>تجميع المسارات (<bdi dir="ltr">CIDR Route Aggregation</bdi>):</strong> المزود يجمع عدة شبكات <code>/23</code> في إعلان واحد <code>/20</code>. ولو شركة نقلت لمزود ثاني يعلن <code>/23</code>، الراوترات توجه لها تلقائيا بقاعدة <strong><bdi dir="ltr">Longest Prefix Match</bdi></strong> (<code>/23</code> يغلب <code>/20</code>).</li>
+          <li data-en-only><strong>CIDR Route Aggregation:</strong> ISP advertises one <code>/20</code> for many <code>/23</code> blocks; if one customer moves to another ISP advertising <code>/23</code>, <strong>LPM</strong> routes it correctly (<code>/23</code> beats <code>/20</code>).</li>
+          <li data-ar-only><strong>تفاصيل <bdi dir="ltr">DHCP</bdi>:</strong> يشتغل على <code>UDP</code> (منفذ العميل <code>68</code>، السيرفر <code>67</code>)، ويبث لـ <code>255.255.255.255</code> من <code>0.0.0.0</code>. يرجّع <strong>4 أشياء</strong>: (1) عنوان <code>IP</code>، (2) قناع الشبكة، (3) عنوان الراوتر الافتراضي (<bdi dir="ltr">Default Gateway</bdi>)، (4) اسم و <code>IP</code> سيرفر <code>DNS</code> المحلي.</li>
+          <li data-en-only><strong>DHCP Under the Hood:</strong> runs over <code>UDP</code> (client port <code>68</code>, server <code>67</code>), broadcasts to <code>255.255.255.255</code>. Returns <strong>4 things</strong>: (1) IP address, (2) subnet mask, (3) first-hop router (default gateway), (4) local DNS name &amp; IP.</li>
+          <li data-ar-only><strong>حقول <bdi dir="ltr">IPv6</bdi> البديلة:</strong> هيدر ثابت <code>40 bytes</code>، بدون <code>Checksum</code>، بدون تقطيع بالراوترات؛ <code>Next Header</code> بدل <code>Protocol</code>، و <code>Hop Limit</code> بدل <code>TTL</code>.</li>
+          <li data-en-only><strong>IPv6 Fields:</strong> fixed <code>40-byte</code> header, NO checksum, NO router fragmentation; <code>Next Header</code> replaces <code>Protocol</code>, <code>Hop Limit</code> replaces <code>TTL</code>.</li>
+          <li data-ar-only><strong>التمرير العام (<bdi dir="ltr">Generalized Forwarding / OpenFlow</bdi>):</strong> جدول تدفقات <strong><bdi dir="ltr">Match + Action</bdi></strong> يطابق أي حقل في <bdi dir="ltr">L2/L3/L4</bdi> وينفذ: تمرير (<bdi dir="ltr">Forward</bdi>)، رفض (<bdi dir="ltr">Drop</bdi>)، أو تعديل الهيدر (<bdi dir="ltr">Modify</bdi>).</li>
+          <li data-en-only><strong>Generalized Forwarding (OpenFlow):</strong> <strong>Match + Action</strong> flow tables match any L2/L3/L4 header fields and execute <em>Forward</em>, <em>Drop</em>, or <em>Modify header</em>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: MCQS ==================== -->
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
-      <h2><span data-ar-only>04 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>04 · Quick Self-Check (3 MCQs)</span></h2>
+      <h2><span data-ar-only>05 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>05 · Quick Self-Check (3 MCQs)</span></h2>
       <span class="sheet-tag">INSTANT FEEDBACK</span>
     </div>
 

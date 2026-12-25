@@ -84,7 +84,8 @@
     <a class="section-chip" href="#sec-dns-sim"><span class="num">03</span><span data-ar-only>محاكي DNS</span><span data-en-only>DNS Animator</span></a>
     <a class="section-chip" href="#sec-p2p"><span class="num">04</span><span data-ar-only>P2P و BitTorrent</span><span data-en-only>P2P &amp; BitTorrent</span></a>
     <a class="section-chip" href="#sec-p2p-sim"><span class="num">05</span><span data-ar-only>ورشة P2P</span><span data-en-only>P2P Workbench</span></a>
-    <a class="section-chip" href="#sec-practice"><span class="num">06</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
+    <a class="section-chip" href="#sec-traps"><span class="num">06</span><span data-ar-only>فخاخ السلايدات</span><span data-en-only>Single-Slide Traps</span></a>
+    <a class="section-chip" href="#sec-practice"><span class="num">07</span><span data-ar-only>أسئلة سريعة</span><span data-en-only>Quick MCQs</span></a>
   </nav>
 
   <!-- SECTION 1: E-MAIL -->
@@ -405,11 +406,124 @@
     </div>
   </section>
 
-  <!-- SECTION 6: PRACTICE MCQS -->
+  <!-- SECTION 6: SINGLE-SLIDE TRAPS & COMPLETE SLIDE FOOTNOTES -->
+  <section id="sec-traps" class="sheet">
+    <div class="sheet-header">
+      <h2 data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</h2>
+      <h2 data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</h2>
+      <span class="sheet-tag">HTTP · CACHE · COOKIES · CDN · DASH</span>
+    </div>
+
+    <div class="intuition-panel">
+      <h3 data-ar-only>وش اللي ينساها الطلاب في الفصل الثاني؟</h3>
+      <h3 data-en-only>Most-Missed Single-Slide Facts in Chapter 02</h3>
+      <p data-ar-only>أسئلة الويب والوسائط في الفصل الثاني تعتمد على تفاصيل محددة: فرق <bdi dir="ltr">RTT</bdi> بين <bdi dir="ltr">Persistent</bdi> و <bdi dir="ltr">Non-Persistent HTTP</bdi> مع الاتصالات المتوازية، رد <code>304 Not Modified</code>، مكونات الـ <bdi dir="ltr">Cookies</bdi> الأربعة، حساب الكاش (<bdi dir="ltr">Web Cache</bdi>)، استراتيجيات الـ <bdi dir="ltr">CDN</bdi>، ومن اللي يختار الجودة في <bdi dir="ltr">DASH</bdi>.</p>
+      <p data-en-only>Ch 02 traps center on HTTP RTT math (sequential vs parallel connections), Conditional GET 304, the 4 Cookie components, Web Cache utilization &amp; average delay, why SMTP never pulls mail, CDN Enter Deep vs Bring Home, and client-side bitrate selection in DASH.</p>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title" data-ar-only>قوانين زمن استجابة HTTP (مع DNS والتوازي) وحساب Web Cache</div>
+      <div class="formula-title" data-en-only>HTTP Response Time (Sequential vs Parallel) &amp; Web Cache Formulas</div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi>T</mi><mtext>non-persist, seq</mtext></msub>
+          <mo>=</mo>
+          <mo>∑</mo><msub><mtext class="term-tip" data-tip-title="RTT_DNS" data-tip-ar="مجموع أزمنة RTT لاستعلامات DNS حتى يرجع عنوان IP." data-tip-en="Sum of DNS lookup RTTs to resolve the server IP.">RTT</mtext><mtext>DNS</mtext></msub>
+          <mo>+</mo>
+          <mn>2</mn><mo>(</mo><mn>1</mn><mo>+</mo><mi class="term-tip" data-tip-title="N" data-tip-ar="عدد العناصر المدمجة في الصفحة (صور، ملفات) غير ملف HTML الأساسي." data-tip-en="Number of referenced objects besides the base HTML file.">N</mi><mo>)</mo>
+          <msub><mtext class="term-tip" data-tip-title="RTT_0" data-tip-ar="زمن الذهاب والعودة بين العميل وسيرفر الويب." data-tip-en="Round-trip time between client and web server.">RTT</mtext><mn>0</mn></msub>
+        </math>
+        <math display="block">
+          <msub><mi>T</mi><mtext>non-persist, parallel (P)</mtext></msub>
+          <mo>=</mo>
+          <mo>∑</mo><msub><mtext>RTT</mtext><mtext>DNS</mtext></msub>
+          <mo>+</mo>
+          <mn>2</mn><msub><mtext>RTT</mtext><mn>0</mn></msub>
+          <mo>+</mo>
+          <mn>2</mn><mo>⌈</mo><mfrac><mi>N</mi><mi class="term-tip" data-tip-title="P" data-tip-ar="عدد اتصالات TCP المتوازية المفتوحة بنفس الوقت." data-tip-en="Number of parallel TCP connections opened simultaneously.">P</mi></mfrac><mo>⌉</mo>
+          <msub><mtext>RTT</mtext><mn>0</mn></msub>
+        </math>
+        <math display="block">
+          <msub><mtext>Util</mtext><mtext>with cache</mtext></msub>
+          <mo>=</mo>
+          <mo>(</mo><mn>1</mn><mo>−</mo><mi class="term-tip" data-tip-title="h (Hit Rate)" data-tip-ar="نسبة الطلبات اللي يلقاها الكاش المحلي (مثلا 0.4 يعني 40%)." data-tip-en="Cache hit rate fraction (e.g., 0.4 = 40% served locally).">h</mi><mo>)</mo>
+          <mo>⋅</mo>
+          <msub><mtext>Util</mtext><mtext>no cache</mtext></msub>
+        </math>
+        <math display="block">
+          <msub><mi>T</mi><mtext>avg</mtext></msub>
+          <mo>=</mo>
+          <mi>h</mi><mo>⋅</mo><msub><mi class="term-tip" data-tip-title="T_cache" data-tip-ar="زمن الاستجابة من الكاش المحلي (عادة ملي ثواني قليلة)." data-tip-en="Response time on a local cache hit (usually a few ms).">T</mi><mtext>cache</mtext></msub>
+          <mo>+</mo>
+          <mo>(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mo>)</mo><mo>⋅</mo><msub><mi class="term-tip" data-tip-title="T_origin" data-tip-ar="زمن الاستجابة الكلي من السيرفر الأصلي عند عدم وجود الملف بالكاش (Cache Miss)." data-tip-en="Total response time from origin server on a cache miss.">T</mi><mtext>origin</mtext></msub>
+        </math>
+      </div>
+      <div class="symbol-key">
+        <div><code>Non-Persistent</code> — <span data-ar-only><code>2·RTT₀</code> لكل عنصر (اتصال TCP جديد كل مرة)</span><span data-en-only><code>2·RTT₀</code> per object (new TCP per object)</span></div>
+        <div><code>Persistent</code> — <span data-ar-only><code>2·RTT₀</code> للأساسي + <code>1·RTT₀</code> لكل عنصر (أو <code>1·RTT₀</code> للكل مع <bdi dir="ltr">Pipelining</bdi>)</span><span data-en-only><code>2·RTT₀</code> base + <code>1·RTT₀</code>/object (or <code>1·RTT₀</code> pipelined)</span></div>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3 data-ar-only><bdi dir="ltr">Conditional GET (304)</bdi> وملفات <bdi dir="ltr">Cookies</bdi></h3>
+        <h3 data-en-only>Conditional GET (304) &amp; Cookies (4 Components)</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Conditional GET</bdi>:</strong> الكاش يرسل الهيدر <code>If-modified-since: &lt;date&gt;</code>. لو الملف ما تغير، السيرفر يرد <code>304 Not Modified</code> <strong>بدون إرسال الملف نفسه</strong> لتوفير الوقت والباندويدث.</li>
+          <li data-en-only><strong>Conditional GET:</strong> cache sends <code>If-modified-since: &lt;date&gt;</code>; if unchanged, origin replies <code>304 Not Modified</code> with <strong>no object body</strong>.</li>
+          <li data-ar-only><strong>مكونات <bdi dir="ltr">Cookies</bdi> الأربعة:</strong> (1) سطر <code>Set-cookie</code> في رد <bdi dir="ltr">HTTP</bdi>، (2) سطر <code>Cookie</code> في طلب <bdi dir="ltr">HTTP</bdi> التالي، (3) ملف <bdi dir="ltr">Cookie</bdi> محفوظ على جهاز المستخدم (يديره المتصفح)، (4) قاعدة بيانات خلفية (<bdi dir="ltr">Back-end DB</bdi>) في الموقع.</li>
+          <li data-en-only><strong>4 Cookie Components:</strong> (1) cookie header in HTTP response (<code>Set-cookie</code>), (2) cookie header in next HTTP request (<code>Cookie</code>), (3) cookie file on user's host managed by browser, (4) back-end database at website.</li>
+          <li data-ar-only><strong>ليش <bdi dir="ltr">Web Cache</bdi>؟</strong> لأنه يخفض استخدام خط الإنترنت بنسبة <code>(1 − h)</code> فيختفي طابور التأخير الضخم بدون ما نشتري خط أسرع.</li>
+          <li data-en-only><strong>Why Web Cache?</strong> Cutting access-link utilization by <code>(1 − h)</code> avoids queueing explosion at much lower cost than upgrading the link.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>فخ <bdi dir="ltr">HTTP Pull</bdi> مقابل <bdi dir="ltr">SMTP Push</bdi></h3>
+        <h3 data-en-only>HTTP Pull vs SMTP Push (Mail Retrieval Trap)</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">SMTP</bdi> بروتوكول دفع (<bdi dir="ltr">Push</bdi>) فقط:</strong> المرسل يدف الرسالة لسيرفر المستقبل؛ ما تقدر تستخدم <bdi dir="ltr">SMTP</bdi> عشان تسحب إيميلاتك من الصندوق!</li>
+          <li data-en-only><strong>SMTP is strictly Push:</strong> the sending side pushes mail to the receiver's server; you can NEVER use SMTP to retrieve mail from your mailbox.</li>
+          <li data-ar-only>سحب الإيميلات من الصندوق لازم يكون ببروتوكول <strong>سحب (<bdi dir="ltr">Pull</bdi>)</strong>: <code>IMAP</code> أو <code>POP3</code> أو <code>HTTP</code> (البريد عبر الويب).</li>
+          <li data-en-only>Mail retrieval from the receiver's mail server MUST use a <strong>pull</strong> protocol: <code>IMAP</code>, <code>POP3</code>, or <code>HTTP</code> (webmail).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>بث الفيديو <bdi dir="ltr">DASH</bdi> وشبكات <bdi dir="ltr">CDN</bdi></h3>
+        <h3 data-en-only>Video Streaming (DASH) &amp; CDN Placement</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">DASH</bdi> (<bdi dir="ltr">Dynamic Adaptive Streaming over HTTP</bdi>):</strong> الفيديو يتقسم لقطع مشفرة بعدة جودات مع ملف <strong><bdi dir="ltr">Manifest</bdi></strong> فيه روابط كل جودة.</li>
+          <li data-en-only><strong>DASH:</strong> video is split into chunks encoded at multiple bitrates, indexed by a <strong>manifest file</strong> of URLs.</li>
+          <li data-ar-only><strong>فخ الاختبار في <bdi dir="ltr">DASH</bdi>:</strong> <strong>العميل (<bdi dir="ltr">Client</bdi>)</strong> هو اللي يقيس سرعة النت عنده ويقرر متى يطلب القطعة، وبأي جودة (<bdi dir="ltr">Bitrate</bdi>)، ومن أي رابط — <strong>مو السيرفر!</strong></li>
+          <li data-en-only><strong>DASH Exam Trap:</strong> the <strong>client</strong> (NOT the server!) measures bandwidth and decides <em>when</em> to request, <em>which bitrate</em> to request, and <em>where</em> (which URL) to fetch from.</li>
+          <li data-ar-only><strong><bdi dir="ltr">CDN — Enter Deep</bdi>:</strong> نشر سيرفرات صغيرة بكثرة جوا شبكات مزودي الوصول (<bdi dir="ltr">Access ISPs</bdi>) عشان تكون أقرب شي للمستخدم (مثل <bdi dir="ltr">Akamai</bdi>).</li>
+          <li data-en-only><strong>CDN — Enter Deep:</strong> deploy many small clusters deep inside access ISPs, close to end users (e.g., Akamai).</li>
+          <li data-ar-only><strong><bdi dir="ltr">CDN — Bring Home</bdi>:</strong> عدد أقل من السيرفرات الضخمة في نقاط <bdi dir="ltr">IXP</bdi> قريبة من مزودي الوصول، أسهل بالصيانة (مثل <bdi dir="ltr">Limelight</bdi>).</li>
+          <li data-en-only><strong>CDN — Bring Home:</strong> fewer, larger clusters placed at IXPs near access ISPs—lower maintenance/management overhead (e.g., Limelight).</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-ar-only>ملخص فخاخ <bdi dir="ltr">BitTorrent</bdi> و <bdi dir="ltr">DNS TTL</bdi></h3>
+        <h3 data-en-only>BitTorrent &amp; DNS TTL Quick Traps</h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">BitTorrent</bdi>:</strong> <bdi dir="ltr">Tracker</bdi> يعطي قائمة الجيران ← اختيار القطع بـ <strong><bdi dir="ltr">Rarest First</bdi></strong> ← إرسال لأعلى 4 بـ <strong><bdi dir="ltr">Tit-for-Tat</bdi></strong> (كل 10 ثواني) ← تجربة جار عشوائي كل <strong>30 ثانية</strong> بـ <strong><bdi dir="ltr">Optimistic Unchoking</bdi></strong>.</li>
+          <li data-en-only><strong>BitTorrent:</strong> Tracker gives peer list → <strong>Rarest First</strong> chunk selection → <strong>Tit-for-Tat</strong> top-4 unchoking (every 10s) → <strong>Optimistic Unchoking</strong> of 1 random peer every <strong>30s</strong>.</li>
+          <li data-ar-only><strong><bdi dir="ltr">DNS Caching &amp; TTL</bdi>:</strong> السيرفر المحلي يخزن إجابات <bdi dir="ltr">TLD</bdi> و <bdi dir="ltr">A</bdi> حتى ينتهي الـ <code>TTL</code>؛ عشان كذا سيرفرات الـ <code>Root</code> نادرا ما تنطلب مباشرة.</li>
+          <li data-en-only><strong>DNS Caching &amp; TTL:</strong> Local DNS caches TLD and A records until <code>TTL</code> expires, so Root servers are rarely contacted.</li>
+          <li data-ar-only><strong>سجل <code>MX</code> و <code>CNAME</code>:</strong> يعطون <em>اسم جهاز</em> مو <bdi dir="ltr">IP</bdi> مباشر، فغالبا يجي معهم سجل <code>A</code> إضافي يجيب الـ <bdi dir="ltr">IP</bdi> حقهم.</li>
+          <li data-en-only><strong><code>MX</code> &amp; <code>CNAME</code> Trap:</strong> both return a <em>hostname</em> (not an IP), so an accompanying <code>A</code> record is needed to get the actual IP.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: PRACTICE MCQS -->
   <section id="sec-practice" class="sheet">
     <div class="sheet-header">
-      <h2 data-ar-only>6. اختبر فهمك السريع (3 أسئلة)</h2>
-      <h2 data-en-only>6. Quick Knowledge Check (3 MCQs)</h2>
+      <h2 data-ar-only>7. اختبر فهمك السريع (3 أسئلة)</h2>
+      <h2 data-en-only>7. Quick Knowledge Check (3 MCQs)</h2>
       <span class="sheet-tag">Instant Feedback</span>
     </div>
 

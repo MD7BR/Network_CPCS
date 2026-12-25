@@ -404,14 +404,14 @@
       </div>
     </div>
 
-    <!-- W2: 16-bit UDP Checksum + TCP 3-Way Handshake -->
+    <!-- W2: 16-bit UDP Checksum + TCP 3-Way Handshake + Cumulative ACK & Fast Retransmit -->
     <div class="exam-q-card">
       <div class="exam-q-head">
-        <span class="exam-q-title"><span class="layer-badge layer-l4">Ch 03</span> <span data-ar-only>8) حساب <bdi dir="ltr">16-Bit UDP Checksum</bdi> + المصافحة الثلاثية <bdi dir="ltr">TCP 3-Way Handshake</bdi></span><span data-en-only>8) 16-Bit UDP Internet Checksum + TCP 3-Way Handshake</span></span>
+        <span class="exam-q-title"><span class="layer-badge layer-l4">Ch 03</span> <span data-ar-only>8) <bdi dir="ltr">UDP Checksum</bdi> + المصافحة الثلاثية + فخ <bdi dir="ltr">TCP Cumulative ACK &amp; Fast Retransmit</bdi></span><span data-en-only>8) UDP Checksum + TCP 3-Way Handshake + Cumulative ACK &amp; Fast Retransmit</span></span>
         <span class="exam-pts">6 PTS</span>
       </div>
-      <p class="exam-prompt" data-ar-only>(أ) احسب <bdi dir="ltr">16-bit Checksum</bdi> للكلمتين: <code>1110011001100110</code> و <code>1101010101010101</code> مع تدوير الحمل (<bdi dir="ltr">wraparound</bdi>) والمتمم الأحادي (<bdi dir="ltr">1's complement</bdi>). (ب) اكتب رسائل المصافحة الثلاثية لـ <bdi dir="ltr">TCP</bdi> إذا كان <code>client_isn = 100</code> و <code>server_isn = 500</code>.</p>
-      <p class="exam-prompt" data-en-only>(a) Compute the 16-bit UDP Internet Checksum for <code>1110011001100110</code> and <code>1101010101010101</code> (including carry wraparound and 1's complement). (b) Write the 3 segments of the TCP 3-way handshake given <code>client_isn = 100</code> and <code>server_isn = 500</code>.</p>
+      <p class="exam-prompt" data-ar-only>(أ) احسب <bdi dir="ltr">16-bit Checksum</bdi> للكلمتين: <code>1110011001100110</code> و <code>1101010101010101</code> مع تدوير الحمل (<bdi dir="ltr">wraparound</bdi>) والمتمم الأحادي (<bdi dir="ltr">1's complement</bdi>). (ب) اكتب رسائل المصافحة الثلاثية لـ <bdi dir="ltr">TCP</bdi> إذا كان <code>client_isn = 100</code> و <code>server_isn = 500</code>. (ج) أرسل <bdi dir="ltr">Host A</bdi> خمس قطع <bdi dir="ltr">TCP</bdi> متتالية حجم كل منها <code>100 bytes</code> تبدأ من <code>Seq = 1000</code> (<code>Seg 1: 1000..1099</code> حتى <code>Seg 5: 1400..1499</code>)؛ وصلت <code>Seg 1</code> سليمة، ضاعت <code>Seg 2</code>، ووصلت <code>Seg 3, 4, 5</code> خارج الترتيب. وش رقم الـ <bdi dir="ltr">ACK</bdi> اللي يرجعه <bdi dir="ltr">Host B</bdi> بعد كل قطعة؟ وش يصير عند <bdi dir="ltr">Host A</bdi> بعد 3 <bdi dir="ltr">Dup ACKs</bdi>؟ وبعد إعادة إرسال <code>Seg 2</code> ووصولها، وش رقم الـ <bdi dir="ltr">Cumulative ACK</bdi> القافز اللي يرجعه <bdi dir="ltr">Host B</bdi> وليش؟</p>
+      <p class="exam-prompt" data-en-only>(a) Compute the 16-bit UDP Internet Checksum for <code>1110011001100110</code> and <code>1101010101010101</code> (including carry wraparound and 1's complement). (b) Write the 3 segments of the TCP 3-way handshake given <code>client_isn = 100</code> and <code>server_isn = 500</code>. (c) Host A sends 5 consecutive 100-byte TCP segments starting at <code>Seq = 1000</code> (<code>Seg 1: 1000..1099</code> through <code>Seg 5: 1400..1499</code>); <code>Seg 1</code> arrives, <code>Seg 2</code> is lost, and <code>Seg 3, 4, 5</code> arrive out-of-order. List the <code>ACK</code> returned by Host B after each arrival, state what Host A triggers on 3 duplicate ACKs, and give the final Jump-Over Cumulative <code>ACK</code> once retransmitted <code>Seg 2</code> arrives (and why).</p>
       <textarea class="scratchpad" id="w-pad-2" placeholder="?"></textarea>
       <details class="derive-box">
         <summary><span data-ar-only>إظهار الحل النموذجي (6 درجات)</span><span data-en-only>Reveal Model Solution (6 Marks)</span></summary>
@@ -425,11 +425,17 @@
             </math>
           </div>
           <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
-            <li><strong>UDP Checksum (3 pts):</strong> Raw sum = <code>1 1011101110111011</code>; wraparound carry +1 gives <code>1011101110111100</code>; 1's complement = <code>0100010001000011</code>.</li>
-            <li><strong>TCP 3-Way Handshake (3 pts):</strong>
+            <li><strong>(a) UDP Checksum (2 pts):</strong> Raw sum = <code>1 1011101110111011</code>; wraparound carry +1 gives <code>1011101110111100</code>; 1's complement = <code>0100010001000011</code>.</li>
+            <li><strong>(b) TCP 3-Way Handshake (2 pts):</strong>
               (1) Client → Server: <code>SYN=1, Seq=100</code>;
               (2) Server → Client: <code>SYN=1, ACK=1, Seq=500, Ack=101</code>;
               (3) Client → Server: <code>SYN=0, ACK=1, Seq=101, Ack=501</code>.
+            </li>
+            <li><strong>(c) TCP Cumulative ACK, Out-of-Order Buffering &amp; Fast Retransmit (2 pts):</strong>
+              <code>Seg 1</code> arrives → <code>ACK = 1100</code>.
+              <code>Seg 3, 4, 5</code> arrive out-of-order → Host B <strong>buffers</strong> all three and returns 3 duplicate ACKs: <code>ACK = 1100</code>, <code>ACK = 1100</code>, <code>ACK = 1100</code> (still waiting for byte 1100).
+              Host A receives 3 Dup ACKs → immediately triggers <strong>Fast Retransmit</strong> of <code>Seg 2 (Seq=1100)</code> without waiting for timeout.
+              When retransmitted <code>Seg 2</code> arrives, it fills the gap, so Host B returns a single <strong>Jump-Over Cumulative ACK = 1500</strong> (acknowledging <code>Seg 2</code> plus already-buffered <code>Seg 3, 4, 5</code> at once!).
             </li>
           </ol>
         </div>
