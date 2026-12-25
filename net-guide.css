@@ -4,52 +4,52 @@
    ========================================================================== */
 
 :root {
-  /* Matte Night-Shift Telemetry Ramp (Default — Zero Blinding White) */
-  --navy-950: #0c131d;
-  --navy-900: #111b28;
-  --navy-800: #172435;
-  --navy-700: #1f3046;
-  --navy-line: rgba(226, 236, 248, 0.10);
+  /* Architectural Raw Concrete & Cast-Metal Ramp (Zero Neon, Zero Slop) */
+  --navy-950: #111418;
+  --navy-900: #171b20;
+  --navy-800: #1e232a;
+  --navy-700: #282f38;
+  --navy-line: rgba(232, 229, 222, 0.10);
 
-  /* Sheet & Card Surfaces (Default = Calm Matte Slate, NOT Blinding White) */
-  --paper-50: #131f2e;
-  --paper-100: #0f1926;
-  --paper-200: #1a293c;
-  --card-bg: #182638;
-  --paper-line: rgba(226, 236, 248, 0.09);
+  /* Sheet & Card Surfaces (Matte Charcoal Concrete) */
+  --paper-50: #171b20;
+  --paper-100: #13171b;
+  --paper-200: #1f252c;
+  --card-bg: #1d2229;
+  --paper-line: rgba(232, 229, 222, 0.09);
 
-  /* Text Roles (Three Quiet Tinted Neutrals) */
-  --ink-primary: #e6edf6;
-  --ink-secondary: #a8bad0;
-  --ink-muted: #768ca8;
+  /* Text Roles (Warm Concrete Chalk — Zero Cold Blue Glare) */
+  --ink-primary: #eae7e0;
+  --ink-secondary: #b0ada5;
+  --ink-muted: #807d75;
 
-  --chalk-primary: #e6edf6;
-  --chalk-secondary: #a8bad0;
-  --chalk-muted: #768ca8;
+  --chalk-primary: #eae7e0;
+  --chalk-secondary: #b0ada5;
+  --chalk-muted: #807d75;
 
-  /* Authentic 5-Layer TCP/IP Color Coding */
-  --l5-app: #3b82f6;       /* Application — Cobalt */
-  --l5-bright: #60a5fa;
-  --l4-trans: #10b981;     /* Transport — Emerald */
-  --l4-bright: #34d399;
-  --l3-net: #d97706;       /* Network — Amber */
-  --l3-bright: #fbbf24;
-  --l2-link: #dc2626;      /* Link — Crimson */
-  --l2-bright: #f87171;
-  --l1-sec: #6366f1;       /* Security / Physical — Indigo */
-  --l1-bright: #818cf8;
+  /* Authentic 5-Layer TCP/IP Color Coding (Disciplined Architectural Inks) */
+  --l5-app: #4b7ec2;       /* Application — Blueprint Cobalt */
+  --l5-bright: #7aa8e2;
+  --l4-trans: #2f9e75;     /* Transport — Industrial Emerald */
+  --l4-bright: #55c49a;
+  --l3-net: #c7832a;       /* Network — Oxidized Copper/Amber */
+  --l3-bright: #e5a94c;
+  --l2-link: #c44747;      /* Link — Iron-Oxide Crimson */
+  --l2-bright: #e27474;
+  --l1-sec: #6f6ec4;       /* Security / Physical — Slate Indigo */
+  --l1-bright: #9b9ae0;
 
-  /* Active Accent & Semantics */
-  --accent: #38bdf8;
-  --accent-bright: #38bdf8;
-  --code-bg: rgba(230, 237, 246, 0.09);
-  --code-ink: #7dd3fc;
-  --ok: #34d399;
-  --ok-bright: #34d399;
-  --ok-soft: rgba(52, 211, 153, 0.14);
-  --err: #f87171;
-  --err-bright: #f87171;
-  --err-soft: rgba(248, 113, 113, 0.14);
+  /* Active Accent & Semantics (Brushed Copper-Steel + Muted Teal) */
+  --accent: #6aa8d6;
+  --accent-bright: #7db8e4;
+  --code-bg: rgba(234, 231, 224, 0.08);
+  --code-ink: #8ec5eb;
+  --ok: #55c49a;
+  --ok-bright: #55c49a;
+  --ok-soft: rgba(85, 196, 154, 0.13);
+  --err: #e27474;
+  --err-bright: #e27474;
+  --err-soft: rgba(226, 116, 116, 0.13);
 
   /* Typography */
   --font-en-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -124,15 +124,21 @@ body {
   margin: 0;
   background-color: var(--navy-950);
   background-image:
-    radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.055), transparent 46%),
-    linear-gradient(to right, rgba(226, 236, 248, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 236, 248, 0.024) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+    linear-gradient(rgba(17, 20, 24, 0.80), rgba(17, 20, 24, 0.86)),
+    url("assets/bg-concrete-grain.jpg");
+  background-size: cover;
+  background-attachment: fixed;
+  background-position: center;
   color: var(--chalk-primary);
   font-family: var(--font-en-ui);
   line-height: 1.62;
   padding-block-end: 84px;
   -webkit-font-smoothing: antialiased;
+}
+html[data-theme="paper"] body {
+  background-color: #dfd8c8;
+  background-image: none;
+  color: var(--ink-primary);
 }
 
 /* Strict RTL Rules */
@@ -268,7 +274,68 @@ html[dir="rtl"] .hero-meta { font-family: var(--font-ar-ui); font-size: 0.85rem;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: radial-gradient(circle at 55% 45%, rgba(56, 189, 248, 0.10), transparent 68%);
+  background: rgba(17, 20, 24, 0.42);
+}
+
+/* Scene Hero with Real Concrete Architectural Photography */
+.hero-scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 410px;
+  background-color: #14171b;
+  background-image: url("assets/hero-concrete-hub.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--navy-line);
+  border-radius: var(--r-sheet);
+  overflow: hidden;
+  margin-block-end: 24px;
+}
+.hero-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgba(16, 19, 23, 0.88) 0%, rgba(16, 19, 23, 0.68) 48%, rgba(16, 19, 23, 0.16) 100%);
+  pointer-events: none;
+}
+html[dir="ltr"] .hero-scene {
+  justify-content: flex-end;
+}
+html[dir="ltr"] .hero-scene::before {
+  background: linear-gradient(270deg, rgba(16, 19, 23, 0.90) 0%, rgba(16, 19, 23, 0.72) 50%, rgba(16, 19, 23, 0.18) 100%);
+}
+.hero-scene .hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  padding: 40px 36px;
+}
+@media (max-width: 860px) {
+  .hero-scene { min-height: 340px; align-items: flex-end; }
+  .hero-scene::before { background: linear-gradient(0deg, rgba(16, 19, 23, 0.94) 18%, rgba(16, 19, 23, 0.52) 70%, rgba(16, 19, 23, 0.25) 100%); }
+  .hero-scene .hero-copy { padding: 24px 20px; max-width: 100%; }
+}
+
+/* Editorial Monograph Hardware Plate */
+.editorial-plate {
+  margin: 18px 0 22px;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+  background: var(--paper-100);
+}
+.editorial-plate img {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+}
+.editorial-plate figcaption {
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  border-block-start: 1px solid var(--paper-line);
 }
 .hero-art svg { width: 100%; max-width: 420px; height: auto; }
 

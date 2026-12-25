@@ -48,7 +48,7 @@
 </header>
 
 <main class="page-wrap">
-  <section class="hero-stage">
+  <section class="hero-scene">
     <div class="hero-copy">
       <div class="hero-meta">
         <span data-ar-only>شبكات الحاسب · مرجع تفاعلي كامل (Kurose &amp; Ross)</span>
@@ -56,8 +56,8 @@
       </div>
       <h1 data-ar-only>دليل البروتوكولات والشبكات التفاعلي</h1>
       <h1 data-en-only>Computer Networks · Protocol Field Guide</h1>
-      <p data-ar-only>افهم كل طبقة من التطبيقات لين التشفير والـ <bdi dir="ltr">CRC</bdi> بأجهزة تفاعلية تمشي خطوة بخطوة: جرّب حساب التأخير، <bdi dir="ltr">DNS</bdi>، <bdi dir="ltr">UDP Checksum</bdi>، <bdi dir="ltr">TCP</bdi>، تقسيم <bdi dir="ltr">CIDR</bdi>، توجيه <bdi dir="ltr">Dijkstra/DV</bdi>، قسمة <bdi dir="ltr">CRC</bdi> باليد، وانتقال الحزم بين الراوترات!</p>
-      <p data-en-only>Master every layer from Application to Link &amp; Security with full-step dual-mode simulators: Packet Delay, DNS, 16-bit Checksum, TCP Seq/ACK, CIDR Subnetting, Link-State &amp; Distance Vector, Hand-Solved CRC, Multi-Hop Packet Transit, and RSA.</p>
+      <p data-ar-only>افهم كل طبقة من التطبيقات لين التشفير والـ <bdi dir="ltr">CRC</bdi> بأجهزة تفاعلية وورق حل باليد: جرّب حساب التأخير، <bdi dir="ltr">DNS</bdi>، جمع <bdi dir="ltr">UDP Checksum</bdi>، <bdi dir="ltr">TCP</bdi>، تقسيم <bdi dir="ltr">CIDR</bdi>، توجيه <bdi dir="ltr">Dijkstra/DV</bdi>، قسمة <bdi dir="ltr">CRC</bdi> المطوّلة، وانتقال الحزم بين الراوترات.</p>
+      <p data-en-only>Master every layer from Application to Link &amp; Security with pen-and-paper worksheets and kinetic simulators: Packet Delay, DNS, 16-bit Checksum, TCP Cumulative ACK, CIDR Subnetting, Link-State &amp; Distance Vector, Hand-Solved CRC, Multi-Hop Packet Transit, and RSA.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="chapters/ch01-intro-delay-layers.html">
           <span data-ar-only>ابدأ من الفصل 01</span>
@@ -69,64 +69,6 @@
           <span data-en-only>Jump to CRC &amp; Packet Transit</span>
         </a>
       </div>
-    </div>
-
-    <!-- Bespoke 5-Layer Telemetry Blueprint Schematic -->
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 400 296" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
-        <defs>
-          <pattern id="hero-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(226,236,248,0.05)" stroke-width="1"/>
-          </pattern>
-          <marker id="h-arr" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-            <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#38bdf8"/>
-          </marker>
-        </defs>
-        <rect x="6" y="6" width="388" height="284" rx="10" fill="url(#hero-grid)" stroke="rgba(226,236,248,0.08)"/>
-        <!-- Downward encapsulation bus -->
-        <line x1="36" y1="38" x2="36" y2="252" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#h-arr)"/>
-        <text x="22" y="148" text-anchor="middle" fill="#768ca8" font-size="9" transform="rotate(-90 22 148)">ENCAPSULATION</text>
-
-        <!-- L5 -->
-        <rect x="54" y="20" width="318" height="40" rx="8" fill="#17284a" stroke="#60a5fa" stroke-width="1.6"/>
-        <text x="70" y="38" fill="#60a5fa" font-size="10" font-weight="700">L5 · APPLICATION</text>
-        <text x="70" y="52" fill="#e6edf6" font-size="11">HTTP · SMTP/IMAP · DNS · P2P</text>
-        <rect x="304" y="29" width="56" height="22" rx="4" fill="#0c131d" stroke="#60a5fa" stroke-width="1"/>
-        <text x="332" y="44" text-anchor="middle" fill="#60a5fa" font-size="9.5" font-weight="700">Message</text>
-
-        <!-- L4 -->
-        <rect x="54" y="72" width="318" height="40" rx="8" fill="#0d332a" stroke="#34d399" stroke-width="1.6"/>
-        <text x="70" y="90" fill="#34d399" font-size="10" font-weight="700">L4 · TRANSPORT</text>
-        <text x="70" y="104" fill="#e6edf6" font-size="11">UDP Checksum · rdt · TCP Cum-ACK</text>
-        <rect x="304" y="81" width="56" height="22" rx="4" fill="#0c131d" stroke="#34d399" stroke-width="1"/>
-        <text x="332" y="96" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">Segment</text>
-
-        <!-- L3 -->
-        <rect x="54" y="124" width="318" height="40" rx="8" fill="#362410" stroke="#fbbf24" stroke-width="1.6"/>
-        <text x="70" y="142" fill="#fbbf24" font-size="10" font-weight="700">L3 · NETWORK</text>
-        <text x="70" y="156" fill="#e6edf6" font-size="11">CIDR · LPM · Dijkstra LS · DV</text>
-        <rect x="304" y="133" width="56" height="22" rx="4" fill="#0c131d" stroke="#fbbf24" stroke-width="1"/>
-        <text x="332" y="148" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">Datagram</text>
-
-        <!-- L2 -->
-        <rect x="54" y="176" width="318" height="40" rx="8" fill="#38181d" stroke="#f87171" stroke-width="1.6"/>
-        <text x="70" y="194" fill="#f87171" font-size="10" font-weight="700">L2 · LINK LAYER</text>
-        <text x="70" y="208" fill="#e6edf6" font-size="11">CRC Mod-2 · CSMA/CD · ARP · MAC</text>
-        <rect x="304" y="185" width="56" height="22" rx="4" fill="#0c131d" stroke="#f87171" stroke-width="1"/>
-        <text x="332" y="200" text-anchor="middle" fill="#f87171" font-size="9.5" font-weight="700">Frame</text>
-
-        <!-- SEC -->
-        <rect x="54" y="228" width="318" height="40" rx="8" fill="#211f4d" stroke="#818cf8" stroke-width="1.6"/>
-        <text x="70" y="246" fill="#818cf8" font-size="10" font-weight="700">SECURITY · CRYPTO</text>
-        <text x="70" y="260" fill="#e6edf6" font-size="11">DES / AES · RSA · Session Keys</text>
-        <rect x="304" y="237" width="56" height="22" rx="4" fill="#0c131d" stroke="#818cf8" stroke-width="1"/>
-        <text x="332" y="252" text-anchor="middle" fill="#818cf8" font-size="9.5" font-weight="700">Cipher</text>
-
-        <!-- Single quiet traveling telemetry pulse along the bus -->
-        <circle r="4.5" fill="#38bdf8">
-          <animateMotion dur="3.6s" repeatCount="indefinite" path="M 36 38 L 36 250"/>
-        </circle>
-      </svg>
     </div>
   </section>
 
