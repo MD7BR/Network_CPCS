@@ -546,6 +546,38 @@
           </div>
         </div>
 
+        <div class="kinetic-stage" id="sim-http-dns" style="margin-block:14px 12px;">
+          <div class="stage-top">
+            <div>
+              <div class="stage-title" data-ar-only>محاكي حل تأخير <bdi dir="ltr">DNS + HTTP</bdi> باليد (<bdi dir="ltr">Q1–Q4 + ⌈M/P⌉</bdi>)</div>
+              <div class="stage-title" data-en-only>Hand-Solved DNS + HTTP Delay Workbench (Q1–Q4 + ⌈M/P⌉)</div>
+              <div class="stage-subtitle" id="hd-params">RTT_DNS = 3 + 6 = 9 ms · RTT_HTTP = 21 ms · M = 4 · P = 5</div>
+            </div>
+            <div class="mode-chooser">
+              <button type="button" class="mode-btn active" id="hd-mode-demo"><span data-ar-only>ورّني أول</span><span data-en-only>Show Me First</span></button>
+              <button type="button" class="mode-btn" id="hd-mode-diy"><span data-ar-only>جرّب بيدك</span><span data-en-only>Try It Yourself</span></button>
+            </div>
+          </div>
+
+          <div class="track-viewport" id="hd-viewport"></div>
+
+          <div class="stage-controls">
+            <div class="ctrl-group" id="hd-demo-ctrls">
+              <button type="button" class="ctrl-btn primary" id="hd-step"><span data-ar-only>الخطوة التالية ←</span><span data-en-only>Next Step →</span></button>
+              <button type="button" class="ctrl-btn" id="hd-all"><span data-ar-only>إظهار الحل كامل</span><span data-en-only>Show All</span></button>
+              <button type="button" class="ctrl-btn" id="hd-reset"><span data-ar-only>إعادة</span><span data-en-only>Reset</span></button>
+            </div>
+            <div class="ctrl-group" id="hd-diy-ctrls" hidden>
+              <button type="button" class="ctrl-btn primary" id="hd-check"><span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answers</span></button>
+              <button type="button" class="ctrl-btn" id="hd-reveal"><span data-ar-only>اكشف الورقة</span><span data-en-only>Reveal Sheet</span></button>
+            </div>
+            <div class="ctrl-group">
+              <button type="button" class="ctrl-btn" id="hd-rand">🎲 <span data-ar-only>مسألة عشوائية (مع M &gt; P)</span><span data-en-only>Random Problem (M &gt; P)</span></button>
+            </div>
+          </div>
+          <div class="stage-status" id="hd-status"></div>
+        </div>
+
         <details class="derive-box">
           <summary>
             <span data-ar-only>اضغط لفتح ملخص محتوى التمرين كامل (القوانين + المثال المحلول)</span>

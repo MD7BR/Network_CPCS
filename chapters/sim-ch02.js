@@ -448,9 +448,149 @@
     });
   });
 
+  /* ==================== SIM 3: PEN-AND-PAPER DNS + HTTP DELAY WORKBENCH ==================== */
+  let hd = {
+    dnsRtts: [3, 6],
+    rttHttp: 21,
+    M: 4,
+    P: 5,
+    mode: 'demo',
+    step: 0,
+    revealed: false
+  };
+
+  function hdCalc() {
+    const tDns = hd.dnsRtts.reduce((a, b) => a + b, 0);
+    const rounds = Math.ceil(hd.M / hd.P);
+    const q1 = tDns + 2 * hd.rttHttp;
+    const q2 = q1 + 2 * hd.M * hd.rttHttp;
+    const q3 = q1 + 2 * rounds * hd.rttHttp;
+    const q4 = q1 + rounds * hd.rttHttp;
+    return { tDns, rounds, q1, q2, q3, q4 };
+  }
+
+  function buildHdPaper(limitStep) {
+    const v = hdCalc();
+    const dnsExpr = hd.dnsRtts.join(' + ');
+    let rows = [];
+    rows.push(`<div style="color:var(--ink-muted); font-size:0.84rem; margin-block-end:8px;">Given: DNS RTTs = [${hd.dnsRtts.join(', ')}] ms · RTT_HTTP = ${hd.rttHttp} ms · M = ${hd.M} objects · P = ${hd.P} parallel</div>`);
+    if (limitStep >= 1) {
+      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 1 · T_DNS:</strong> ${dnsExpr} = <strong style="color:var(--accent-bright);">${v.tDns} ms</strong></div>`);
+    }
+    if (limitStep >= 2) {
+      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 2 · Q1 (Base HTML only):</strong> T_DNS + 2·RTT_HTTP = ${v.tDns} + 2(${hd.rttHttp}) = ${v.tDns} + ${2 * hd.rttHttp} = <strong style="color:var(--ok-bright);">${v.q1} ms</strong></div>`);
+    }
+    if (limitStep >= 3) {
+      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 3 · Q2 (Non-Persistent Serial):</strong> ${v.q1} + 2·(${hd.M})·(${hd.rttHttp}) = ${v.q1} + ${2 * hd.M * hd.rttHttp} = <strong style="color:var(--l3-bright);">${v.q2} ms</strong></div>`);
+    }
+    if (limitStep >= 4) {
+      rows.push(`<div style="padding:6px 0; border-block-end:1px dashed var(--paper-line);"><strong>Step 4 · Q3 (Non-Persistent Parallel, max P=${hd.P}):</strong> Rounds = ⌈${hd.M}/${hd.P}⌉ = <strong>${v.rounds}</strong> → ${v.q1} + 2(${v.rounds})(${hd.rttHttp}) = ${v.q1} + ${2 * v.rounds * hd.rttHttp} = <strong style="color:var(--accent-bright);">${v.q3} ms</strong></div>`);
+    }
+    if (limitStep >= 5) {
+      rows.push(`<div style="padding:6px 0;"><strong>Step 5 · Q4 (Persistent Parallel, max P=${hd.P}):</strong> ${v.q1} + (${v.rounds})(${hd.rttHttp}) = ${v.q1} + ${v.rounds * hd.rttHttp} = <strong style="color:var(--ok-bright);">${v.q4} ms</strong> &nbsp;·&nbsp; <span style="color:var(--ok-bright);">Fastest: Persistent-Parallel</span></div>`);
+    }
+    if (limitStep === 0) {
+      rows.push(`<div style="color:var(--ink-muted); padding:8px 0;">${T('اضغط «الخطوة التالية» لكتابة كل خطوة على ورقة الحل بالترتيب.', 'Click "Next Step" to write each calculation line on the exam worksheet.')}</div>`);
+    }
+    return `<div class="exam-paper" style="font-family:var(--font-mono); font-size:0.9rem; line-height:1.7;">${rows.join('')}</div>`;
+  }
+
+  function renderHd() {
+    const vp = document.getElementById('hd-viewport');
+    const st = document.getElementById('hd-status');
+    const params = document.getElementById('hd-params');
+    const demoCtrls = document.getElementById('hd-demo-ctrls');
+    const diyCtrls = document.getElementById('hd-diy-ctrls');
+    if (!vp) return;
+    const v = hdCalc();
+    params.textContent = `DNS = [${hd.dnsRtts.join(' + ')}] = ${v.tDns} ms · RTT_HTTP = ${hd.rttHttp} ms · M = ${hd.M} · P = ${hd.P}`;
+    demoCtrls.hidden = hd.mode !== 'demo';
+    diyCtrls.hidden = hd.mode !== 'diy';
+    st.className = 'stage-status';
+
+    if (hd.mode === 'demo') {
+      vp.innerHTML = buildHdPaper(hd.step);
+      if (hd.step === 5) st.classList.add('ok');
+      const msgsAr = [
+        'ورقة الحل جاهزة: اضغط «الخطوة التالية» لحساب T_DNS ثم Q1..Q4 خطوة بخطوة.',
+        `الخطوة 1: جمعنا أزمنة سيرفرات DNS لنحصل على T_DNS = ${v.tDns} ms.`,
+        `الخطوة 2 (Q1): ملف HTML الأساسي يحتاج مصافحة TCP + طلب/رد = 2·RTT_HTTP ← المجموع ${v.q1} ms.`,
+        `الخطوة 3 (Q2): بدون توازي، كل عنصر من الـ ${hd.M} عناصر يحتاج 2·RTT_HTTP ← المجموع ${v.q2} ms.`,
+        `الخطوة 4 (Q3): عدد الجولات المتوازية = ⌈${hd.M}/${hd.P}⌉ = ${v.rounds}، وكل جولة غير مستمرة تحتاج 2·RTT_HTTP ← ${v.q3} ms.`,
+        `تم الحل! (Q4): الاتصال المستمر يوفر مصافحة TCP فكل جولة تحتاج 1·RTT_HTTP فقط ← ${v.q4} ms (الأسرع دايما).`
+      ];
+      const msgsEn = [
+        'Worksheet ready: click "Next Step" to compute T_DNS and Q1–Q4 line by line.',
+        `Step 1: Summed all DNS RTTs → T_DNS = ${v.tDns} ms.`,
+        `Step 2 (Q1): Base HTML needs TCP handshake + GET/response = 2·RTT_HTTP → ${v.q1} ms.`,
+        `Step 3 (Q2): Non-persistent serial needs 2·RTT_HTTP per object → ${v.q2} ms.`,
+        `Step 4 (Q3): Parallel rounds = ⌈${hd.M}/${hd.P}⌉ = ${v.rounds}; non-persistent pays 2·RTT_HTTP/round → ${v.q3} ms.`,
+        `Done! (Q4): Persistent parallel reuses TCP (1·RTT_HTTP/round) → ${v.q4} ms (always fastest).`
+      ];
+      st.textContent = T(msgsAr[hd.step], msgsEn[hd.step]);
+    } else {
+      let html = buildHdPaper(hd.revealed ? 5 : 0);
+      html += `
+        <div class="calc-row" style="margin-block-start:12px;">
+          <label class="calc-field"><span>Q1 Base HTML (ms)</span><input type="number" class="stage-input" id="hd-in-q1" placeholder="?" /></label>
+          <label class="calc-field"><span>Q2 Non-Pers Serial (ms)</span><input type="number" class="stage-input" id="hd-in-q2" placeholder="?" /></label>
+          <label class="calc-field"><span>Q3 Non-Pers Parallel (ms)</span><input type="number" class="stage-input" id="hd-in-q3" placeholder="?" /></label>
+          <label class="calc-field"><span>Q4 Pers Parallel (ms)</span><input type="number" class="stage-input" id="hd-in-q4" placeholder="?" /></label>
+        </div>`;
+      vp.innerHTML = html;
+      st.textContent = T('احسب Q1 و Q2 و Q3 و Q4 على ورقتك (انتبه لدالة السقف ⌈M/P⌉!) ثم اضغط تحقق.', 'Compute Q1–Q4 on paper (watch the ceiling ⌈M/P⌉!) then click Check Answers.');
+    }
+  }
+
+  document.getElementById('hd-mode-demo')?.addEventListener('click', () => {
+    hd.mode = 'demo'; hd.step = 0; hd.revealed = false;
+    document.getElementById('hd-mode-demo').classList.add('active');
+    document.getElementById('hd-mode-diy').classList.remove('active');
+    renderHd();
+  });
+  document.getElementById('hd-mode-diy')?.addEventListener('click', () => {
+    hd.mode = 'diy'; hd.revealed = false;
+    document.getElementById('hd-mode-diy').classList.add('active');
+    document.getElementById('hd-mode-demo').classList.remove('active');
+    renderHd();
+  });
+  document.getElementById('hd-step')?.addEventListener('click', () => { hd.step = (hd.step + 1) % 6; renderHd(); });
+  document.getElementById('hd-all')?.addEventListener('click', () => { hd.step = 5; renderHd(); });
+  document.getElementById('hd-reset')?.addEventListener('click', () => { hd.step = 0; renderHd(); });
+  document.getElementById('hd-reveal')?.addEventListener('click', () => { hd.revealed = true; renderHd(); });
+  document.getElementById('hd-rand')?.addEventListener('click', () => {
+    const dnsSets = [[4, 12, 24], [5, 10, 15], [3, 6], [6, 14, 20], [8, 12]];
+    const rtts = [15, 20, 25, 30, 40];
+    const mpPairs = [[6, 3], [8, 3], [10, 4], [7, 3], [9, 4], [12, 5]];
+    hd.dnsRtts = dnsSets[Math.floor(Math.random() * dnsSets.length)];
+    hd.rttHttp = rtts[Math.floor(Math.random() * rtts.length)];
+    const pair = mpPairs[Math.floor(Math.random() * mpPairs.length)];
+    hd.M = pair[0]; hd.P = pair[1];
+    hd.step = 0; hd.revealed = false;
+    renderHd();
+  });
+  document.getElementById('hd-check')?.addEventListener('click', () => {
+    const v = hdCalc();
+    const expected = [v.q1, v.q2, v.q3, v.q4];
+    let score = 0;
+    expected.forEach((exp, idx) => {
+      const inp = document.getElementById('hd-in-q' + (idx + 1));
+      const val = parseFloat(inp?.value);
+      const ok = !isNaN(val) && Math.abs(val - exp) <= 0.1;
+      if (inp) inp.style.borderColor = ok ? 'var(--ok-bright)' : 'var(--err-bright)';
+      if (ok) score++;
+    });
+    const st = document.getElementById('hd-status');
+    st.className = 'stage-status ' + (score === 4 ? 'ok' : 'err');
+    st.textContent = score === 4
+      ? T(`4 / 4 — كفو! كل القيم صح (${v.q1}, ${v.q2}, ${v.q3}, ${v.q4} ms).`, `4 / 4 — Perfect! All answers match (${v.q1}, ${v.q2}, ${v.q3}, ${v.q4} ms).`)
+      : T(`جبت ${score} من 4 — راجع الخانات الحمراء (تأكد من ⌈M/P⌉ = ${v.rounds} جولات) أو اضغط «اكشف الورقة».`, `Scored ${score} / 4 — check the red fields (⌈M/P⌉ = ${v.rounds} rounds) or click Reveal Sheet.`);
+  });
+
   window.addEventListener('net:lang', () => {
     renderDns(false);
     renderP2p();
+    renderHd();
   });
   window.addEventListener('net:theme', () => {
     renderDns(false);
@@ -458,4 +598,5 @@
 
   renderDns();
   renderP2p();
+  renderHd();
 })();
