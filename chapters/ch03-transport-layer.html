@@ -305,49 +305,58 @@
     </div>
 
     <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
-      <svg viewBox="0 0 740 198" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
-        <rect x="4" y="4" width="732" height="190" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+      <svg viewBox="0 0 740 206" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <defs>
+          <marker id="rdt-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--accent)"/></marker>
+          <marker id="rdt-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--ok)"/></marker>
+          <marker id="rdt-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--l3-net)"/></marker>
+        </defs>
+        <rect x="4" y="4" width="732" height="198" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
         <text x="370" y="23" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">rdt 3.0 ALTERNATING-BIT TIMING (PACKET LOSS vs ACK LOSS) &amp; GBN vs SR WINDOW</text>
         <!-- Panel 1: rdt 3.0 Packet Loss -->
-        <rect x="18" y="34" width="222" height="148" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
+        <rect x="18" y="34" width="222" height="156" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
         <text x="129" y="50" text-anchor="middle" fill="var(--err)" font-size="10" font-weight="700">1) rdt 3.0: Packet Loss</text>
-        <line x1="56" y1="60" x2="56" y2="170" stroke="var(--ink-secondary)" stroke-width="1.5"/>
-        <line x1="202" y1="60" x2="202" y2="170" stroke="var(--ink-secondary)" stroke-width="1.5"/>
-        <line x1="56" y1="74" x2="140" y2="92" stroke="var(--err)" stroke-width="2" stroke-dasharray="4 3"/>
-        <text x="148" y="96" fill="var(--err)" font-size="11" font-weight="800">✕ pkt1 lost</text>
-        <text x="64" y="118" fill="var(--l3-net)" font-size="9" font-weight="700">⏱ Timeout!</text>
-        <line x1="56" y1="126" x2="202" y2="144" stroke="var(--accent)" stroke-width="2"/>
-        <text x="129" y="131" text-anchor="middle" fill="var(--accent)" font-size="9">resend pkt1</text>
-        <line x1="202" y1="150" x2="56" y2="166" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3"/>
-        <text x="129" y="168" text-anchor="middle" fill="var(--ok)" font-size="9">ACK 1</text>
+        <text x="56" y="64" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Sender</text>
+        <text x="202" y="64" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Receiver</text>
+        <line x1="56" y1="68" x2="56" y2="180" stroke="var(--ink-secondary)" stroke-width="1.5"/>
+        <line x1="202" y1="68" x2="202" y2="180" stroke="var(--ink-secondary)" stroke-width="1.5"/>
+        <line x1="56" y1="78" x2="140" y2="96" stroke="var(--err)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="148" y="100" fill="var(--err)" font-size="10.5" font-weight="800">✕ pkt1 lost</text>
+        <text x="64" y="122" fill="var(--l3-net)" font-size="9" font-weight="700">⏱ Timeout!</text>
+        <line x1="56" y1="130" x2="196" y2="148" stroke="var(--accent)" stroke-width="2" marker-end="url(#rdt-a)"/>
+        <text x="129" y="135" text-anchor="middle" fill="var(--accent)" font-size="9">resend pkt1</text>
+        <line x1="202" y1="156" x2="62" y2="174" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#rdt-g)"/>
+        <text x="129" y="178" text-anchor="middle" fill="var(--ok)" font-size="9">ACK 1</text>
         <!-- Panel 2: rdt 3.0 ACK Loss -->
-        <rect x="258" y="34" width="224" height="148" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
+        <rect x="258" y="34" width="224" height="156" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
         <text x="370" y="50" text-anchor="middle" fill="var(--l3-net)" font-size="10" font-weight="700">2) rdt 3.0: ACK Loss (Dup Handled)</text>
-        <line x1="296" y1="60" x2="296" y2="170" stroke="var(--ink-secondary)" stroke-width="1.5"/>
-        <line x1="444" y1="60" x2="444" y2="170" stroke="var(--ink-secondary)" stroke-width="1.5"/>
-        <line x1="296" y1="70" x2="444" y2="86" stroke="var(--accent)" stroke-width="2"/>
-        <text x="370" y="74" text-anchor="middle" fill="var(--accent)" font-size="9">pkt1 (ok)</text>
-        <line x1="444" y1="90" x2="356" y2="106" stroke="var(--err)" stroke-width="2" stroke-dasharray="4 3"/>
-        <text x="314" y="112" fill="var(--err)" font-size="9.5" font-weight="700">✕ ACK1</text>
-        <line x1="296" y1="126" x2="444" y2="142" stroke="var(--l3-net)" stroke-width="2"/>
-        <text x="370" y="130" text-anchor="middle" fill="var(--l3-net)" font-size="9">dup pkt1 (drop!)</text>
-        <line x1="444" y1="148" x2="296" y2="166" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3"/>
-        <text x="370" y="168" text-anchor="middle" fill="var(--ok)" font-size="9">re-send ACK1</text>
+        <text x="296" y="64" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Sender</text>
+        <text x="444" y="64" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Receiver</text>
+        <line x1="296" y1="68" x2="296" y2="180" stroke="var(--ink-secondary)" stroke-width="1.5"/>
+        <line x1="444" y1="68" x2="444" y2="180" stroke="var(--ink-secondary)" stroke-width="1.5"/>
+        <line x1="296" y1="74" x2="438" y2="90" stroke="var(--accent)" stroke-width="2" marker-end="url(#rdt-a)"/>
+        <text x="370" y="78" text-anchor="middle" fill="var(--accent)" font-size="9">pkt1 (ok)</text>
+        <line x1="444" y1="96" x2="356" y2="112" stroke="var(--err)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="314" y="118" fill="var(--err)" font-size="9.5" font-weight="700">✕ ACK1</text>
+        <line x1="296" y1="130" x2="438" y2="146" stroke="var(--l3-net)" stroke-width="2" marker-end="url(#rdt-o)"/>
+        <text x="370" y="134" text-anchor="middle" fill="var(--l3-net)" font-size="9">dup pkt1 (drop!)</text>
+        <line x1="444" y1="154" x2="302" y2="174" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#rdt-g)"/>
+        <text x="370" y="178" text-anchor="middle" fill="var(--ok)" font-size="9">re-send ACK1</text>
         <!-- Panel 3: GBN vs SR Window -->
-        <rect x="500" y="34" width="222" height="148" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
+        <rect x="500" y="34" width="222" height="156" rx="6" fill="var(--paper-100)" stroke="var(--paper-line)"/>
         <text x="611" y="50" text-anchor="middle" fill="var(--ok)" font-size="10" font-weight="700">3) Pipelining: GBN vs SR</text>
-        <text x="514" y="72" fill="var(--ink-primary)" font-size="9.5" font-weight="700">GBN (Window N, 1 timer):</text>
-        <rect x="514" y="80" width="26" height="22" rx="3" fill="var(--ok)" opacity="0.3" stroke="var(--ok)"/><text x="527" y="95" text-anchor="middle" fill="var(--ink-primary)" font-size="9">0</text>
-        <rect x="544" y="80" width="26" height="22" rx="3" fill="var(--err)" opacity="0.28" stroke="var(--err)"/><text x="557" y="95" text-anchor="middle" fill="var(--ink-primary)" font-size="9">1✕</text>
-        <rect x="574" y="80" width="26" height="22" rx="3" fill="var(--l3-net)" opacity="0.25" stroke="var(--l3-net)"/><text x="587" y="95" text-anchor="middle" fill="var(--ink-primary)" font-size="9">2</text>
-        <rect x="604" y="80" width="26" height="22" rx="3" fill="var(--l3-net)" opacity="0.25" stroke="var(--l3-net)"/><text x="617" y="95" text-anchor="middle" fill="var(--ink-primary)" font-size="9">3</text>
-        <text x="638" y="95" fill="var(--err)" font-size="8.5">→ resend 1,2,3!</text>
-        <text x="514" y="128" fill="var(--ink-primary)" font-size="9.5" font-weight="700">SR (Buffer + per-pkt timer):</text>
-        <rect x="514" y="136" width="26" height="22" rx="3" fill="var(--ok)" opacity="0.3" stroke="var(--ok)"/><text x="527" y="151" text-anchor="middle" fill="var(--ink-primary)" font-size="9">0</text>
-        <rect x="544" y="136" width="26" height="22" rx="3" fill="var(--err)" opacity="0.28" stroke="var(--err)"/><text x="557" y="151" text-anchor="middle" fill="var(--ink-primary)" font-size="9">1✕</text>
-        <rect x="574" y="136" width="26" height="22" rx="3" fill="var(--accent)" opacity="0.28" stroke="var(--accent)"/><text x="587" y="151" text-anchor="middle" fill="var(--ink-primary)" font-size="9">2✓</text>
-        <rect x="604" y="136" width="26" height="22" rx="3" fill="var(--accent)" opacity="0.28" stroke="var(--accent)"/><text x="617" y="151" text-anchor="middle" fill="var(--ink-primary)" font-size="9">3✓</text>
-        <text x="638" y="151" fill="var(--ok)" font-size="8.5">→ resend 1 ONLY</text>
+        <text x="514" y="74" fill="var(--ink-primary)" font-size="9.5" font-weight="700">GBN (Cumulative · 1 timer):</text>
+        <rect x="514" y="82" width="26" height="22" rx="3" fill="var(--ok)" opacity="0.3" stroke="var(--ok)"/><text x="527" y="97" text-anchor="middle" fill="var(--ink-primary)" font-size="9">0</text>
+        <rect x="544" y="82" width="26" height="22" rx="3" fill="var(--err)" opacity="0.28" stroke="var(--err)"/><text x="557" y="97" text-anchor="middle" fill="var(--ink-primary)" font-size="9">1✕</text>
+        <rect x="574" y="82" width="26" height="22" rx="3" fill="var(--l3-net)" opacity="0.25" stroke="var(--l3-net)"/><text x="587" y="97" text-anchor="middle" fill="var(--ink-primary)" font-size="9">2</text>
+        <rect x="604" y="82" width="26" height="22" rx="3" fill="var(--l3-net)" opacity="0.25" stroke="var(--l3-net)"/><text x="617" y="97" text-anchor="middle" fill="var(--ink-primary)" font-size="9">3</text>
+        <text x="638" y="97" fill="var(--err)" font-size="8.5">→ resend 1,2,3!</text>
+        <text x="514" y="132" fill="var(--ink-primary)" font-size="9.5" font-weight="700">SR (Buffer + per-pkt timer):</text>
+        <rect x="514" y="140" width="26" height="22" rx="3" fill="var(--ok)" opacity="0.3" stroke="var(--ok)"/><text x="527" y="155" text-anchor="middle" fill="var(--ink-primary)" font-size="9">0</text>
+        <rect x="544" y="140" width="26" height="22" rx="3" fill="var(--err)" opacity="0.28" stroke="var(--err)"/><text x="557" y="155" text-anchor="middle" fill="var(--ink-primary)" font-size="9">1✕</text>
+        <rect x="574" y="140" width="26" height="22" rx="3" fill="var(--accent)" opacity="0.28" stroke="var(--accent)"/><text x="587" y="155" text-anchor="middle" fill="var(--ink-primary)" font-size="9">2✓</text>
+        <rect x="604" y="140" width="26" height="22" rx="3" fill="var(--accent)" opacity="0.28" stroke="var(--accent)"/><text x="617" y="155" text-anchor="middle" fill="var(--ink-primary)" font-size="9">3✓</text>
+        <text x="638" y="155" fill="var(--ok)" font-size="8.5">→ resend 1 ONLY</text>
       </svg>
     </div>
 

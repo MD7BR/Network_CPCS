@@ -332,19 +332,33 @@
       <span class="sheet-tag">L2 ADDRESSING</span>
     </div>
     <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
-      <svg viewBox="0 0 740 144" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
-        <rect x="4" y="4" width="732" height="136" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+      <svg viewBox="0 0 740 176" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <defs>
+          <marker id="arp-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--l3-net)"/></marker>
+          <marker id="arp-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--ok)"/></marker>
+        </defs>
+        <rect x="4" y="4" width="732" height="168" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
         <text x="370" y="23" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">ARP RESOLUTION: BROADCAST QUERY (FF-FF-FF-FF-FF-FF) → UNICAST REPLY</text>
-        <rect x="28" y="44" width="150" height="62" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
-        <text x="103" y="68" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Host A (Sender)</text>
-        <text x="103" y="88" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Knows IP_B, needs MAC_B</text>
-        <line x1="178" y1="62" x2="562" y2="62" stroke="var(--l3-net)" stroke-width="2.4"/>
-        <text x="370" y="54" text-anchor="middle" fill="var(--l3-net)" font-size="9.5" font-weight="700">1. ARP Query (Broadcast Dst MAC = FF-FF-FF-FF-FF-FF) →</text>
-        <line x1="562" y1="92" x2="178" y2="92" stroke="var(--ok)" stroke-width="2.4" stroke-dasharray="6 3"/>
-        <text x="370" y="110" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-weight="700">← 2. ARP Reply (Unicast to MAC_A: "I am IP_B, my MAC is MAC_B")</text>
-        <rect x="562" y="44" width="150" height="62" rx="6" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="1.8"/>
-        <text x="637" y="68" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Host B (Target)</text>
-        <text x="637" y="88" text-anchor="middle" fill="var(--ok)" font-size="9">Only B replies!</text>
+        <rect x="24" y="46" width="152" height="66" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="100" y="68" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Host A (Sender)</text>
+        <text x="100" y="86" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.8">Knows IP_B</text>
+        <text x="100" y="101" text-anchor="middle" fill="var(--l3-net)" font-size="8.8">Needs MAC_B</text>
+        <!-- Broadcast to B and C -->
+        <line x1="176" y1="62" x2="554" y2="62" stroke="var(--l3-net)" stroke-width="2.4" marker-end="url(#arp-o)"/>
+        <line x1="360" y1="62" x2="360" y2="118" stroke="var(--l3-net)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arp-o)"/>
+        <text x="370" y="53" text-anchor="middle" fill="var(--l3-net)" font-size="9.5" font-weight="700">1. ARP Query (Broadcast Dst MAC = FF-FF-FF-FF-FF-FF)</text>
+        <!-- Unicast Reply from B only -->
+        <line x1="560" y1="92" x2="182" y2="92" stroke="var(--ok)" stroke-width="2.4" stroke-dasharray="6 3" marker-end="url(#arp-g)"/>
+        <text x="370" y="108" text-anchor="middle" fill="var(--ok)" font-size="9.2" font-weight="700">2. ARP Reply (Unicast to MAC_A: "IP_B is at MAC_B")</text>
+        <!-- Host B -->
+        <rect x="560" y="46" width="156" height="66" rx="6" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="1.8"/>
+        <text x="638" y="68" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Host B (Target)</text>
+        <text x="638" y="86" text-anchor="middle" fill="var(--ok)" font-size="8.8" font-weight="700">IP matches IP_B!</text>
+        <text x="638" y="101" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Sends Unicast Reply</text>
+        <!-- Host C (ignores) -->
+        <rect x="278" y="124" width="164" height="36" rx="5" fill="var(--paper-100)" stroke="var(--paper-line)"/>
+        <text x="360" y="140" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.2" font-weight="700">Host C (Other LAN Node)</text>
+        <text x="360" y="153" text-anchor="middle" fill="var(--err)" font-size="8.4">IP ≠ IP_B → Silently drops!</text>
       </svg>
     </div>
 
@@ -428,10 +442,10 @@
       <span class="sheet-tag">IEEE 802.3</span>
     </div>
     <figure class="editorial-plate">
-      <img src="../assets/plate-cables-concrete.jpg" alt="Cross-section of an armored submarine fiber-optic cable beside a matte anodized RJ-45 Ethernet jack on raw concrete" loading="lazy" />
+      <img src="../assets/plate-link-layer.jpg" alt="Editorial flat illustration of a four-port Ethernet switch connecting host nodes above a five-field Link Layer frame bar (Header, Payload, and CRC Trailer)" loading="lazy" />
       <figcaption>
-        <span data-ar-only>الطبقة الفيزيائية والربط على أرض الواقع: مقطع عرضي لكابل ألياف ضوئية بحري مدرّع (أسلاك فولاذية، أنبوب نحاس، وألياف زجاجية) بجانب منفذ <bdi dir="ltr">RJ-45</bdi> لشبكة <bdi dir="ltr">Ethernet</bdi>.</span>
-        <span data-en-only>Physical &amp; Link Layer hardware in reality: cross-section of an armored submarine fiber-optic cable (steel wire armor, copper tube, glass fiber core) beside a matte RJ-45 Ethernet jack.</span>
+        <span data-ar-only>رسم توضيحي لطبقة الربط (<bdi dir="ltr">Link Layer</bdi>): سويتش <bdi dir="ltr">Ethernet</bdi> بأربعة منافذ يربط الأجهزة المحلية فوق شريط حقول إطار <bdi dir="ltr">IEEE 802.3</bdi> (الهيدر، البيانات، وذيل <bdi dir="ltr">CRC</bdi>).</span>
+        <span data-en-only>Link Layer editorial plate: a four-port Ethernet switch connecting local hosts above the five-field IEEE 802.3 frame structure (Header, Payload, and CRC Trailer).</span>
       </figcaption>
     </figure>
     <div class="eth-ruler" aria-label="Ethernet frame fields">
