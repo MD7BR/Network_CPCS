@@ -33,6 +33,25 @@
   .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 10px; }
   .calc-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--chalk-secondary); }
   .calc-field input { width: 130px; }
+  .ep-scenario {
+    padding: 10px 12px; border-radius: 6px;
+    background: rgba(234, 231, 224, 0.06);
+    border-inline-start: 3px solid var(--accent-bright);
+    margin-block-end: 10px; font-size: 0.9rem; text-align: start;
+  }
+  .ep-step { padding: 9px 0; border-block-end: 1px dashed var(--navy-line); }
+  .ep-step:last-child { border-block-end: none; padding-block-end: 2px; }
+  .ep-head { font-size: 0.81rem; font-weight: 700; margin-block-end: 5px; }
+  .ep-accent { color: var(--accent-bright); }
+  .ep-amber { color: var(--l3-bright); }
+  .ep-ok { color: var(--ok-bright); }
+  html[data-theme="paper"] .exam-paper { color: var(--ink-primary); }
+  html[data-theme="paper"] .exam-paper code { background: var(--code-bg); color: var(--code-ink); }
+  html[data-theme="paper"] .ep-scenario { background: rgba(26, 36, 48, 0.06); border-inline-start-color: var(--accent); color: var(--ink-primary); }
+  html[data-theme="paper"] .ep-step { border-block-end-color: var(--paper-line); }
+  html[data-theme="paper"] .ep-accent { color: #0369a1; }
+  html[data-theme="paper"] .ep-amber { color: #b45309; }
+  html[data-theme="paper"] .ep-ok { color: #047857; }
 </style>
 </head>
 <body>
@@ -223,6 +242,8 @@
         </svg>
       </div>
 
+      <div id="sim1-paper" style="margin-block-end:12px;"></div>
+
       <div class="stage-controls">
         <div class="ctrl-group" id="sim1-demo-ctrls">
           <button type="button" class="ctrl-btn primary" id="sim1-step">
@@ -253,6 +274,9 @@
         </label>
         <button type="button" class="ctrl-btn primary" id="sim1-check" style="align-self:flex-end;">
           <span data-ar-only>تحقق من الحل</span><span data-en-only>Check Answer</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="sim1-reveal" style="align-self:flex-end;">
+          <span data-ar-only>اكشف الورقة</span><span data-en-only>Reveal Steps</span>
         </button>
       </div>
 
@@ -330,7 +354,7 @@
     <figure class="editorial-plate">
       <img src="../assets/concept-encapsulation.jpg" alt="Nested matte rectangular frames around a brushed-brass core on dark concrete illustrating 5-layer packet encapsulation" loading="lazy" />
       <figcaption>
-        <span data-ar-only>تصوّر التغليف (<bdi dir="ltr">Encapsulation</bdi>): الرسالة الأصلية في القلب النحاسي (<bdi dir="ltr">M</bdi>) تتغلف بالتدريج داخل إطار التطبيقات الأزرق (<bdi dir="ltr">L5</bdi>) ثم النقل الأخضر (<bdi dir="ltr">L4 Segment</bdi>) ثم الشبكة النحاسي (<bdi dir="ltr">L3 Datagram</bdi>) وأخيراً إطار الربط الأحمر (<bdi dir="ltr">L2 Frame</bdi>).</span>
+        <span data-ar-only>تصور التغليف (<bdi dir="ltr">Encapsulation</bdi>): الرسالة الأصلية في القلب النحاسي (<bdi dir="ltr">M</bdi>) تتغلف بالتدريج داخل إطار التطبيقات الأزرق (<bdi dir="ltr">L5</bdi>) ثم النقل الأخضر (<bdi dir="ltr">L4 Segment</bdi>) ثم الشبكة النحاسي (<bdi dir="ltr">L3 Datagram</bdi>) وآخر شي إطار الربط الأحمر (<bdi dir="ltr">L2 Frame</bdi>).</span>
         <span data-en-only>Encapsulation mental model: the core Message (brass) is progressively wrapped by L5 Application (cobalt), L4 Transport Segment (emerald), L3 Network Datagram (copper), and finally the outer L2 Link Frame (crimson).</span>
       </figcaption>
     </figure>
@@ -390,6 +414,8 @@
           <code>+ H_l → Frame</code>
         </button>
       </div>
+
+      <div id="sim1-paper" style="margin-block-end:12px;"></div>
 
       <div class="stage-controls">
         <div class="ctrl-group" id="sim2-demo-ctrls">
@@ -593,7 +619,7 @@
 
     <div class="mcq-card" data-answer="b">
       <div class="mcq-q">
-        <span data-ar-only>1) حزمة حجمها <bdi dir="ltr">10,000 bits</bdi> تُرسل على خط سرعته <bdi dir="ltr">10 Mbps</bdi>. كم زمن الإرسال (<bdi dir="ltr">d_trans</bdi>)؟</span>
+        <span data-ar-only>1) حزمة حجمها <bdi dir="ltr">10,000 bits</bdi> تنرسل على خط سرعته <bdi dir="ltr">10 Mbps</bdi>. كم زمن الإرسال (<bdi dir="ltr">d_trans</bdi>)؟</span>
         <span data-en-only>1) A 10,000-bit packet is sent over a 10 Mbps link. What is the transmission delay (d_trans)?</span>
       </div>
       <div class="mcq-opts">

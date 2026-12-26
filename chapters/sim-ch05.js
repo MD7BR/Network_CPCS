@@ -161,11 +161,24 @@
     if (!svg) return;
     if (rtRaf) { cancelAnimationFrame(rtRaf); rtRaf = null; }
     const curLs = lsTrace[step];
+    const curDv = dvTrace[Math.min(step, dvTrace.length - 1)];
     const locked = algo === 'ls'
       ? (mode === 'demo' ? curLs.Np : lsTrace[diyLsIdx - 1].Np)
       : [];
     const active = algo === 'ls' && mode === 'demo' ? curLs.picked : null;
     const relaxed = algo === 'ls' && mode === 'demo' ? (curLs.relaxed || []) : [];
+
+    // Bellman-Ford (DV) updated routers and neighbor exchange probes
+    const dvUpdated = algo === 'dv' && mode === 'demo' && curDv && curDv.changed.length
+      ? [...new Set(curDv.changed.map(ch => ch.split('→')[0]))]
+      : [];
+    const dvProbes = [];
+    if (dvUpdated.length) {
+      edges.forEach(e => {
+        if (dvUpdated.includes(e.a)) dvProbes.push({ from: e.b, to: e.a });
+        if (dvUpdated.includes(e.b)) dvProbes.push({ from: e.a, to: e.b });
+      });
+    }
 
     let html = `<defs>
       <marker id="rt-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -177,11 +190,12 @@
       const mx = (p1.x + p2.x) / 2;
       const my = (p1.y + p2.y) / 2;
       const isRelax = active && ((e.a === active && relaxed.includes(e.b)) || (e.b === active && relaxed.includes(e.a)));
+      const isDvEdge = dvUpdated.length > 0 && (dvUpdated.includes(e.a) || dvUpdated.includes(e.b));
       const onPath = active && (e.a === active || e.b === active);
-      const stroke = isRelax ? '#fbbf24' : (onPath ? '#38bdf8' : '#3d4f66');
-      const sw = isRelax ? 3.2 : (onPath ? 2.4 : 2);
+      const stroke = isRelax ? '#fbbf24' : (isDvEdge ? '#34d399' : (onPath ? '#38bdf8' : '#3d4f66'));
+      const sw = (isRelax || isDvEdge) ? 3.2 : (onPath ? 2.4 : 2);
       html += `<line class="edge-line" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
-      html += `<rect x="${mx - 12}" y="${my - 11}" width="24" height="20" rx="5" fill="#0c131d" stroke="${isRelax ? '#fbbf24' : '#334155'}" stroke-width="1"/>`;
+      html += `<rect x="${mx - 12}" y="${my - 11}" width="24" height="20" rx="5" fill="#0c131d" stroke="${isRelax ? '#fbbf24' : (isDvEdge ? '#34d399' : '#334155')}" stroke-width="1"/>`;
       html += `<text class="edge-lbl" x="${mx}" y="${my + 4}" text-anchor="middle">${e.w}</text>`;
     });
 
@@ -189,23 +203,25 @@
       const p = POS[n];
       const isLocked = locked.includes(n);
       const isAct = n === active;
-      const fill = isAct ? '#3b2610' : (isLocked ? '#0d3a2f' : '#172435');
-      const stroke = isAct ? '#fbbf24' : (isLocked ? '#34d399' : '#38bdf8');
-      html += `<circle class="node-circle${isAct ? ' svg-node-pulse' : ''}" cx="${p.x}" cy="${p.y}" r="23" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`;
+      const isDvHit = dvUpdated.includes(n);
+      const fill = isAct ? '#3b2610' : ((isLocked || isDvHit) ? '#0d3a2f' : '#172435');
+      const stroke = isAct ? '#fbbf24' : ((isLocked || isDvHit) ? '#34d399' : '#38bdf8');
+      html += `<circle class="node-circle${(isAct || isDvHit) ? ' svg-node-pulse' : ''}" cx="${p.x}" cy="${p.y}" r="23" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`;
       html += `<text class="node-lbl" x="${p.x}" y="${p.y + 6}" text-anchor="middle">${n}</text>`;
     });
 
-    // Smooth animated probe packets from active node to each relaxed neighbor
-    if (active && relaxed.length) {
-      relaxed.forEach((nb, i) => {
-        html += `<circle id="rt-probe-${i}" cx="${POS[active].x}" cy="${POS[active].y}" r="5.5" fill="#fbbf24" stroke="#0c131d" stroke-width="1.4"/>`;
-      });
-    }
+    // Smooth animated probe packets (Dijkstra relaxation or Bellman-Ford DV exchange)
+    const probeSpecs = active && relaxed.length
+      ? relaxed.map(nb => ({ from: POS[active], to: POS[nb], fill: '#fbbf24' }))
+      : dvProbes.map(pr => ({ from: POS[pr.from], to: POS[pr.to], fill: '#34d399' }));
+
+    probeSpecs.forEach((pr, i) => {
+      html += `<circle id="rt-probe-${i}" cx="${pr.from.x}" cy="${pr.from.y}" r="5.5" fill="${pr.fill}" stroke="#0c131d" stroke-width="1.4"/>`;
+    });
     svg.innerHTML = html;
 
-    if (active && relaxed.length) {
-      const from = POS[active];
-      const probes = relaxed.map((nb, i) => ({ el: document.getElementById(`rt-probe-${i}`), to: POS[nb] }));
+    if (probeSpecs.length) {
+      const probes = probeSpecs.map((pr, i) => ({ el: document.getElementById(`rt-probe-${i}`), from: pr.from, to: pr.to }));
       const t0 = performance.now();
       const dur = 580;
       const ease = u => 1 - Math.pow(1 - u, 3);
@@ -214,8 +230,8 @@
         const k = ease(raw);
         probes.forEach(pr => {
           if (!pr.el) return;
-          pr.el.setAttribute('cx', (from.x + (pr.to.x - from.x) * k).toFixed(1));
-          pr.el.setAttribute('cy', (from.y + (pr.to.y - from.y) * k).toFixed(1));
+          pr.el.setAttribute('cx', (pr.from.x + (pr.to.x - pr.from.x) * k).toFixed(1));
+          pr.el.setAttribute('cy', (pr.from.y + (pr.to.y - pr.from.y) * k).toFixed(1));
           pr.el.setAttribute('opacity', raw > 0.85 ? String(Math.max(0, (1 - raw) / 0.15)) : '1');
         });
         if (raw < 1) rtRaf = requestAnimationFrame(tick);

@@ -278,7 +278,7 @@
       <line x1="${cutX.toFixed(1)}" y1="22" x2="${cutX.toFixed(1)}" y2="${(step >= 4 ? 258 : h - 8)}" stroke="${cutCol}" stroke-width="2" stroke-dasharray="5 3"/>
       <text x="${cutX.toFixed(1)}" y="16" text-anchor="middle" fill="${cutCol}" font-size="11" font-weight="700">/${cidrState.prefix} cut</text>
       <text x="${((cidrBitX(0) + cutX) / 2).toFixed(1)}" y="16" text-anchor="middle" fill="${netCol}" font-size="10" font-weight="700">← ${cidrState.prefix} Network Prefix Bits</text>
-      <text x="${((cutX + rightEnd) / 2).toFixed(1)}" y="30" text-anchor="middle" fill="${hostCol}" font-size="9.5" font-weight="700">${r.hostBits} Host Bits →</text>
+      <text x="${(rightEnd - cutX < 84 ? (cutX + 6) : ((cutX + rightEnd) / 2)).toFixed(1)}" y="30" text-anchor="${rightEnd - cutX < 84 ? 'start' : 'middle'}" fill="${hostCol}" font-size="9.5" font-weight="700">${r.hostBits} Host Bits →</text>
     `;
 
     // Place-value weights above Octet 4 (bits 24..31)
@@ -311,7 +311,7 @@
 
     // Row 1: IP Address
     drawBitRow(72, 'IP Addr', ink, r.ipBin32, r.ip, 'ip');
-    svg += `<text x="${cidrBitX(24) - 6}" y="88" fill="${muted}" font-size="9.5">Octet 4: ${binSumExplain(cidrState.o4)}</text>`;
+    svg += `<text x="${totalW - 14}" y="88" text-anchor="end" fill="${muted}" font-size="9.5">Octet 4: ${binSumExplain(cidrState.o4)}</text>`;
 
     // Row 2: Subnet Mask
     if (step >= 1) {
@@ -322,13 +322,13 @@
     // Row 3: Network ID (Host bits -> 0)
     if (step >= 2) {
       drawBitRow(152, 'Network ID', okCol, r.netBin32, r.net, 'net');
-      svg += `<text x="${cidrBitX(24) - 6}" y="170" fill="${okCol}" font-size="10" font-weight="600">Host→0 · Octet 4: ${binSumExplain(r.netLast)}</text>`;
+      svg += `<text x="${totalW - 14}" y="170" text-anchor="end" fill="${okCol}" font-size="10" font-weight="600">Host→0 · Octet 4: ${binSumExplain(r.netLast)}</text>`;
     }
 
     // Row 4: Broadcast ID (Host bits -> 1)
     if (step >= 3) {
       drawBitRow(206, 'Broadcast', hostCol, r.bcastBin32, r.bcast, 'bcast');
-      svg += `<text x="${cidrBitX(24) - 6}" y="224" fill="${hostCol}" font-size="10" font-weight="600">Host→1 · Octet 4: ${binSumExplain(r.bcastLast)}</text>`;
+      svg += `<text x="${totalW - 14}" y="224" text-anchor="end" fill="${hostCol}" font-size="10" font-weight="600">Host→1 · Octet 4: ${binSumExplain(r.bcastLast)}</text>`;
     }
 
     // Row 5: Boxed Exam Summary (First/Last Usable + Count)

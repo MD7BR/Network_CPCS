@@ -17,6 +17,25 @@
   .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block-start: 10px; }
   .calc-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--chalk-secondary); }
   .calc-field input { width: 140px; }
+  .ep-scenario {
+    padding: 10px 12px; border-radius: 6px;
+    background: rgba(234, 231, 224, 0.06);
+    border-inline-start: 3px solid var(--accent-bright);
+    margin-block-end: 12px; font-size: 0.9rem; text-align: start;
+  }
+  .ep-step { padding: 9px 0; border-block-end: 1px dashed var(--navy-line); }
+  .ep-step:last-child { border-block-end: none; padding-block-end: 2px; }
+  .ep-head { font-size: 0.81rem; font-weight: 700; margin-block-end: 5px; }
+  .ep-accent { color: var(--accent-bright); }
+  .ep-amber { color: var(--l3-bright); }
+  .ep-ok { color: var(--ok-bright); }
+  html[data-theme="paper"] .exam-paper { color: var(--ink-primary); }
+  html[data-theme="paper"] .exam-paper code { background: var(--code-bg); color: var(--code-ink); }
+  html[data-theme="paper"] .ep-scenario { background: rgba(26, 36, 48, 0.06); border-inline-start-color: var(--accent); color: var(--ink-primary); }
+  html[data-theme="paper"] .ep-step { border-block-end-color: var(--paper-line); }
+  html[data-theme="paper"] .ep-accent { color: #0369a1; }
+  html[data-theme="paper"] .ep-amber { color: #b45309; }
+  html[data-theme="paper"] .ep-ok { color: #047857; }
 </style>
 </head>
 <body>
@@ -713,7 +732,7 @@
 
     <div class="mcq-card" data-answer="c">
       <div class="mcq-q">
-        <span data-ar-only>1) أي بروتوكول يُستخدم لسحب (<bdi dir="ltr">Pull</bdi>) الرسايل من سيرفر البريد إلى جهاز المستخدم؟</span>
+        <span data-ar-only>1) أي بروتوكول نستخدمه لسحب (<bdi dir="ltr">Pull</bdi>) الرسايل من سيرفر البريد إلى جهاز المستخدم؟</span>
         <span data-en-only>1) Which protocol is used to pull e-mail messages from a mail server to the receiver's user agent?</span>
       </div>
       <div class="mcq-opts">

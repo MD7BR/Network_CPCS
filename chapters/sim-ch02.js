@@ -339,12 +339,12 @@
     const sumUp = p2p.us + p2p.N * p2p.ui;
     const scenarioAr = `<strong>السيناريو:</strong> سيرفر يبي يوزع ملف حجمه <code>F = ${p2p.F_mb} Mb</code> على <code>N = ${p2p.N}</code> أجهزة. سرعة رفع السيرفر <code>u_s = ${p2p.us} Mbps</code>، أبطأ سرعة تحميل عند الأجهزة <code>d_min = ${p2p.dmin} Mbps</code>، وسرعة رفع كل جهاز <code>u_i = ${p2p.ui} Mbps</code>. احسب أقل زمن توزيع بـ Client-Server ثم بـ P2P.`;
     const scenarioEn = `<strong>Scenario:</strong> A server distributes a file of size <code>F = ${p2p.F_mb} Mb</code> to <code>N = ${p2p.N}</code> peers. Server upload rate <code>u_s = ${p2p.us} Mbps</code>, slowest peer download rate <code>d_min = ${p2p.dmin} Mbps</code>, and each peer upload rate <code>u_i = ${p2p.ui} Mbps</code>. Compute minimum distribution time for Client-Server vs P2P.`;
-    let blocks = [`<div style="padding:10px 12px; border-radius:6px; background:rgba(234,231,224,0.05); border-inline-start:3px solid var(--accent-bright); margin-block-end:12px; font-size:0.9rem; direction:${isEn() ? 'ltr' : 'rtl'}; text-align:start;">${T(scenarioAr, scenarioEn)}</div>`];
+    let blocks = [`<div class="ep-scenario" style="direction:${isEn() ? 'ltr' : 'rtl'};">${T(scenarioAr, scenarioEn)}</div>`];
 
     if (step >= 1) {
       blocks.push(`
-        <div style="padding:10px 0; border-block-end:1px dashed var(--paper-line);">
-          <div style="font-size:0.82rem; font-weight:700; color:var(--l3-bright); margin-block-end:6px;">1) Client-Server — Formula → Substitution → Result</div>
+        <div class="ep-step">
+          <div class="ep-head ep-amber">1) Client-Server — Formula → Substitution → Result</div>
           <math display="block">
             <msub><mi>D</mi><mtext>cs</mtext></msub>
             <mo>≥</mo>
@@ -362,14 +362,14 @@
             <mo>=</mo>
             <mo>max</mo><mo>(</mo><mn>${v.nf_us}</mn><mo>,</mo><mn>${v.f_dmin}</mn><mo>)</mo>
             <mo>=</mo>
-            <mn style="color:var(--l3-bright);font-weight:700;">${v.dcs}</mn><mtext>&nbsp;s</mtext>
+            <mn class="ep-amber" style="font-weight:700;">${v.dcs}</mn><mtext>&nbsp;s</mtext>
           </math>
         </div>`);
     }
     if (step >= 2) {
       blocks.push(`
-        <div style="padding:10px 0;">
-          <div style="font-size:0.82rem; font-weight:700; color:var(--ok-bright); margin-block-end:6px;">2) P2P — Formula → Substitution → Result</div>
+        <div class="ep-step">
+          <div class="ep-head ep-ok">2) P2P — Formula → Substitution → Result</div>
           <math display="block">
             <msub><mi>D</mi><mtext>P2P</mtext></msub>
             <mo>≥</mo>
@@ -393,7 +393,7 @@
             <mo>=</mo>
             <mo>max</mo><mo>(</mo><mn>${v.f_us}</mn><mo>,</mo><mn>${v.f_dmin}</mn><mo>,</mo><mfrac><mn>${p2p.N * p2p.F_mb}</mn><mn>${sumUp}</mn></mfrac><mo>)</mo>
             <mo>=</mo>
-            <mn style="color:var(--ok-bright);font-weight:700;">${v.dp2p}</mn><mtext>&nbsp;s</mtext>
+            <mn class="ep-ok" style="font-weight:700;">${v.dp2p}</mn><mtext>&nbsp;s</mtext>
           </math>
         </div>`);
     }
@@ -425,7 +425,7 @@
       status.textContent = T('اضغط «الخطوة التالية» لعرض القانون وتعويض الأرقام خطوة بخطوة.', 'Click "Next Step" to reveal the formula, exact substitution, and evaluated result.');
     } else if (p2p.step === 1) {
       status.textContent = T(
-        `الخطوة 1 (Client-Server): عوّضنا بالقانون وطلع D_cs = ${v.dcs} ثانية. اضغط التالي لنقارن مع P2P.`,
+        `الخطوة 1 (Client-Server): عوّضنا بالقانون وطلع D_cs = ${v.dcs} ثانية. اضغط التالي عشان نقارن مع P2P.`,
         `Step 1 (Client-Server): Substituted values give D_cs = ${v.dcs} s. Click Next for P2P.`
       );
     } else {
@@ -545,64 +545,64 @@
     const scenAr = `<strong>السيناريو:</strong> ضغطت على رابط صفحة ويب، والـ IP مو محفوظ بالكاش. تم التواصل مع <strong>${k}</strong> سيرفرات DNS بأزمنة <code>${hd.dnsRtts.join(', ')} ms</code> بالترتيب. زمن الذهاب والعودة لسيرفر الويب <code>RTT_HTTP = ${hd.rttHttp} ms</code>، والصفحة فيها ملف HTML أساسي يطلب <code>M = ${hd.M}</code> عناصر صغيرة، بحد أقصى <code>P = ${hd.P}</code> اتصالات TCP متوازية (بإهمال زمن الإرسال).`;
     const scenEn = `<strong>Scenario:</strong> You click a link (IP not cached). <strong>${k}</strong> DNS servers are visited with RTTs of <code>${hd.dnsRtts.join(', ')} ms</code>. The RTT to the web server is <code>RTT_HTTP = ${hd.rttHttp} ms</code>. The base HTML references <code>M = ${hd.M}</code> tiny objects on the same server, with max <code>P = ${hd.P}</code> parallel TCP connections (neglect transmission time).`;
 
-    let rows = [`<div style="padding:10px 12px; border-radius:6px; background:rgba(234,231,224,0.05); border-inline-start:3px solid var(--accent-bright); margin-block-end:12px; font-size:0.9rem; direction:${isEn() ? 'ltr' : 'rtl'}; text-align:start;">${T(scenAr, scenEn)}</div>`];
+    let rows = [`<div class="ep-scenario" style="direction:${isEn() ? 'ltr' : 'rtl'};">${T(scenAr, scenEn)}</div>`];
 
     if (limitStep >= 1) {
-      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-bright); margin-block-end:4px;">Step 1 · Total DNS Lookup Time (T_DNS)</div>
+      rows.push(`<div class="ep-step">
+        <div class="ep-head ep-accent">Step 1 · Total DNS Lookup Time (T_DNS)</div>
         <math display="block">
           <msub><mi>T</mi><mtext>DNS</mtext></msub>
           <mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mtext>RTT</mtext><mi>i</mi></msub>
           <mo>=</mo>${dnsSumMath}
-          <mo>=</mo><mn style="color:var(--accent-bright);font-weight:700;">${v.tDns}</mn><mtext>&nbsp;ms</mtext>
+          <mo>=</mo><mn class="ep-accent" style="font-weight:700;">${v.tDns}</mn><mtext>&nbsp;ms</mtext>
         </math>
       </div>`);
     }
     if (limitStep >= 2) {
-      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--ok-bright); margin-block-end:4px;">Step 2 · Q1 — Base HTML Object Only</div>
+      rows.push(`<div class="ep-step">
+        <div class="ep-head ep-ok">Step 2 · Q1 — Base HTML Object Only</div>
         <math display="block">
           <msub><mi>T</mi><mn>1</mn></msub>
           <mo>=</mo><msub><mi>T</mi><mtext>DNS</mtext></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
           <mo>=</mo><mn>${v.tDns}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
           <mo>=</mo><mn>${v.tDns}</mn><mo>+</mo><mn>${2 * hd.rttHttp}</mn>
-          <mo>=</mo><mn style="color:var(--ok-bright);font-weight:700;">${v.q1}</mn><mtext>&nbsp;ms</mtext>
+          <mo>=</mo><mn class="ep-ok" style="font-weight:700;">${v.q1}</mn><mtext>&nbsp;ms</mtext>
         </math>
       </div>`);
     }
     if (limitStep >= 3) {
-      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--l3-bright); margin-block-end:4px;">Step 3 · Q2 — Non-Persistent HTTP (Serial, No Parallel)</div>
+      rows.push(`<div class="ep-step">
+        <div class="ep-head ep-amber">Step 3 · Q2 — Non-Persistent HTTP (Serial, No Parallel)</div>
         <math display="block">
           <msub><mi>T</mi><mn>2</mn></msub>
           <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><mi>M</mi><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${hd.M}</mn><mo>)</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>${2 * hd.M * hd.rttHttp}</mn>
-          <mo>=</mo><mn style="color:var(--l3-bright);font-weight:700;">${v.q2}</mn><mtext>&nbsp;ms</mtext>
+          <mo>=</mo><mn class="ep-amber" style="font-weight:700;">${v.q2}</mn><mtext>&nbsp;ms</mtext>
         </math>
       </div>`);
     }
     if (limitStep >= 4) {
-      rows.push(`<div style="padding:8px 0; border-block-end:1px dashed var(--paper-line);">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-bright); margin-block-end:4px;">Step 4 · Q3 — Non-Persistent HTTP (Max P=${hd.P} Parallel TCP)</div>
+      rows.push(`<div class="ep-step">
+        <div class="ep-head ep-accent">Step 4 · Q3 — Non-Persistent HTTP (Max P=${hd.P} Parallel TCP)</div>
         <math display="block">
           <msub><mi>T</mi><mn>3</mn></msub>
           <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><mo>⋅</mo><mo>⌈</mo><mfrac><mi>M</mi><mi>P</mi></mfrac><mo>⌉</mo><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>⋅</mo><mo>⌈</mo><mfrac><mn>${hd.M}</mn><mn>${hd.P}</mn></mfrac><mo>⌉</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>2</mn><mo>(</mo><mn>${v.rounds}</mn><mo>)</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
-          <mo>=</mo><mn style="color:var(--accent-bright);font-weight:700;">${v.q3}</mn><mtext>&nbsp;ms</mtext>
+          <mo>=</mo><mn class="ep-accent" style="font-weight:700;">${v.q3}</mn><mtext>&nbsp;ms</mtext>
         </math>
       </div>`);
     }
     if (limitStep >= 5) {
-      rows.push(`<div style="padding:8px 0;">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--ok-bright); margin-block-end:4px;">Step 5 · Q4 — Persistent HTTP (Max P=${hd.P} Parallel TCP) &amp; Q5 Fastest</div>
+      rows.push(`<div class="ep-step">
+        <div class="ep-head ep-ok">Step 5 · Q4 — Persistent HTTP (Max P=${hd.P} Parallel TCP) &amp; Q5 Fastest</div>
         <math display="block">
           <msub><mi>T</mi><mn>4</mn></msub>
           <mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mo>+</mo><mo>⌈</mo><mfrac><mi>M</mi><mi>P</mi></mfrac><mo>⌉</mo><mo>⋅</mo><msub><mtext>RTT</mtext><mtext>HTTP</mtext></msub>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mo>⌈</mo><mfrac><mn>${hd.M}</mn><mn>${hd.P}</mn></mfrac><mo>⌉</mo><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
           <mo>=</mo><mn>${v.q1}</mn><mo>+</mo><mn>${v.rounds}</mn><mo>(</mo><mn>${hd.rttHttp}</mn><mo>)</mo>
-          <mo>=</mo><mn style="color:var(--ok-bright);font-weight:700;">${v.q4}</mn><mtext>&nbsp;ms</mtext>
+          <mo>=</mo><mn class="ep-ok" style="font-weight:700;">${v.q4}</mn><mtext>&nbsp;ms</mtext>
         </math>
       </div>`);
     }
@@ -627,7 +627,7 @@
       if (hd.step === 5) st.classList.add('ok');
       const msgsAr = [
         'ورقة الحل جاهزة: اضغط «الخطوة التالية» لحساب T_DNS ثم Q1..Q4 خطوة بخطوة.',
-        `الخطوة 1: جمعنا أزمنة سيرفرات DNS لنحصل على T_DNS = ${v.tDns} ms.`,
+        `الخطوة 1: جمعنا أزمنة سيرفرات DNS وطلع معنا T_DNS = ${v.tDns} ms.`,
         `الخطوة 2 (Q1): ملف HTML الأساسي يحتاج مصافحة TCP + طلب/رد = 2·RTT_HTTP ← المجموع ${v.q1} ms.`,
         `الخطوة 3 (Q2): بدون توازي، كل عنصر من الـ ${hd.M} عناصر يحتاج 2·RTT_HTTP ← المجموع ${v.q2} ms.`,
         `الخطوة 4 (Q3): عدد الجولات المتوازية = ⌈${hd.M}/${hd.P}⌉ = ${v.rounds}، وكل جولة غير مستمرة تحتاج 2·RTT_HTTP ← ${v.q3} ms.`,
@@ -708,6 +708,8 @@
   });
   window.addEventListener('net:theme', () => {
     renderDns(false);
+    renderP2p();
+    renderHd();
   });
 
   renderDns();

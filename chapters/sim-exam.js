@@ -22,18 +22,48 @@
     return Number(res);
   }
 
-  function crcRemainder(dataBits, genBits) {
+  function crcTrace(dataBits, genBits) {
     const r = genBits.length - 1;
-    const arr = (dataBits + '0'.repeat(r)).split('').map(Number);
-    const gen = genBits.split('').map(Number);
-    for (let i = 0; i <= arr.length - gen.length; i++) {
-      if (arr[i] === 1) {
-        for (let j = 0; j < gen.length; j++) {
-          arr[i + j] ^= gen[j];
-        }
-      }
+    const dividend = dataBits + '0'.repeat(r);
+    const steps = [];
+    let cur = dividend.slice(0, genBits.length);
+    for (let i = 0; i < dataBits.length; i++) {
+      const q = cur[0];
+      const div = q === '1' ? genBits : '0'.repeat(genBits.length);
+      let x = '';
+      for (let j = 0; j < genBits.length; j++) x += cur[j] === div[j] ? '0' : '1';
+      const drop = i + genBits.length < dividend.length ? dividend[i + genBits.length] : '';
+      steps.push(`${cur} ⊕ ${div} = ${x}` + (drop ? ` (↓${drop})` : ''));
+      cur = x.slice(1) + drop;
     }
-    return arr.slice(arr.length - r).join('');
+    return { r, dividend, steps, rem: cur };
+  }
+
+  function rsaTrace(m, e, n) {
+    const bin = e.toString(2);
+    const powers = [];
+    let cur = ((m % n) + n) % n;
+    let pw = 1;
+    while (pw <= e) {
+      if (pw === 1) powers.push({ pw, val: cur, text: `${m}^1 mod ${n} = ${cur}` });
+      else {
+        const prev = powers[powers.length - 1].val;
+        const sq = prev * prev;
+        cur = sq % n;
+        powers.push({ pw, val: cur, text: `${m}^${pw} ≡ ${prev}² = ${sq} ≡ ${cur} (mod ${n})` });
+      }
+      pw *= 2;
+    }
+    const chosen = powers.filter(p => (e & p.pw) !== 0).reverse();
+    let acc = chosen[0].val;
+    const mults = [];
+    for (let i = 1; i < chosen.length; i++) {
+      const prod = acc * chosen[i].val;
+      const nxt = prod % n;
+      mults.push(`${acc} × ${chosen[i].val} = ${prod} ≡ ${nxt} (mod ${n})`);
+      acc = nxt;
+    }
+    return { bin, powers, chosen, mults, res: acc };
   }
 
   /* -------------------- Timer (120:00) -------------------- */
@@ -109,7 +139,7 @@
     // Q5: Ch06 CRC 3-bit Remainder with G = 1001
     const dataBits = pick(['101110', '110101', '100110', '111010', '101011', '110011']);
     const genBits = '1001';
-    const q5Ans = crcRemainder(dataBits, genBits);
+    const q5Ans = crcTrace(dataBits, genBits).rem;
 
     // Q6: Ch08 RSA Ciphertext c = m^e mod n (all strictly valid RSA pairs with gcd(e, φ(n)) = 1)
     const rsaCase = pick([
@@ -148,7 +178,7 @@
       : `A server distributes a file of size <code>F = ${q2.F_mb} Mbits</code> to <code>N = ${q2.N}</code> clients. Server upload rate is <code>u_s = ${q2.us} Mbps</code> and minimum client download rate is <code>d_min = ${q2.dmin} Mbps</code>. Compute minimum Client-Server distribution time <code>D_cs</code> in seconds.`;
 
     document.getElementById('prompt-q3').innerHTML = ar
-      ? `أرسل المرسل قطعة <bdi dir="ltr">TCP</bdi> برقم تسلسل <code>Seq = ${q3.seq}</code> وتحمل <code>${q3.payload} bytes</code> من البيانات ووصلت سليمة. كم سيكون رقم الـ <bdi dir="ltr">ACK</bdi> الذي سيرجعه المستقبل؟`
+      ? `أرسل المرسل قطعة <bdi dir="ltr">TCP</bdi> برقم تسلسل <code>Seq = ${q3.seq}</code> وتحمل <code>${q3.payload} bytes</code> من البيانات ووصلت سليمة. كم رقم الـ <bdi dir="ltr">ACK</bdi> اللي بيرجعه المستقبل؟`
       : `A host sends a TCP segment with <code>Seq = ${q3.seq}</code> carrying <code>${q3.payload} bytes</code> of payload, received intact. What <code>ACK</code> number will the receiver return?`;
 
     document.getElementById('prompt-q4').innerHTML = ar
@@ -196,56 +226,122 @@
     let p1Score = 0;
     const ar = isAr();
 
-    const checkNum = (id, expected, tol, explain) => {
-      const inp = document.getElementById('ans-' + id);
+    const renderFb = (id, ok, expected, stepsHtml) => {
       const card = document.getElementById('card-' + id);
       const fb = document.getElementById('fb-' + id);
-      const raw = inp.value.trim();
-      const val = Number(raw);
-      const ok = raw !== '' && !Number.isNaN(val) && Math.abs(val - expected) <= tol;
       card.classList.toggle('is-ok', ok);
       card.classList.toggle('is-bad', !ok);
       fb.className = 'exam-fb show ' + (ok ? 'ok' : 'bad');
-      fb.textContent = ok
-        ? (ar ? `✓ إجابة صحيحة (+5 درجات) — ${explain}` : `✓ Correct (+5 pts) — ${explain}`)
-        : (ar ? `✗ الإجابة الصحيحة: ${expected} — ${explain}` : `✗ Correct answer: ${expected} — ${explain}`);
+      const head = ok
+        ? (ar ? '✓ إجابة صحيحة (+5 درجات)' : '✓ Correct (+5 pts)')
+        : (ar ? `✗ الإجابة الصحيحة: ${expected}` : `✗ Correct answer: ${expected}`);
+      fb.innerHTML = `<div class="exam-fb-head">${head}</div><div class="exam-fb-steps">${stepsHtml}</div>`;
       if (ok) p1Score += 5;
     };
 
-    checkNum('q1', probs.q1.ans, 0.15, `d_trans=${probs.q1.dTransMs}ms + d_prop=${probs.q1.dPropMs}ms = ${probs.q1.ans}ms`);
-    checkNum('q2', probs.q2.ans, 0.15, `max(${probs.q2.N}×${probs.q2.F_mb}/${probs.q2.us}, ${probs.q2.F_mb}/${probs.q2.dmin}) = ${probs.q2.ans}s`);
-    checkNum('q3', probs.q3.ans, 0, `${probs.q3.seq} + ${probs.q3.payload} = ${probs.q3.ans}`);
-    checkNum('q4', probs.q4.ans, 0, `2^${32 - probs.q4.prefix} - 2 = ${probs.q4.ans}`);
-
-    // Q5: exact 3-bit string
-    {
-      const inp = document.getElementById('ans-q5');
-      const card = document.getElementById('card-q5');
-      const fb = document.getElementById('fb-q5');
+    const checkNum = (id, expected, tol, stepsHtml) => {
+      const inp = document.getElementById('ans-' + id);
       const raw = inp.value.trim();
-      const ok = raw === probs.q5.ans;
-      card.classList.toggle('is-ok', ok);
-      card.classList.toggle('is-bad', !ok);
-      fb.className = 'exam-fb show ' + (ok ? 'ok' : 'bad');
-      fb.textContent = ok
-        ? (ar ? `✓ إجابة صحيحة (+5 درجات) — (${probs.q5.dataBits}000 mod ${probs.q5.genBits}) ⇒ R = ${probs.q5.ans}` : `✓ Correct (+5 pts) — (${probs.q5.dataBits}000 mod ${probs.q5.genBits}) ⇒ R = ${probs.q5.ans}`)
-        : (ar ? `✗ الإجابة الصحيحة: ${probs.q5.ans} (قسمة ${probs.q5.dataBits}000 على ${probs.q5.genBits} بالـ XOR)` : `✗ Correct answer: ${probs.q5.ans} (XOR division of ${probs.q5.dataBits}000 by ${probs.q5.genBits})`);
-      if (ok) p1Score += 5;
+      const val = Number(raw);
+      const ok = raw !== '' && !Number.isNaN(val) && Math.abs(val - expected) <= tol;
+      renderFb(id, ok, expected, stepsHtml);
+    };
+
+    // Q1: Delay Formula -> Substitution -> Result (native MathML)
+    {
+      const { L_bits, R_mbps, d_km, dTransMs, dPropMs, ans } = probs.q1;
+      const html = `
+        <math display="block">
+          <msub><mi>d</mi><mtext>total</mtext></msub><mo>=</mo>
+          <mfrac><mi>L</mi><mi>R</mi></mfrac><mo>+</mo><mfrac><mi>d</mi><mi>s</mi></mfrac>
+        </math>
+        <math display="block">
+          <mo>=</mo>
+          <mfrac><mrow><mn>${L_bits}</mn><mspace width="0.2em"/><mtext>bits</mtext></mrow><mrow><mn>${R_mbps}</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.2em"/><mtext>bps</mtext></mrow></mfrac>
+          <mo>+</mo>
+          <mfrac><mrow><mn>${d_km}</mn><mo>×</mo><msup><mn>10</mn><mn>3</mn></msup><mspace width="0.2em"/><mtext>m</mtext></mrow><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup><mspace width="0.2em"/><mtext>m/s</mtext></mrow></mfrac>
+        </math>
+        <math display="block">
+          <mo>=</mo><mn>${dTransMs}</mn><mspace width="0.2em"/><mtext>ms</mtext><mo>+</mo><mn>${dPropMs}</mn><mspace width="0.2em"/><mtext>ms</mtext><mo>=</mo><mn>${ans}</mn><mspace width="0.2em"/><mtext>ms</mtext>
+        </math>`;
+      checkNum('q1', ans, 0.15, html);
     }
 
-    // Build concise repeated-squaring trace for Q6 feedback
-    const q6Trace = (() => {
-      const { m, e, n } = probs.q6;
-      const sq = [];
-      let b = m % n, pw = 1;
-      while (pw <= e) {
-        sq.push(`${m}^${pw}≡${b}`);
-        b = (b * b) % n;
-        pw *= 2;
-      }
-      return `${sq.join(', ')} (mod ${n}) ⇒ ${m}^${e} mod ${n} = ${probs.q6.ans}`;
-    })();
-    checkNum('q6', probs.q6.ans, 0, q6Trace);
+    // Q2: Client-Server Distribution Time Formula -> Substitution -> Result (native MathML)
+    {
+      const { F_mb, N, us, dmin, ans } = probs.q2;
+      const tServ = Number(((N * F_mb) / us).toFixed(2));
+      const tCli = Number((F_mb / dmin).toFixed(2));
+      const html = `
+        <math display="block">
+          <msub><mi>D</mi><mtext>cs</mtext></msub><mo>=</mo>
+          <mo>max</mo><mo>{</mo><mfrac><mrow><mi>N</mi><mo>·</mo><mi>F</mi></mrow><msub><mi>u</mi><mi>s</mi></msub></mfrac><mo>,</mo><mspace width="0.4em"/><mfrac><mi>F</mi><msub><mi>d</mi><mtext>min</mtext></msub></mfrac><mo>}</mo>
+        </math>
+        <math display="block">
+          <mo>=</mo><mo>max</mo><mo>{</mo><mfrac><mrow><mn>${N}</mn><mo>×</mo><mn>${F_mb}</mn></mrow><mn>${us}</mn></mfrac><mo>,</mo><mspace width="0.4em"/><mfrac><mn>${F_mb}</mn><mn>${dmin}</mn></mfrac><mo>}</mo>
+          <mo>=</mo><mo>max</mo><mo>{</mo><mn>${tServ}</mn><mo>,</mo><mspace width="0.4em"/><mn>${tCli}</mn><mo>}</mo><mo>=</mo><mn>${ans}</mn><mspace width="0.2em"/><mtext>s</mtext>
+        </math>`;
+      checkNum('q2', ans, 0.15, html);
+    }
+
+    // Q3: TCP Next ACK Formula -> Substitution -> Result (native MathML)
+    {
+      const { seq, payload, ans } = probs.q3;
+      const html = `
+        <math display="block">
+          <msub><mtext>ACK</mtext><mtext>next</mtext></msub><mo>=</mo><mtext>Seq</mtext><mo>+</mo><mtext>Payload</mtext>
+          <mo>=</mo><mn>${seq}</mn><mo>+</mo><mn>${payload}</mn><mo>=</mo><mn>${ans}</mn>
+        </math>`;
+      checkNum('q3', ans, 0, html);
+    }
+
+    // Q4: CIDR Usable Hosts Formula -> Substitution -> Result (native MathML)
+    {
+      const { prefix, ans } = probs.q4;
+      const h = 32 - prefix;
+      const block = Math.pow(2, h);
+      const html = `
+        <math display="block">
+          <mtext>Usable Hosts</mtext><mo>=</mo><msup><mn>2</mn><mrow><mn>32</mn><mo>−</mo><mi>x</mi></mrow></msup><mo>−</mo><mn>2</mn>
+          <mo>=</mo><msup><mn>2</mn><mrow><mn>32</mn><mo>−</mo><mn>${prefix}</mn></mrow></msup><mo>−</mo><mn>2</mn>
+          <mo>=</mo><msup><mn>2</mn><mn>${h}</mn></msup><mo>−</mo><mn>2</mn>
+          <mo>=</mo><mn>${block}</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>${ans}</mn>
+        </math>`;
+      checkNum('q4', ans, 0, html);
+    }
+
+    // Q5: CRC 3-bit Remainder Formula -> Step-by-Step XOR Trace -> Result
+    {
+      const inp = document.getElementById('ans-q5');
+      const raw = inp.value.trim();
+      const ok = raw === probs.q5.ans;
+      const tr = crcTrace(probs.q5.dataBits, probs.q5.genBits);
+      const html = `
+        <math display="block">
+          <mi>R</mi><mo>=</mo><mo>(</mo><mi>D</mi><mo>·</mo><msup><mn>2</mn><mi>r</mi></msup><mo>)</mo><mspace width="0.3em"/><msub><mo>mod</mo><mn>2</mn></msub><mspace width="0.3em"/><mi>G</mi>
+          <mo>=</mo><msub><mtext>${tr.dividend}</mtext><mn>2</mn></msub><mspace width="0.3em"/><msub><mo>mod</mo><mn>2</mn></msub><mspace width="0.3em"/><msub><mtext>${probs.q5.genBits}</mtext><mn>2</mn></msub>
+          <mo>=</mo><msub><mtext>${tr.rem}</mtext><mn>2</mn></msub>
+        </math>
+        <div class="exam-fb-trace">${tr.steps.map((s, idx) => `Step ${idx + 1}: ${s}`).join('<br/>')}</div>`;
+      renderFb('q5', ok, probs.q5.ans, html);
+    }
+
+    // Q6: RSA Ciphertext Formula -> Repeated Squaring -> Result
+    {
+      const { m, e, n, ans } = probs.q6;
+      const tr = rsaTrace(m, e, n);
+      const decomp = tr.chosen.map(c => c.pw).join(' + ');
+      const traceLines = tr.powers.map(p => `• ${p.text}${(e & p.pw) ? ' ◀' : ''}`);
+      tr.mults.forEach(ml => traceLines.push(`⇒ ${ml}`));
+      const html = `
+        <math display="block">
+          <mi>c</mi><mo>=</mo><msup><mi>m</mi><mi>e</mi></msup><mspace width="0.3em"/><mo>mod</mo><mspace width="0.3em"/><mi>n</mi>
+          <mo>=</mo><msup><mn>${m}</mn><mn>${e}</mn></msup><mspace width="0.3em"/><mo>mod</mo><mspace width="0.3em"/><mn>${n}</mn>
+          <mo>=</mo><mn>${ans}</mn>
+        </math>
+        <div class="exam-fb-trace">Exponent ${e} = (${tr.bin})₂ = ${decomp}<br/>${traceLines.join('<br/>')}</div>`;
+      checkNum('q6', ans, 0, html);
+    }
 
     // Part 2 Self-Grade Rubric
     let p2Score = 0;

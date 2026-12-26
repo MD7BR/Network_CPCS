@@ -116,13 +116,32 @@
   .exam-fb {
     display: none;
     margin-block-start: 10px;
-    padding: 10px 14px;
+    padding: 12px 14px;
     border-radius: var(--r-ctrl);
     font-size: 0.88rem;
   }
   .exam-fb.show { display: block; }
-  .exam-fb.ok { background: var(--ok-soft); color: var(--ok); }
-  .exam-fb.bad { background: var(--err-soft); color: var(--err); }
+  .exam-fb.ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .exam-fb.bad { background: var(--err-soft); color: var(--err); border: 1px solid var(--err); }
+  .exam-fb-head { font-weight: 700; margin-block-end: 8px; }
+  .exam-fb-steps {
+    direction: ltr;
+    unicode-bidi: isolate;
+    background: var(--paper-100);
+    color: var(--ink-primary);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--r-tile);
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+  .exam-fb-steps math { margin-block: 5px; font-size: 0.96rem; }
+  .exam-fb-trace {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    margin-block-start: 8px;
+    line-height: 1.6;
+  }
 
   .scratchpad {
     width: 100%;
@@ -418,7 +437,10 @@
         <div class="formula-sheet" style="margin-block-start:12px;">
           <div class="formula-math">
             <math display="block">
-              <mtext>Sum</mtext><mo>=</mo><msub><mtext>1011101110111011</mtext><mn>2</mn></msub><mo>+</mo><mtext>carry</mtext><mspace width="0.4em"/><mn>1</mn><mo>=</mo><msub><mtext>1011101110111100</mtext><mn>2</mn></msub>
+              <msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>W</mi><mn>2</mn></msub><mo>=</mo><msub><mtext>1110011001100110</mtext><mn>2</mn></msub><mo>+</mo><msub><mtext>1101010101010101</mtext><mn>2</mn></msub><mo>=</mo><msub><mtext>1 1011101110111011</mtext><mn>2</mn></msub>
+            </math>
+            <math display="block">
+              <mtext>Wraparound Sum</mtext><mo>=</mo><msub><mtext>1011101110111011</mtext><mn>2</mn></msub><mo>+</mo><msub><mn>1</mn><mn>2</mn></msub><mo>=</mo><msub><mtext>1011101110111100</mtext><mn>2</mn></msub>
             </math>
             <math display="block">
               <mtext>Checksum</mtext><mo>=</mo><mo>¬</mo><mtext>Sum</mtext><mo>=</mo><msub><mtext>0100010001000011</mtext><mn>2</mn></msub>
@@ -463,6 +485,9 @@
           <div class="formula-math">
             <math display="block">
               <msub><mi>D</mi><mi>x</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><munder><mo>min</mo><mi>v</mi></munder><mo>{</mo><mi>c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>v</mi><mo>)</mo><mo>+</mo><msub><mi>D</mi><mi>v</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>}</mo>
+            </math>
+            <math display="block">
+              <msub><mi>D</mi><mi>x</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mo>min</mo><mo>{</mo><mi>c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>+</mo><msub><mi>D</mi><mi>y</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>,</mo><mspace width="0.4em"/><mi>c</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>+</mo><msub><mi>D</mi><mi>z</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>}</mo><mo>=</mo><mo>min</mo><mo>{</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="0.4em"/><mn>7</mn><mo>+</mo><mn>0</mn><mo>}</mo><mo>=</mo><mn>3</mn>
             </math>
           </div>
           <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">
@@ -526,16 +551,19 @@
         <div class="formula-sheet" style="margin-block-start:12px;">
           <div class="formula-math">
             <math display="block">
-              <mi>n</mi><mo>=</mo><mn>3</mn><mo>·</mo><mn>11</mn><mo>=</mo><mn>33</mn>
-              <mspace width="1.2em"/>
-              <mi>ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>2</mn><mo>·</mo><mn>10</mn><mo>=</mo><mn>20</mn>
-              <mspace width="1.2em"/>
-              <mn>7</mn><mi>d</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mo>(</mo><mo>mod</mo><mn>20</mn><mo>)</mo><mo>⇒</mo><mi>d</mi><mo>=</mo><mn>3</mn>
+              <mi>n</mi><mo>=</mo><mi>p</mi><mo>·</mo><mi>q</mi><mo>=</mo><mn>3</mn><mo>·</mo><mn>11</mn><mo>=</mo><mn>33</mn>
             </math>
             <math display="block">
-              <mi>c</mi><mo>=</mo><msup><mn>2</mn><mn>7</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mn>128</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>29</mn>
-              <mspace width="1.4em"/>
-              <mi>m</mi><mo>=</mo><msup><mn>29</mn><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>4</mn><mo>)</mo></mrow><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mo>−</mo><mn>64</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>2</mn>
+              <mi>ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>2</mn><mo>·</mo><mn>10</mn><mo>=</mo><mn>20</mn>
+            </math>
+            <math display="block">
+              <mi>e</mi><mo>·</mo><mi>d</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mo>(</mo><mo>mod</mo><mspace width="0.3em"/><mi>ϕ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>)</mo><mo>⇒</mo><mn>7</mn><mi>d</mi><mo>≡</mo><mn>1</mn><mspace width="0.3em"/><mo>(</mo><mo>mod</mo><mspace width="0.3em"/><mn>20</mn><mo>)</mo><mo>⇒</mo><mi>d</mi><mo>=</mo><mn>3</mn>
+            </math>
+            <math display="block">
+              <mi>c</mi><mo>=</mo><msup><mi>m</mi><mi>e</mi></msup><mo>mod</mo><mi>n</mi><mo>=</mo><msup><mn>2</mn><mn>7</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mn>128</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>29</mn>
+            </math>
+            <math display="block">
+              <mi>m</mi><mo>=</mo><msup><mi>c</mi><mi>d</mi></msup><mo>mod</mo><mi>n</mi><mo>=</mo><msup><mn>29</mn><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>4</mn><mo>)</mo></mrow><mn>3</mn></msup><mo>mod</mo><mn>33</mn><mo>=</mo><mo>−</mo><mn>64</mn><mo>mod</mo><mn>33</mn><mo>=</mo><mn>2</mn>
             </math>
           </div>
           <ol style="margin:8px 0 0; padding-inline-start:20px; font-size:0.88rem; color:var(--chalk-secondary);">

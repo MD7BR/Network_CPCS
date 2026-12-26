@@ -400,7 +400,7 @@
           <tr>
             <td><code>Seg 1 (Seq=1000)</code></td>
             <td><code>1000..1399</code></td>
-            <td data-ar-only>وصلت بالترتيب ← سُلّمت للتطبيق</td><td data-en-only>In-order → delivered to app</td>
+            <td data-ar-only>وصلت بالترتيب ← تسلمت للتطبيق</td><td data-en-only>In-order → delivered to app</td>
             <td><code>ACK = 1400</code> <span data-ar-only>(طبيعي)</span><span data-en-only>(normal)</span></td>
           </tr>
           <tr>
@@ -412,25 +412,25 @@
           <tr>
             <td><code>Seg 3 (Seq=1800)</code></td>
             <td><code>1800..2199</code></td>
-            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تتخزن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
             <td><code>ACK = 1400</code> <span data-ar-only>(Dup #1)</span><span data-en-only>(Dup #1)</span></td>
           </tr>
           <tr>
             <td><code>Seg 4 (Seq=2200)</code></td>
             <td><code>2200..2599</code></td>
-            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تتخزن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
             <td><code>ACK = 1400</code> <span data-ar-only>(Dup #2)</span><span data-en-only>(Dup #2)</span></td>
           </tr>
           <tr>
             <td><code>Seg 5 (Seq=2600)</code></td>
             <td><code>2600..2999</code></td>
-            <td data-ar-only>خارج الترتيب ← <strong>تُخزّن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
+            <td data-ar-only>خارج الترتيب ← <strong>تتخزن في البفر</strong></td><td data-en-only>Out-of-order → <strong>buffered</strong></td>
             <td><code>ACK = 1400</code> <span data-ar-only>(Dup #3 → Fast Retransmit!)</span><span data-en-only>(Dup #3 → Fast Retransmit!)</span></td>
           </tr>
           <tr>
             <td><strong><span data-ar-only>إعادة إرسال</span><span data-en-only>Retransmit</span> <code>Seg 2 (Seq=1400)</code></strong></td>
             <td><code>1400..1799</code></td>
-            <td data-ar-only>سدّت الفجوة ← تُسلّم <code>Seg 2,3,4,5</code> كلها!</td><td data-en-only>Fills gap → delivers <code>Seg 2,3,4,5</code>!</td>
+            <td data-ar-only>سدّت الفجوة ← تتسلم <code>Seg 2,3,4,5</code> كلها!</td><td data-en-only>Fills gap → delivers <code>Seg 2,3,4,5</code>!</td>
             <td><strong><code>ACK = 3000</code></strong> <span data-ar-only>(قفز فوق المخزن!)</span><span data-en-only>(jumps straight to 3000!)</span></td>
           </tr>
         </tbody>
@@ -535,7 +535,7 @@
       <div class="mcq-opts">
         <button type="button" class="mcq-opt" data-opt="a"><span data-ar-only>عند استلام 3 <bdi dir="ltr">Duplicate ACKs</bdi> لنفس البيانات</span><span data-en-only>Upon receiving 3 duplicate ACKs for the same data</span></button>
         <button type="button" class="mcq-opt" data-opt="b"><span data-ar-only>عند انتهاء مؤقت الـ <bdi dir="ltr">Timeout</bdi> فقط</span><span data-en-only>Only when the countdown timer expires</span></button>
-        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>عندما تصبح <code>rwnd = 0</code></span><span data-en-only>When <code>rwnd = 0</code></span></button>
+        <button type="button" class="mcq-opt" data-opt="c"><span data-ar-only>لما تصير <code>rwnd = 0</code></span><span data-en-only>When <code>rwnd = 0</code></span></button>
       </div>
       <div class="mcq-fb" data-ok-ar="صح! 3 Duplicate ACKs تعني إن القطعة اللي بعدها غالبا ضاعت، فيعيد إرسالها قبل الـ Timeout." data-ok-en="Correct! 3 duplicate ACKs signal a likely lost segment, triggering immediate retransmission." data-bad-ar="إعادة الإرسال السريع تصير قبل الـ Timeout بمجرد وصول 3 Duplicate ACKs." data-bad-en="Fast Retransmit fires before timeout as soon as 3 duplicate ACKs arrive."></div>
     </div>

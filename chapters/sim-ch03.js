@@ -269,7 +269,7 @@
           ? t('العمود 12–15 (أقصى اليسار): طلع معنا حمل فائض Carry = 1 (عليه دائرة يسار)! في الخطوة الجاية بنلفّه لليمين.', 'Nibble 4 (leftmost): overflow Carry = 1 (circled on the left)! Next we wrap it around to the LSB.')
           : t('العمود 12–15 (أقصى اليسار): ما طلع حمل فائض (Carry = 0)، فالمجموع جاهز مباشرة.', 'Nibble 4 (leftmost): no overflow carry (Carry = 0), so no wrap-around is needed.'),
         r.carry
-          ? t('لفّ الحمل (Wrap-Around): أخذنا الـ 1 الفائض بسهم للعمود الأيمن (+1) وجمعنا من جديد لنحصل على المجموع النهائي.', 'Wrap-Around: looped the overflow 1 around to the rightmost bit (+1) and added to get the wrapped sum.')
+          ? t('لفّ الحمل (Wrap-Around): أخذنا الـ 1 الفائض بسهم للعمود الأيمن (+1) وجمعنا من جديد عشان يطلع معنا المجموع النهائي.', 'Wrap-Around: looped the overflow 1 around to the rightmost bit (+1) and added to get the wrapped sum.')
           : t('ما فيه حمل للفّ، فالمجموع يبقى زي ما هو. الخطوة الأخيرة: قلب البتات (1\'s Complement).', 'No carry to wrap, so the sum stays as-is. Final step: flip all bits (1\'s Complement).'),
         t('الخطوة الأخيرة (تم!): قلبنا كل 0→1 وكل 1→0 (1\'s Complement) — هذا الجواب النهائي اللي تكتبه بالاختبار!', 'Done! Flipped every bit (0↔1, 1\'s Complement) — this boxed 16-bit Checksum is your final exam answer!')
       ];
@@ -373,7 +373,7 @@
     return [
       { dir: 'c2s', label: `1. SYN · Seq=${x}`, color: '#38bdf8', descAr: `العميل يبدأ المصافحة بإرسال SYN ورقم تسلسل ابتدائي x=${x}.`, descEn: `Client initiates handshake with SYN and initial sequence number x=${x}.` },
       { dir: 's2c', label: `2. SYNACK · Seq=${y}, ACK=${x + 1}`, color: '#34d399', descAr: `السيرفر يرد بـ SYNACK: يختار y=${y} ويؤكد x+1=${x + 1}.`, descEn: `Server replies SYNACK with y=${y} and ACK=x+1=${x + 1}.` },
-      { dir: 'c2s', label: `3. ACK · Seq=${x + 1}, ACK=${y + 1}`, color: '#38bdf8', descAr: `العميل يكمل المصافحة بـ ACK=${y + 1}. الآن الاتصال جاهز!`, descEn: `Client completes handshake with ACK=${y + 1}. Connection established!` },
+      { dir: 'c2s', label: `3. ACK · Seq=${x + 1}, ACK=${y + 1}`, color: '#38bdf8', descAr: `العميل يكمل المصافحة بـ ACK=${y + 1}. الحين الاتصال جاهز!`, descEn: `Client completes handshake with ACK=${y + 1}. Connection established!` },
       { dir: 'c2s', label: `4. DATA (${dataLen} B) · Seq=${x + 1}`, color: '#fbbf24', descAr: `العميل يرسل ${dataLen} بايت بداية من Seq=${x + 1} (البايتات ${x + 1}..${x + dataLen}).`, descEn: `Client sends ${dataLen} bytes starting at Seq=${x + 1}.` },
       { dir: 's2c', label: `5. ACK · Seq=${y + 1}, ACK=${x + 1 + dataLen}`, color: '#34d399', descAr: `السيرفر يؤكد استلام الـ ${dataLen} بايت ويطلب البايت التالي ACK=${x + 1 + dataLen}.`, descEn: `Server ACKs the ${dataLen} bytes by requesting next byte ACK=${x + 1 + dataLen}.` }
     ];
@@ -543,6 +543,8 @@
     const expAck = tcpState.x + 1 + tcpState.dataLen;
     const st = document.getElementById('tcp-status');
     if (seqIn === expSeq && ackIn === expAck) {
+      tcpState.revealed = true;
+      renderTcp(false);
       st.className = 'stage-status ok';
       st.textContent = t(`ممتاز! Seq=${expSeq} و ACK=${expAck} صحيح 100%.`, `Correct! Seq=${expSeq} and ACK=${expAck}.`);
     } else {

@@ -412,7 +412,7 @@
       pktX: 540,
       srcIP: NET.A_IP, dstIP: NET.B_IP,
       srcMAC: NET.R_R_MAC, dstMAC: NET.B_MAC,
-      ar: 'القفزة 2 (R1 → B): وصل الإطار إلى Host B! لاحظ أن Src IP و Dst IP لم يتغيرا أبدا، بينما Src MAC و Dst MAC تغيرا عند R1.',
+      ar: 'القفزة 2 (R1 → B): وصل الإطار إلى Host B! لاحظ أن Src IP و Dst IP ما تغيّروا أبد، بينما Src MAC و Dst MAC تغيّروا عند R1.',
       en: 'Hop 2 (R1 → B): Frame arrives at Host B! Notice Src/Dst IP stayed 100% fixed while Src/Dst MAC were rewritten at R1.'
     }
   ];
@@ -460,8 +460,8 @@
       <!-- Router R1 -->
       <circle id="hop-r1" cx="370" cy="96" r="44" fill="#3b2610" stroke="#fbbf24" stroke-width="2.4"/>
       <text x="370" y="101" text-anchor="middle" fill="#e6edf6" font-size="16" font-weight="700" font-family="ui-monospace, monospace">R1</text>
-      <text x="275" y="58" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="ui-monospace, monospace">L: ${NET.R_L_MAC}</text>
-      <text x="465" y="58" text-anchor="middle" fill="#34d399" font-size="9.5" font-family="ui-monospace, monospace">R: ${NET.R_R_MAC}</text>
+      <text x="245" y="42" text-anchor="middle" fill="#f87171" font-size="9.5" font-family="ui-monospace, monospace">L: ${NET.R_L_MAC}</text>
+      <text x="495" y="42" text-anchor="middle" fill="#34d399" font-size="9.5" font-family="ui-monospace, monospace">R: ${NET.R_R_MAC}</text>
 
       <!-- Host B -->
       <rect id="hop-hb" x="590" y="50" width="130" height="92" rx="10" fill="#172435" stroke="#34d399" stroke-width="2"/>

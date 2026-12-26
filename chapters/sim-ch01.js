@@ -27,17 +27,90 @@
   }
 
   /* ==================== SIM 1: KINETIC DELAY RAIL ==================== */
-  let s1 = { L: 12000, R_mbps: 10, d_km: 2000, s_exp: 2e8, mode: 'demo', step: 0, curX: 104, raf: null, timer: null, playing: false };
+  let s1 = { L: 12000, R_mbps: 10, d_km: 2000, s_exp: 2e8, mode: 'demo', step: 0, revealed: false, curX: 104, raf: null, timer: null, playing: false };
 
   function s1Values() {
-    const dTransMs = (s1.L / (s1.R_mbps * 1e6)) * 1000;
-    const dPropMs = ((s1.d_km * 1000) / s1.s_exp) * 1000;
+    const dTransSec = s1.L / (s1.R_mbps * 1e6);
+    const dPropSec = (s1.d_km * 1000) / s1.s_exp;
+    const dTransMs = dTransSec * 1000;
+    const dPropMs = dPropSec * 1000;
     const dTotalMs = dTransMs + dPropMs;
     return {
+      transSec: Number(dTransSec.toFixed(6)),
+      propSec: Number(dPropSec.toFixed(6)),
       trans: Number(dTransMs.toFixed(2)),
       prop: Number(dPropMs.toFixed(2)),
       total: Number(dTotalMs.toFixed(2))
     };
+  }
+
+  function buildSim1Paper(limitStep) {
+    const v = s1Values();
+    const scenAr = `<strong>السيناريو:</strong> حزمة حجمها <code>L = ${s1.L.toLocaleString()} bits</code> تنرسل من <code>Host A</code> على رابط سرعته <code>R = ${s1.R_mbps} Mbps</code> وطوله <code>d = ${s1.d_km.toLocaleString()} km</code> بسرعة انتشار <code>s = 2×10⁸ m/s</code> (بفرض <code>d_proc = d_queue = 0</code>). احسب <code>d_trans</code> و <code>d_prop</code> و <code>d_total</code> بالـ <code>ms</code>.`;
+    const scenEn = `<strong>Scenario:</strong> A packet of <code>L = ${s1.L.toLocaleString()} bits</code> is sent from <code>Host A</code> over a link with rate <code>R = ${s1.R_mbps} Mbps</code>, length <code>d = ${s1.d_km.toLocaleString()} km</code>, and speed <code>s = 2×10⁸ m/s</code> (assuming <code>d_proc = d_queue = 0</code>). Compute <code>d_trans</code>, <code>d_prop</code>, and <code>d_total</code> in <code>ms</code>.`;
+    const dir = isEn() ? 'ltr' : 'rtl';
+    let blocks = [`<div class="ep-scenario" style="direction:${dir};">${T(scenAr, scenEn)}</div>`];
+
+    if (limitStep >= 1) {
+      blocks.push(`
+        <div class="ep-step">
+          <div class="ep-head ep-accent">1) Transmission Delay (Mbps → 10⁶ bps) — Formula → Substitution → Result</div>
+          <math display="block">
+            <msub><mi>d</mi><mtext>trans</mtext></msub>
+            <mo>=</mo>
+            <mfrac><mi>L</mi><mi>R</mi></mfrac>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><mn>${s1.L.toLocaleString()}</mn><mtext>&nbsp;bits</mtext></mrow>
+              <mrow><mn>${s1.R_mbps}</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mtext>&nbsp;bps</mtext></mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mn>${v.transSec}</mn><mtext>&nbsp;s</mtext>
+            <mo>=</mo>
+            <mn class="ep-accent" style="font-weight:700;">${v.trans}</mn><mtext>&nbsp;ms</mtext>
+          </math>
+        </div>`);
+    }
+    if (limitStep >= 2) {
+      blocks.push(`
+        <div class="ep-step">
+          <div class="ep-head ep-amber">2) Propagation Delay (km → 10³ m) — Formula → Substitution → Result</div>
+          <math display="block">
+            <msub><mi>d</mi><mtext>prop</mtext></msub>
+            <mo>=</mo>
+            <mfrac><mi>d</mi><mi>s</mi></mfrac>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><mn>${s1.d_km.toLocaleString()}</mn><mo>×</mo><msup><mn>10</mn><mn>3</mn></msup><mtext>&nbsp;m</mtext></mrow>
+              <mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup><mtext>&nbsp;m/s</mtext></mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mn>${v.propSec}</mn><mtext>&nbsp;s</mtext>
+            <mo>=</mo>
+            <mn class="ep-amber" style="font-weight:700;">${v.prop}</mn><mtext>&nbsp;ms</mtext>
+          </math>
+        </div>`);
+    }
+    if (limitStep >= 3) {
+      blocks.push(`
+        <div class="ep-step">
+          <div class="ep-head ep-ok">3) Total Delay — Formula → Substitution → Result</div>
+          <math display="block">
+            <msub><mi>d</mi><mtext>total</mtext></msub>
+            <mo>=</mo>
+            <msub><mi>d</mi><mtext>trans</mtext></msub>
+            <mo>+</mo>
+            <msub><mi>d</mi><mtext>prop</mtext></msub>
+            <mo>=</mo>
+            <mn>${v.trans}</mn><mtext>&nbsp;ms</mtext>
+            <mo>+</mo>
+            <mn>${v.prop}</mn><mtext>&nbsp;ms</mtext>
+            <mo>=</mo>
+            <mn class="ep-ok" style="font-weight:700;">${v.total}</mn><mtext>&nbsp;ms</mtext>
+          </math>
+        </div>`);
+    }
+    return `<div class="exam-paper">${blocks.join('')}</div>`;
   }
 
   function stopS1Play() {
@@ -84,6 +157,7 @@
     const paramsEl = document.getElementById('sim1-params');
     const svgLink = document.getElementById('sim1-svg-link');
     const phaseLbl = document.getElementById('sim1-phase-lbl');
+    const paperEl = document.getElementById('sim1-paper');
     const status = document.getElementById('sim1-status');
     const demoCtrls = document.getElementById('sim1-demo-ctrls');
     const diyCtrls = document.getElementById('sim1-diy-ctrls');
@@ -100,12 +174,15 @@
       stopS1Play();
       glidePacket(104, 0);
       if (phaseLbl) phaseLbl.textContent = 'DIY Mode';
+      if (paperEl) paperEl.innerHTML = buildSim1Paper(s1.revealed ? 3 : 0);
       status.textContent = T(
         'احسب d_trans = L/R و d_prop = d/s بوحدة المللي ثانية (ms) واكتبهم تحت، ثم اضغط تحقق.',
         'Compute d_trans = L/R and d_prop = d/s in milliseconds (ms), enter them below, then click Check Answer.'
       );
       return;
     }
+
+    if (paperEl) paperEl.innerHTML = buildSim1Paper(s1.step);
 
     const d = animate ? 620 : 0;
     if (s1.step === 0) {
@@ -149,13 +226,13 @@
   }
 
   document.getElementById('sim1-mode-demo').addEventListener('click', () => {
-    stopS1Play(); s1.mode = 'demo'; s1.step = 0;
+    stopS1Play(); s1.mode = 'demo'; s1.step = 0; s1.revealed = false;
     document.getElementById('sim1-mode-demo').classList.add('active');
     document.getElementById('sim1-mode-diy').classList.remove('active');
     renderSim1(false);
   });
   document.getElementById('sim1-mode-diy').addEventListener('click', () => {
-    stopS1Play(); s1.mode = 'diy';
+    stopS1Play(); s1.mode = 'diy'; s1.revealed = false;
     document.getElementById('sim1-mode-diy').classList.add('active');
     document.getElementById('sim1-mode-demo').classList.remove('active');
     document.getElementById('sim1-in-trans').value = '';
@@ -188,19 +265,28 @@
     s1.R_mbps = Rs[Math.floor(Math.random() * Rs.length)];
     s1.d_km = ds[Math.floor(Math.random() * ds.length)];
     s1.step = 0;
+    s1.revealed = false;
     document.getElementById('sim1-in-trans').value = '';
     document.getElementById('sim1-in-prop').value = '';
     renderSim1(false);
+  });
+  document.getElementById('sim1-reveal')?.addEventListener('click', () => {
+    s1.revealed = true;
+    const paperEl = document.getElementById('sim1-paper');
+    if (paperEl) paperEl.innerHTML = buildSim1Paper(3);
   });
   document.getElementById('sim1-check').addEventListener('click', () => {
     const v = s1Values();
     const uT = parseFloat(document.getElementById('sim1-in-trans').value);
     const uP = parseFloat(document.getElementById('sim1-in-prop').value);
     const status = document.getElementById('sim1-status');
+    const paperEl = document.getElementById('sim1-paper');
     const okT = !isNaN(uT) && Math.abs(uT - v.trans) <= 0.05;
     const okP = !isNaN(uP) && Math.abs(uP - v.prop) <= 0.05;
     status.className = 'stage-status ' + (okT && okP ? 'ok' : 'err');
     if (okT && okP) {
+      s1.revealed = true;
+      if (paperEl) paperEl.innerHTML = buildSim1Paper(3);
       glidePacket(576, 750, 'sim1-hb');
       status.textContent = T(
         `كفو! حلك صح 100%: d_trans = ${v.trans} ms، d_prop = ${v.prop} ms، والمجموع ${v.total} ms.`,
