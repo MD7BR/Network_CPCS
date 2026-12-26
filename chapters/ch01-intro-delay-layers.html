@@ -174,9 +174,31 @@
 
     <details class="derive-box">
       <summary>
-        <span data-ar-only>فخ الاختبار في مثال القافلة (Caravan Analogy)</span>
-        <span data-en-only>Exam Trap: Caravan Analogy</span>
+        <span data-ar-only>فخ الاختبار في مثال القافلة (Caravan Analogy) + مخطط Store-and-Forward</span>
+        <span data-en-only>Exam Trap: Caravan Analogy &amp; Store-and-Forward Schematic</span>
       </summary>
+      <div style="margin:10px 0; overflow-x:auto; direction:ltr;">
+        <svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:720px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+          <rect x="6" y="6" width="708" height="138" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+          <text x="360" y="26" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">STORE-AND-FORWARD PACKET SWITCHING (2 HOPS = 2 × L/R)</text>
+          <rect x="26" y="54" width="110" height="46" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+          <text x="81" y="75" text-anchor="middle" fill="var(--ink-primary)" font-size="11.5" font-weight="700">Source Host</text>
+          <text x="81" y="91" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5">Push L bits (L/R)</text>
+          <line x1="136" y1="77" x2="296" y2="77" stroke="var(--l3-net)" stroke-width="2.5"/>
+          <rect x="172" y="63" width="84" height="26" rx="4" fill="var(--l3-net)" opacity="0.22" stroke="var(--l3-net)"/>
+          <text x="214" y="80" text-anchor="middle" fill="var(--ink-primary)" font-size="10" font-weight="700">Packet L bits</text>
+          <circle cx="360" cy="77" r="34" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="2"/>
+          <text x="360" y="74" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Router</text>
+          <text x="360" y="89" text-anchor="middle" fill="var(--err)" font-size="8.5" font-weight="700">Wait ALL L bits!</text>
+          <line x1="394" y1="77" x2="584" y2="77" stroke="var(--ok)" stroke-width="2.5"/>
+          <rect x="448" y="63" width="84" height="26" rx="4" fill="var(--ok)" opacity="0.2" stroke="var(--ok)"/>
+          <text x="490" y="80" text-anchor="middle" fill="var(--ink-primary)" font-size="10" font-weight="700">Forward (L/R)</text>
+          <rect x="584" y="54" width="110" height="46" rx="6" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="1.8"/>
+          <text x="639" y="75" text-anchor="middle" fill="var(--ink-primary)" font-size="11.5" font-weight="700">Dest Host</text>
+          <text x="639" y="91" text-anchor="middle" fill="var(--ok)" font-size="9.5">Arrives at 2L/R</text>
+          <text x="360" y="130" text-anchor="middle" fill="var(--ink-secondary)" font-size="10">Rule: Router must receive entire L-bit packet before transmitting 1st bit on next link</text>
+        </svg>
+      </div>
       <p data-ar-only>لو القافلة 10 سيارات والبوابة تاخذ 12 ثانية لكل سيارة (يعني 120 ثانية للكل = 2 دقيقة) والخط 100 كم بسرعة 100 كم/ساعة (ساعة كاملة)، المجموع 62 دقيقة. أما لو صارت السرعة 1000 كم/ساعة (6 دقائق للخط) والبوابة دقيقة لكل سيارة، هنا أول سيارة توصل للبوابة الثانية بعد 7 دقائق قبل ما تخلص البوابة الأولى من دفع آخر سيارة!</p>
       <p data-en-only>With 10 cars, 12 sec/car (2 min transmission) and 100 km at 100 km/h (60 min propagation), total = 62 min. If cars move at 1000 km/h (6 min prop) and toll takes 1 min/car, the 1st car arrives at booth 2 after 7 min—before the 10th car even leaves booth 1!</p>
     </details>
@@ -350,6 +372,42 @@
       <h2 data-en-only>4. 5-Layer Internet Stack &amp; Encapsulation Lab</h2>
       <span class="sheet-tag">Sim 02 · L5 → L1</span>
     </div>
+
+    <figure class="editorial-plate" style="padding:12px;">
+      <div style="overflow-x:auto; direction:ltr;">
+        <svg viewBox="0 0 740 215" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+          <text x="370" y="18" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">5-LAYER ENCAPSULATION PATH: HOST (L5) → SWITCH (L2) → ROUTER (L3) → HOST (L5)</text>
+          <!-- Source Host -->
+          <text x="86" y="40" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Source Host</text>
+          <rect x="26" y="48" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.6"/><text x="86" y="64" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L5 Application</text>
+          <rect x="26" y="76" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l4-trans)" stroke-width="1.6"/><text x="86" y="92" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L4 Transport</text>
+          <rect x="26" y="104" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.6"/><text x="86" y="120" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L3 Network</text>
+          <rect x="26" y="132" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l2-link)" stroke-width="1.6"/><text x="86" y="148" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L2 Link</text>
+          <rect x="26" y="160" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l1-sec)" stroke-width="1.6"/><text x="86" y="176" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L1 Physical</text>
+          <!-- L2 Switch -->
+          <text x="275" y="124" text-anchor="middle" fill="var(--l2-link)" font-size="11" font-weight="700">Switch (L2 only)</text>
+          <rect x="215" y="132" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l2-link)" stroke-width="1.8"/><text x="275" y="148" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L2 Link</text>
+          <rect x="215" y="160" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l1-sec)" stroke-width="1.6"/><text x="275" y="176" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L1 Physical</text>
+          <!-- L3 Router -->
+          <text x="465" y="96" text-anchor="middle" fill="var(--l3-net)" font-size="11" font-weight="700">Router (L3 only)</text>
+          <rect x="405" y="104" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.8"/><text x="465" y="120" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L3 Network</text>
+          <rect x="405" y="132" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l2-link)" stroke-width="1.6"/><text x="465" y="148" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L2 Link</text>
+          <rect x="405" y="160" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l1-sec)" stroke-width="1.6"/><text x="465" y="176" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L1 Physical</text>
+          <!-- Dest Host -->
+          <text x="654" y="40" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Dest Host</text>
+          <rect x="594" y="48" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.6"/><text x="654" y="64" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L5 Application</text>
+          <rect x="594" y="76" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l4-trans)" stroke-width="1.6"/><text x="654" y="92" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L4 Transport</text>
+          <rect x="594" y="104" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.6"/><text x="654" y="120" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L3 Network</text>
+          <rect x="594" y="132" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l2-link)" stroke-width="1.6"/><text x="654" y="148" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L2 Link</text>
+          <rect x="594" y="160" width="120" height="24" rx="4" fill="var(--paper-100)" stroke="var(--l1-sec)" stroke-width="1.6"/><text x="654" y="176" text-anchor="middle" fill="var(--ink-primary)" font-size="10">L1 Physical</text>
+          <!-- Physical wire connections -->
+          <line x1="146" y1="172" x2="215" y2="172" stroke="var(--accent)" stroke-width="2.4"/>
+          <line x1="335" y1="172" x2="405" y2="172" stroke="var(--accent)" stroke-width="2.4"/>
+          <line x1="525" y1="172" x2="594" y2="172" stroke="var(--accent)" stroke-width="2.4"/>
+          <text x="370" y="204" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.8">End-to-End Rule: Only Hosts run L4/L5 · Routers stop at L3 (IP) · Link Switches stop at L2 (MAC)</text>
+        </svg>
+      </div>
+    </figure>
 
     <figure class="editorial-plate">
       <img src="../assets/concept-encapsulation.jpg" alt="Nested matte rectangular frames around a brushed-brass core on dark concrete illustrating 5-layer packet encapsulation" loading="lazy" />

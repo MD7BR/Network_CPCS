@@ -147,6 +147,30 @@
       </div>
     </div>
 
+    <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
+      <svg viewBox="0 0 740 174" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <rect x="4" y="4" width="732" height="166" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+        <text x="370" y="23" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">ROUTER ARCHITECTURE (INPUT PORTS → SWITCHING FABRIC → OUTPUT PORTS)</text>
+        <rect x="240" y="34" width="260" height="30" rx="5" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.6"/>
+        <text x="370" y="53" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Routing Processor (Control Plane · ms)</text>
+        <line x1="370" y1="64" x2="370" y2="86" stroke="var(--l5-app)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <rect x="24" y="86" width="204" height="68" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.8"/>
+        <text x="126" y="106" text-anchor="middle" fill="var(--l3-net)" font-size="10.5" font-weight="700">Input Ports (Hardware)</text>
+        <text x="126" y="124" text-anchor="middle" fill="var(--ink-primary)" font-size="9.5">Line Term → Link → LPM Lookup</text>
+        <text x="126" y="142" text-anchor="middle" fill="var(--err)" font-size="9">Input Queue (HOL Blocking!)</text>
+        <line x1="228" y1="120" x2="274" y2="120" stroke="var(--accent)" stroke-width="2.4"/>
+        <rect x="274" y="86" width="192" height="68" rx="6" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="1.8"/>
+        <text x="370" y="108" text-anchor="middle" fill="var(--ok)" font-size="10.5" font-weight="700">Switching Fabric</text>
+        <text x="370" y="127" text-anchor="middle" fill="var(--ink-primary)" font-size="9.5">1. Memory · 2. Bus</text>
+        <text x="370" y="143" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-weight="700">3. Crossbar (Fastest)</text>
+        <line x1="466" y1="120" x2="512" y2="120" stroke="var(--accent)" stroke-width="2.4"/>
+        <rect x="512" y="86" width="204" height="68" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.8"/>
+        <text x="614" y="106" text-anchor="middle" fill="var(--l3-net)" font-size="10.5" font-weight="700">Output Ports (Hardware)</text>
+        <text x="614" y="124" text-anchor="middle" fill="var(--ink-primary)" font-size="9.5">Buffer → Scheduler (FIFO/WFQ)</text>
+        <text x="614" y="142" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Drop Policy → Link → Line</text>
+      </svg>
+    </div>
+
     <div class="intuition-panel">
       <h3 data-ar-only>قاعدة مطابقة أطول بادئة (<bdi dir="ltr">Longest Prefix Matching</bdi>)</h3>
       <h3 data-en-only>Longest Prefix Matching (LPM) Rule</h3>
@@ -295,18 +319,40 @@
       </div>
     </div>
 
-    <details class="derive-box">
-      <summary><span data-ar-only>تنبيه نطاق الفصل 04</span><span data-en-only>Chapter 04 Scope Note</span></summary>
-      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-ar-only>موضوع <bdi dir="ltr">NAT</bdi> غير داخل في هذا الفصل. ركّز على <bdi dir="ltr">LPM</bdi>، حقول <bdi dir="ltr">IPv4</bdi>، تقسيم <bdi dir="ltr">CIDR</bdi>، رسائل <bdi dir="ltr">DHCP (DORA)</bdi>، وخصائص <bdi dir="ltr">IPv6</bdi> والـ <bdi dir="ltr">Tunneling</bdi>.</p>
-      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--ink-secondary);" data-en-only>NAT is excluded from this chapter. Focus on LPM, IPv4 header fields, CIDR subnetting, DHCP DORA, and IPv6/Tunneling.</p>
-    </details>
+    <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
+      <svg viewBox="0 0 740 162" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <rect x="4" y="4" width="732" height="154" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+        <text x="370" y="23" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">IPv6-IN-IPv4 TUNNELING ACROSS IPv4-ONLY ROUTERS</text>
+        <rect x="20" y="54" width="102" height="48" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="71" y="75" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">A (IPv6)</text>
+        <text x="71" y="92" text-anchor="middle" fill="var(--l5-app)" font-size="9">Src: A → Dst: F</text>
+        <line x1="122" y1="78" x2="176" y2="78" stroke="var(--l5-app)" stroke-width="2.2"/>
+        <rect x="176" y="46" width="120" height="64" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="2"/>
+        <text x="236" y="68" text-anchor="middle" fill="var(--l3-net)" font-size="10.5" font-weight="700">B (IPv6/v4)</text>
+        <text x="236" y="85" text-anchor="middle" fill="var(--ink-primary)" font-size="9">Wraps IPv6 inside</text>
+        <text x="236" y="100" text-anchor="middle" fill="var(--ok)" font-size="9" font-weight="700">IPv4 [B → E]</text>
+        <line x1="296" y1="78" x2="444" y2="78" stroke="var(--ok)" stroke-width="3" stroke-dasharray="6 3"/>
+        <rect x="316" y="58" width="108" height="40" rx="5" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="1.6"/>
+        <text x="370" y="76" text-anchor="middle" fill="var(--ink-primary)" font-size="9.5" font-weight="700">IPv4 Tunnel</text>
+        <text x="370" y="91" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">(Routers C, D)</text>
+        <rect x="444" y="46" width="120" height="64" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="2"/>
+        <text x="504" y="68" text-anchor="middle" fill="var(--l3-net)" font-size="10.5" font-weight="700">E (IPv6/v4)</text>
+        <text x="504" y="85" text-anchor="middle" fill="var(--ink-primary)" font-size="9">Strips IPv4 header</text>
+        <text x="504" y="100" text-anchor="middle" fill="var(--l5-app)" font-size="9" font-weight="700">Extracts IPv6</text>
+        <line x1="564" y1="78" x2="618" y2="78" stroke="var(--l5-app)" stroke-width="2.2"/>
+        <rect x="618" y="54" width="102" height="48" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="669" y="75" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">F (IPv6)</text>
+        <text x="669" y="92" text-anchor="middle" fill="var(--l5-app)" font-size="9">Receives IPv6</text>
+        <text x="370" y="140" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5">Inside Tunnel: [ IPv4 Header (Src=B, Dst=E, Proto=41) | Full IPv6 Datagram (Src=A, Dst=F) ]</text>
+      </svg>
+    </div>
   </section>
 
   <!-- ==================== SECTION 4: SINGLE-SLIDE TRAPS ==================== -->
   <section class="sheet" id="sec-traps">
     <div class="sheet-header">
-      <h2><span data-ar-only>04 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>04 · Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
-      <span class="sheet-tag">HOL · FABRIC · FRAG · DHCP · OPENFLOW</span>
+      <h2><span data-ar-only>04 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>04 · Single-Slide Traps &amp; Slide Footnotes</span></h2>
+      <span class="sheet-tag">HOL · FABRICS · FRAGMENTATION · OPENFLOW</span>
     </div>
 
     <div class="intuition-panel">

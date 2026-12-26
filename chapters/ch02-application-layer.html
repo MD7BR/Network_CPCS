@@ -123,6 +123,34 @@
       <p data-en-only><strong>SMTP</strong> is a <strong>push</strong> protocol (TCP port 25) that delivers mail to the receiver's mail server. Retrieving mail from the mailbox requires a <strong>pull</strong> access protocol such as <strong>IMAP</strong>, <strong>POP3</strong>, or <strong>HTTP</strong>.</p>
     </div>
 
+    <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
+      <svg viewBox="0 0 740 148" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <rect x="4" y="4" width="732" height="140" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+        <text x="370" y="24" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">ELECTRONIC MAIL ARCHITECTURE: SMTP (PUSH) vs IMAP / HTTP (PULL)</text>
+        <rect x="20" y="52" width="104" height="50" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="72" y="73" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Alice UA</text>
+        <text x="72" y="90" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Mail Client</text>
+        <line x1="124" y1="77" x2="188" y2="77" stroke="var(--l5-app)" stroke-width="2.2"/>
+        <text x="156" y="69" text-anchor="middle" fill="var(--l5-app)" font-size="9" font-weight="700">SMTP →</text>
+        <rect x="188" y="48" width="136" height="58" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.8"/>
+        <text x="256" y="71" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Alice Mail Server</text>
+        <text x="256" y="89" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Message Queue</text>
+        <line x1="324" y1="77" x2="416" y2="77" stroke="var(--ok)" stroke-width="2.6"/>
+        <text x="370" y="68" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-weight="700">SMTP (TCP 25) →</text>
+        <text x="370" y="93" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">PUSH</text>
+        <rect x="416" y="48" width="136" height="58" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.8"/>
+        <text x="484" y="71" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Bob Mail Server</text>
+        <text x="484" y="89" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Bob's Mailbox</text>
+        <line x1="552" y1="77" x2="616" y2="77" stroke="var(--l4-trans)" stroke-width="2.2" stroke-dasharray="5 3"/>
+        <text x="584" y="68" text-anchor="middle" fill="var(--l4-trans)" font-size="9" font-weight="700">IMAP / HTTP</text>
+        <text x="584" y="93" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">PULL</text>
+        <rect x="616" y="52" width="104" height="50" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="668" y="73" text-anchor="middle" fill="var(--ink-primary)" font-size="11" font-weight="700">Bob UA</text>
+        <text x="668" y="90" text-anchor="middle" fill="var(--ink-secondary)" font-size="9">Mail Client</text>
+        <text x="370" y="132" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5">Trap: Bob NEVER uses SMTP to retrieve mail from his mailbox — only IMAP, POP3, or HTTP!</text>
+      </svg>
+    </div>
+
     <div class="split-grid">
       <div class="sub-card">
         <h3 data-ar-only>خصائص <bdi dir="ltr">SMTP (RFC 5321)</bdi></h3>
@@ -434,6 +462,32 @@
       <h2 data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</h2>
       <h2 data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</h2>
       <span class="sheet-tag">HTTP · CACHE · COOKIES · CDN · DASH</span>
+    </div>
+
+    <div style="margin:12px 0; overflow-x:auto; direction:ltr;">
+      <svg viewBox="0 0 740 156" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
+        <rect x="4" y="4" width="732" height="148" rx="8" fill="var(--card-bg)" stroke="var(--paper-line)" stroke-width="1.2"/>
+        <text x="370" y="23" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">INSTITUTIONAL WEB CACHE (PROXY) — RELIEVING ACCESS LINK CONGESTION</text>
+        <rect x="20" y="48" width="146" height="62" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="93" y="72" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Institutional LAN</text>
+        <text x="93" y="90" text-anchor="middle" fill="var(--ok)" font-size="9.5" font-weight="700">1 Gbps (Fast!)</text>
+        <line x1="166" y1="79" x2="226" y2="79" stroke="var(--ok)" stroke-width="2.4"/>
+        <rect x="226" y="44" width="136" height="70" rx="6" fill="var(--paper-100)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="294" y="68" text-anchor="middle" fill="var(--ok)" font-size="10.5" font-weight="700">Local Web Cache</text>
+        <text x="294" y="86" text-anchor="middle" fill="var(--ink-primary)" font-size="9">Hit Rate p (e.g. 0.4)</text>
+        <text x="294" y="102" text-anchor="middle" fill="var(--ok)" font-size="8.5">Served locally in ~ms</text>
+        <line x1="362" y1="79" x2="466" y2="79" stroke="var(--err)" stroke-width="2.6" stroke-dasharray="5 3"/>
+        <text x="414" y="67" text-anchor="middle" fill="var(--err)" font-size="9" font-weight="700">Access Link</text>
+        <text x="414" y="96" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">(1 − p) misses</text>
+        <rect x="466" y="50" width="110" height="58" rx="6" fill="var(--paper-100)" stroke="var(--l3-net)" stroke-width="1.6"/>
+        <text x="521" y="76" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Internet</text>
+        <text x="521" y="93" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">RTT ≈ 2 sec</text>
+        <line x1="576" y1="79" x2="616" y2="79" stroke="var(--l3-net)" stroke-width="2.2"/>
+        <rect x="616" y="50" width="104" height="58" rx="6" fill="var(--paper-100)" stroke="var(--l5-app)" stroke-width="1.8"/>
+        <text x="668" y="76" text-anchor="middle" fill="var(--ink-primary)" font-size="10.5" font-weight="700">Origin</text>
+        <text x="668" y="93" text-anchor="middle" fill="var(--ink-secondary)" font-size="8.5">Web Server</text>
+        <text x="370" y="138" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5">Traffic Intensity drops by (1 − p): Avg Delay = p·(LAN) + (1 − p)·(Access + Internet)</text>
+      </svg>
     </div>
 
     <div class="intuition-panel">
