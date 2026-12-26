@@ -184,12 +184,12 @@
     const sub = document.getElementById('dns-sub');
     document.getElementById('dns-demo-ctrls').hidden = dns.mode !== 'demo';
     document.getElementById('dns-type-group').hidden = dns.mode !== 'demo';
-    document.querySelectorAll('.dns-node').forEach(n => n.classList.remove('active', 'ok', 'bad'));
+    document.querySelectorAll('.dns-node').forEach(n => n.classList.remove('active', 'ok', 'bad', 'is-candidate'));
     status.className = 'stage-status';
 
     if (dns.mode === 'diy') {
       stopDnsAuto();
-      sub.textContent = T('جرّب بيدك: اضغط السيرفر الجاي بالترتيب في استعلام Iterated!', 'DIY Mode: Click the exact next server in an Iterated query!');
+      sub.textContent = T('جرّب بيدك: اضغط مباشرة على السيرفر التالي على الرسمة فوق بالترتيب الصح في Iterated DNS!', 'DIY Mode: Click the next server directly on the diagram above in Iterated DNS order!');
       // Draw completed query arcs for DIY steps so student sees their progress kinetically
       const diyHops = [
         { from: 'host',  to: 'local', kind: 'q', tag: 'Q1' },
@@ -202,6 +202,12 @@
         const el = document.querySelector(`.dns-node[data-node="${DIY_SEQ[i]}"]`);
         if (el) el.classList.add('ok');
       }
+      if (dns.diyIdx < DIY_SEQ.length) {
+        for (let i = dns.diyIdx; i < DIY_SEQ.length; i++) {
+          const cand = document.querySelector(`.dns-node[data-node="${DIY_SEQ[i]}"]`);
+          if (cand) cand.classList.add('is-candidate');
+        }
+      }
       if (dns.diyIdx >= DIY_SEQ.length) {
         status.classList.add('ok');
         status.textContent = T(
@@ -210,16 +216,16 @@
         );
       } else {
         const hintsAr = [
-          'أول شي: الجهاز يسأل مين؟ اضغط على السيرفر الصح بالرسمة.',
-          'الحين Local DNS ما لقى الاسم بالكاش؛ مين أول سيرفر يسأله؟',
-          'الـ Root رد وقال ما أعرفه؛ مين السيرفر الجاي اللي يسأله Local DNS؟',
-          'الـ TLD أعطانا عنوان سيرفر الجامعة؛ مين آخر سيرفر نجيب منه الـ IP؟'
+          'الخطوة 1 من 4: اضغط مباشرة على أول سيرفر يسأله الجهاز على الرسمة فوق!',
+          'الخطوة 2 من 4: Local DNS ما لقى الاسم بالكاش — اضغط على أول سيرفر يسأله على الرسمة فوق!',
+          'الخطوة 3 من 4: الـ Root رد وقال ما أعرفه — اضغط على السيرفر الجاي على الرسمة فوق!',
+          'الخطوة 4 من 4: الـ TLD أعطانا عنوان سيرفر الجامعة — اضغط على السيرفر النهائي على الرسمة فوق!'
         ];
         const hintsEn = [
-          'Step 1: Who does the Host ask first? Click the server above.',
-          'Step 2: Local DNS misses cache. Who does it contact first?',
-          'Step 3: Root refers us onward. Which server does Local DNS ask next?',
-          'Step 4: TLD points to the domain server. Click the final server!'
+          'Step 1 of 4: Click the first server the Host contacts directly on the diagram above!',
+          'Step 2 of 4: Local DNS misses cache — click the next server directly on the diagram above!',
+          'Step 3 of 4: Root refers us onward — click the next server directly on the diagram above!',
+          'Step 4 of 4: TLD points to the domain server — click the final server on the diagram above!'
         ];
         status.textContent = T(hintsAr[dns.diyIdx], hintsEn[dns.diyIdx]);
       }

@@ -204,9 +204,13 @@
       const isLocked = locked.includes(n);
       const isAct = n === active;
       const isDvHit = dvUpdated.includes(n);
-      const fill = isAct ? '#3b2610' : ((isLocked || isDvHit) ? '#0d3a2f' : '#172435');
-      const stroke = isAct ? '#fbbf24' : ((isLocked || isDvHit) ? '#34d399' : '#38bdf8');
-      html += `<circle class="node-circle${(isAct || isDvHit) ? ' svg-node-pulse' : ''}" cx="${p.x}" cy="${p.y}" r="23" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`;
+      const isDiyCand = mode === 'diy' && algo === 'ls' && diyLsIdx < lsTrace.length && !isLocked;
+      const isDiySel = isDiyCand && diySelectedNode === n;
+      const fill = (isAct || isDiySel) ? '#3b2610' : ((isLocked || isDvHit) ? '#0d3a2f' : '#172435');
+      const stroke = (isAct || isDiySel) ? '#fbbf24' : ((isLocked || isDvHit) ? '#34d399' : '#38bdf8');
+      const dash = isDiyCand && !isDiySel ? ' stroke-dasharray="5 3"' : '';
+      const cls = `node-circle${(isAct || isDvHit) ? ' svg-node-pulse' : ''}${isDiyCand ? ' is-clickable' : ''}`;
+      html += `<circle class="${cls}" data-svg-node="${n}" cx="${p.x}" cy="${p.y}" r="23" fill="${fill}" stroke="${stroke}" stroke-width="${isDiySel ? '3.2' : '2.4'}"${dash}/>`;
       html += `<text class="node-lbl" x="${p.x}" y="${p.y + 6}" text-anchor="middle">${n}</text>`;
     });
 
@@ -219,6 +223,18 @@
       html += `<circle id="rt-probe-${i}" cx="${pr.from.x}" cy="${pr.from.y}" r="5.5" fill="${pr.fill}" stroke="#0c131d" stroke-width="1.4"/>`;
     });
     svg.innerHTML = html;
+
+    if (mode === 'diy' && algo === 'ls' && diyLsIdx < lsTrace.length) {
+      svg.querySelectorAll('.node-circle.is-clickable').forEach(el => {
+        el.addEventListener('click', () => {
+          diySelectedNode = el.getAttribute('data-svg-node');
+          renderSVG();
+          document.querySelectorAll('#diy-node-btns [data-pick]').forEach(b => {
+            b.classList.toggle('selected', b.dataset.pick === diySelectedNode);
+          });
+        });
+      });
+    }
 
     if (probeSpecs.length) {
       const probes = probeSpecs.map((pr, i) => ({ el: document.getElementById(`rt-probe-${i}`), from: pr.from, to: pr.to }));
@@ -297,14 +313,14 @@
       const remAfterPick = unvisited.filter(n => n !== target.picked);
 
       box.innerHTML = `
-        <div style="font-weight:600; margin-block-end:8px;">
-          ${isAr() ? `الخطوة ${diyLsIdx}: اختر العقدة التالية صاحبة أقل تكلفة لإضافتها إلى N':` : `Step ${diyLsIdx}: Pick the next min-cost node to add to N':`}
+        <div class="ux-hint-bar">
+          ${isAr() ? `الخطوة ${diyLsIdx}: 1) اضغط العقدة صاحبة أصغر مسافة مباشرة على الرسمة فوق (أو من الأزرار تحت)، ثم 2) أدخل المسافات المحدثة واضغط تحقق.` : `Step ${diyLsIdx}: 1) Click the min-cost unvisited node directly on the graph above (or buttons below), then 2) enter updated D(v) and click Check.`}
         </div>
         <div class="diy-row" id="diy-node-btns">
           ${unvisited.map(n => `<button type="button" class="node-pick-btn ${diySelectedNode === n ? 'selected' : ''}" data-pick="${n}">${n}</button>`).join('')}
         </div>
         <div style="font-weight:600; margin-block:10px 6px;">
-          ${isAr() ? 'ثم أدخل القيم المحدثة لـ D(v) لباقي العقد غير المثبتة (اكتب inf للما لا نهاية):' : 'Then enter updated D(v) for remaining unvisited nodes (type inf for ∞):'}
+          ${isAr() ? '2) أدخل القيم المحدثة لـ D(v) لباقي العقد غير المثبتة (اكتب inf للما لا نهاية):' : '2) Enter updated D(v) for remaining unvisited nodes (type inf for ∞):'}
         </div>
         <div class="diy-row">
           ${remAfterPick.map(n => `<label style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);">D(${n})=<input type="text" class="stage-input" style="width:74px;" data-diy-d="${n}" placeholder="?" /></label>`).join('')}
@@ -316,6 +332,7 @@
         btn.addEventListener('click', () => {
           diySelectedNode = btn.dataset.pick;
           box.querySelectorAll('[data-pick]').forEach(b => b.classList.toggle('selected', b.dataset.pick === diySelectedNode));
+          renderSVG();
         });
       });
 
