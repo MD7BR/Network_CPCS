@@ -126,21 +126,172 @@
     mainEl.insertBefore(bb, mainEl.firstChild);
   }
 
-  /* ==================== 2. TAP-TO-INSPECT TOOLTIPS + TABLE SCROLL ==================== */
+  /* ==================== 2. UNIVERSAL RULE-3 AUTO-GLOSSARY + TAP/HOVER TOOLTIPS ==================== */
+  let tipEl = document.getElementById('floating-tip');
+  if (!tipEl) {
+    tipEl = document.createElement('div');
+    tipEl.id = 'floating-tip';
+    tipEl.hidden = true;
+    document.body.appendChild(tipEl);
+  }
+
+  function showTipFor(trig, clientX, clientY) {
+    const lang = document.documentElement.getAttribute('data-lang') || 'ar';
+    const title = trig.getAttribute('data-tip-title') || trig.textContent.trim();
+    const body = (lang === 'en' ? trig.getAttribute('data-tip-en') : trig.getAttribute('data-tip-ar')) ||
+                 trig.getAttribute('data-tip-en') || trig.getAttribute('data-tip-ar') || '';
+    if (!body) return;
+    tipEl.innerHTML = `<span class="tip-head">${title}</span>${body}`;
+    tipEl.hidden = false;
+    const rect = trig.getBoundingClientRect();
+    const x = clientX != null ? clientX : rect.left + rect.width / 2;
+    const y = clientY != null ? clientY : rect.top;
+    const tw = tipEl.offsetWidth || 260;
+    const th = tipEl.offsetHeight || 72;
+    const left = Math.max(10, Math.min(window.innerWidth - tw - 10, x - tw / 2));
+    const top = y - th - 14 > 10 ? y - th - 14 : Math.min(window.innerHeight - th - 10, rect.bottom + 10);
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+
+  document.addEventListener('mouseover', e => {
+    const trig = e.target.closest && e.target.closest('.term-tip');
+    if (trig) showTipFor(trig, e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', e => {
+    const trig = e.target.closest && e.target.closest('.term-tip');
+    if (trig && !tipEl.hidden) showTipFor(trig, e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseout', e => {
+    const trig = e.target.closest && e.target.closest('.term-tip');
+    if (trig && (!e.relatedTarget || !trig.contains(e.relatedTarget))) tipEl.hidden = true;
+  });
+
   let activeTip = null;
   document.addEventListener('click', e => {
-    const trig = e.target.closest('.term-tip');
-    const tipEl = document.getElementById('floating-tip');
-    if (!tipEl) return;
+    const trig = e.target.closest && e.target.closest('.term-tip');
     if (trig) {
       e.preventDefault();
       if (activeTip === trig && !tipEl.hidden) { tipEl.hidden = true; activeTip = null; return; }
       activeTip = trig;
-      trig.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      showTipFor(trig);
     } else if (!tipEl.hidden) {
       tipEl.hidden = true;
       activeTip = null;
     }
+  });
+
+  const GLOSSARY = [
+    ['La/R', 'La/R (Traffic Intensity)', 'شدة الترافيك: L = حجم الحزمة بالبت، a = معدل وصول الحزم (حزمة/ثانية)، R = سرعة الرابط (بت/ثانية). إذا La/R → 1 ينفجر تأخير الطابور، وإذا > 1 تمتلي الذاكرة وتضيع الحزم.', 'Traffic Intensity: L = packet length (bits), a = avg arrival rate (pkts/s), R = link bandwidth (bps). As La/R → 1 queueing delay blows up; if > 1 packets drop.'],
+    ['CSMA/CD', 'CSMA/CD (Carrier Sense Multiple Access / Collision Detection)', 'بروتوكول Ethernet: يسمع الخط قبل الإرسال، وإذا صار تصادم يوقف الإرسال ويرسل Jam Signal ويدخل في Binary Exponential Backoff.', 'Carrier Sense Multiple Access with Collision Detection: listen before talk, abort on collision + send jam signal + binary exponential backoff.'],
+    ['TIMED_WAIT', 'TIMED_WAIT (TCP Close State)', 'حالة انتظار عند العميل لمدة 30 ثانية (2×MSL) بعد إرسال آخر ACK عشان لو ضاع الـ ACK يقدر يعيد إرساله قبل الإغلاق النهائي.', 'TCP client close state lasting 30 sec (2×MSL) so the client can resend the final ACK if it was lost.'],
+    ['RFC 5321', 'RFC 5321 (SMTP Standard)', 'المعيار الرسمي لبروتوكول إرسال البريد الإلكتروني SMTP (منفذ 25).', 'Official standard defining the SMTP e-mail transfer protocol (port 25).'],
+    ['RFC 822', 'RFC 822 (Internet Mail Format)', 'المعيار الذي يحدد شكل رسالة البريد (ترويسة To/From/Subject ثم سطر فارغ ثم النص).', 'Standard defining mail message syntax (To/From/Subject headers, blank line, body).'],
+    ['d_nodal', 'd_nodal (Total Nodal Delay)', 'مجموع التأخيرات الأربعة عند راوتر واحد: المعالجة + الطابور + الإرسال + الانتشار.', 'Total single-router delay: d_proc + d_queue + d_trans + d_prop.'],
+    ['d_proc', 'd_proc (Nodal Processing Delay)', 'تأخير المعالجة داخل الراوتر (فحص الأخطاء وتحديد منفذ الخروج، أقل من مللي ثانية).', 'Nodal processing delay (bit-error check + forwarding lookup, typically < 1 ms).'],
+    ['d_queue', 'd_queue (Queueing Delay)', 'وقت انتظار الحزمة في طابور الراوتر (يعتمد على شدة الترافيك La/R).', 'Queueing delay waiting in router output buffer (depends on traffic intensity La/R).'],
+    ['d_trans', 'd_trans = L/R (Transmission Delay)', 'زمن دفع جميع بتات الحزمة على السلك = طول الحزمة L بالبت ÷ سرعة الرابط R.', 'Transmission delay = L / R: time to push all packet bits onto the link.'],
+    ['d_prop', 'd_prop = d/s (Propagation Delay)', 'زمن سفر الإشارة الفيزيائية عبر السلك = المسافة d ÷ سرعة الانتشار s.', 'Propagation delay = d / s: physical travel time of signal across the medium.'],
+    ['ssthresh', 'ssthresh (Slow-Start Threshold)', 'عتبة التحول من التضاعف الأسي (Slow Start) إلى الزيادة الخطية (+1 MSS/RTT).', 'Slow-Start Threshold: cwnd value where TCP switches from exponential Slow Start to linear AIMD.'],
+    ['L_min', 'L_min (Min Frame Size)', 'أقل حجم إطار لاكتشاف التصادم في CSMA/CD: L_min ≥ 2·d_prop·R (في Ethernet 10 Mbps = 512 bit = 64 bytes).', 'Minimum frame size for CSMA/CD collision detection: L_min ≥ 2·d_prop·R (64 bytes in 10 Mbps Ethernet).'],
+    ['rwnd', 'rwnd (Receive Window)', 'المساحة الفارغة في Buffer المستقبل؛ يعلنها في هيدر TCP للتحكم بالتدفق (Flow Control).', 'Receive Window: free buffer space advertised by TCP receiver for Flow Control.'],
+    ['cwnd', 'cwnd (Congestion Window)', 'الحد الأقصى للبيانات المرسلة دون ACK للتحكم بازدحام الشبكة (Congestion Control).', 'Congestion Window: sender-side cap on unacknowledged bytes for TCP Congestion Control.'],
+    ['EWMA', 'EWMA (Exponentially Weighted Moving Average)', 'المتوسط المتحرك الموزون أسياً المستخدم لحساب EstimatedRTT و DevRTT في TCP.', 'Exponentially Weighted Moving Average used to smooth EstimatedRTT and DevRTT in TCP.'],
+    ['AIMD', 'AIMD (Additive Increase, Multiplicative Decrease)', 'آلية TCP في Congestion Avoidance: يزيد +1 MSS كل RTT ويقسم cwnd للنصف عند الفقدان.', 'Additive Increase (+1 MSS/RTT), Multiplicative Decrease (halve cwnd on loss).'],
+    ['TCAM', 'TCAM (Ternary Content Addressable Memory)', 'ذاكرة عتادية في الراوتر تنفذ مطابقة أطول بادئة (LPM) في دورة ساعة واحدة.', 'Ternary Content Addressable Memory: hardware lookup executing LPM in 1 clock cycle.'],
+    ['CIDR', 'CIDR (Classless Inter-Domain Routing)', 'عنونة IP بدون فئات بصيغة a.b.c.d/x حيث x عدد بتات بادئة الشبكة.', 'Classless Inter-Domain Routing: a.b.c.d/x where x is the subnet prefix length in bits.'],
+    ['DHCP', 'DHCP (Dynamic Host Configuration Protocol)', 'بروتوكول توزيع عنوان IP + الراوتر + DNS تلقائياً عبر 4 خطوات (DORA) على منفذ UDP 67/68.', 'Dynamic Host Configuration Protocol: auto-assigns IP, gateway, DNS & mask via DORA (UDP 67/68).'],
+    ['DORA', 'DORA (Discover · Offer · Request · ACK)', 'الرسائل الأربع المتبادلة في DHCP للحصول على عنوان IP.', 'Four-step DHCP exchange: Discover, Offer, Request, Acknowledge.'],
+    ['ICMP', 'ICMP (Internet Control Message Protocol)', 'بروتوكول رسائل التحكم والأخطاء فوق IP (يُستخدم في ping و traceroute).', 'Internet Control Message Protocol: error/probe messages over IP (ping, traceroute).'],
+    ['ICANN', 'ICANN (Internet Corp. for Assigned Names & Numbers)', 'المنظمة العالمية التي توزع كتل عناوين IP على مزودي الخدمة وتدير جذور DNS.', 'Global authority allocating IP blocks to ISPs and managing DNS root servers.'],
+    ['OSPF', 'OSPF (Open Shortest Path First)', 'بروتوكول توجيه Intra-AS يعمل بخوارزمية Link-State (Dijkstra) فوق IP مباشرة.', 'Open Shortest Path First: Intra-AS Link-State routing protocol running Dijkstra over IP.'],
+    ['HTTP/2', 'HTTP/2 (RFC 7540)', 'يقسّم الكائنات إلى إطارات (Frames) متداخلة على اتصال TCP واحد لتخفيف مشكلة HOL Blocking.', 'Splits objects into interleaved frames over one TCP connection to mitigate HOL blocking.'],
+    ['ALOHA', 'ALOHA (Random Access Protocol)', 'بروتوكول وصول عشوائي: كفاءة Slotted ALOHA = 1/e ≈ 37%، و Pure ALOHA = 1/(2e) ≈ 18%.', 'Random access MAC protocol: Slotted ALOHA max efficiency = 1/e (37%), Pure = 1/(2e) (18%).'],
+    ['TDMA', 'TDMA (Time Division Multiple Access)', 'تقسيم القناة المشتركة إلى شرائح زمنية ثابتة لكل جهاز بالتناوب.', 'Time Division Multiple Access: divides shared channel into fixed time slots per node.'],
+    ['FDMA', 'FDMA (Frequency Division Multiple Access)', 'تقسيم طيف التردد إلى نطاقات ترددية منفصلة لكل مستخدم.', 'Frequency Division Multiple Access: divides channel spectrum into separate frequency bands.'],
+    ['VLAN', 'VLAN (Virtual LAN · IEEE 802.1Q)', 'تقسيم سويتش فيزيائي واحد لعدة شبكات LAN معزولة بوسم 4 بايت في إطار Ethernet.', 'Virtual LAN (802.1Q): partitions one physical switch into isolated broadcast domains via a 4-byte tag.'],
+    ['SMTP', 'SMTP (Simple Mail Transfer Protocol)', 'بروتوكول دفع (Push) البريد الإلكتروني بين الخوادم على TCP منفذ 25 بصيغة 7-bit ASCII.', 'Simple Mail Transfer Protocol: push protocol for sending e-mail over TCP port 25 (7-bit ASCII).'],
+    ['IMAP', 'IMAP (Internet Mail Access Protocol)', 'بروتوكول سحب (Pull) البريد مع إبقاء الرسائل والمجلدات متزامنة على السيرفر.', 'Internet Mail Access Protocol: pull protocol keeping messages & folders synced on the mail server.'],
+    ['POP3', 'POP3 (Post Office Protocol v3)', 'بروتوكول سحب بريد بسيط (غالباً يحمّل ويحذف من السيرفر بدون مجلدات متزامنة).', 'Post Office Protocol v3: simple pull protocol (download-and-delete / stateless across sessions).'],
+    ['DASH', 'DASH (Dynamic Adaptive Streaming over HTTP)', 'تقسيم الفيديو لقطع بعدة جودات يختار العميل منها حسب سرعة الشبكة.', 'Dynamic Adaptive Streaming over HTTP: video chunked at multiple bitrates selected dynamically by client.'],
+    ['QUIC', 'QUIC (HTTP/3 Transport)', 'بروتوكول نقل حديث فوق UDP يُلغي HOL Blocking بين التدفقات ويدمج التشفير TLS 1.3.', 'UDP-based transport powering HTTP/3 with independent streams (no TCP HOL blocking) and built-in TLS.'],
+    ['MSS', 'MSS (Maximum Segment Size)', 'أكبر حجم بيانات (Payload) في قطعة TCP واحدة (بدون الهيدر).', 'Maximum Segment Size: max application-layer data payload in one TCP segment (excludes headers).'],
+    ['MTU', 'MTU (Maximum Transmission Unit)', 'أكبر حجم إطار/حزمة IP تتحمله الوصلة (مثلاً 1500 بايت في Ethernet).', 'Maximum Transmission Unit: largest link-layer frame / IP datagram payload a link can carry.'],
+    ['RTT', 'RTT (Round-Trip Time)', 'زمن ذهاب حزمة صغيرة من العميل للسيرفر وعودتها.', 'Round-Trip Time: time for a small packet to travel from client to server and back.'],
+    ['ISN', 'ISN (Initial Sequence Number)', 'رقم التسلسل الابتدائي العشوائي الذي يبدأ به كل طرف في مصافحة TCP الثلاثية.', 'Initial Sequence Number chosen randomly by each side during the TCP 3-way handshake.'],
+    ['LPM', 'LPM (Longest Prefix Matching)', 'قاعدة الراوتر: اختيار السطر الذي يطابق أطول عدد من البتات اليسرى لعنوان الوجهة.', 'Longest Prefix Matching: router chooses the forwarding entry matching the most leading bits.'],
+    ['NAT', 'NAT (Network Address Translation)', 'ترجمة عناوين IP الخاصة داخل الشبكة المحلية إلى عنوان WAN واحد باستخدام أرقام المنافذ.', 'Network Address Translation: maps private LAN IPs + ports to one public WAN IP via a NAT table.'],
+    ['SDN', 'SDN (Software-Defined Networking)', 'تحكم مركزي منطقي يحسب جداول التوجيه عن بُعد ويثبتها في الراوترات.', 'Software-Defined Networking: logically centralized remote controller computes & installs tables.'],
+    ['RIP', 'RIP (Routing Information Protocol)', 'بروتوكول توجيه Distance Vector يستخدم عدد القفزات (الحد الأقصى 15، و 16 = ∞).', 'Routing Information Protocol: Distance Vector Intra-AS protocol using hop count (max 15; 16 = ∞).'],
+    ['BGP', 'BGP (Border Gateway Protocol)', 'بروتوكول التوجيه بين الأنظمة المستقلة (Inter-AS) الذي يربط شبكات الإنترنت ببعضها.', 'Border Gateway Protocol: Inter-AS routing protocol gluing autonomous systems together.'],
+    ['NIC', 'NIC (Network Interface Card)', 'بطاقة الشبكة التي تنفذ طبقة الربط والطبقة الفيزيائية عتادياً.', 'Network Interface Card: hardware adapter implementing the Link and Physical layers.'],
+    ['CRC', 'CRC (Cyclic Redundancy Check)', 'كشف أخطاء قوي بالقسمة الثنائية Modulo-2 (XOR) باستخدام مولّد G.', 'Cyclic Redundancy Check: strong error detection via Modulo-2 (XOR) polynomial division by G.'],
+    ['ARP', 'ARP (Address Resolution Protocol)', 'يحوّل عنوان IP المعروف داخل نفس الشبكة المحلية إلى عنوان MAC (48-bit).', 'Address Resolution Protocol: resolves a same-LAN IPv4 address to its 48-bit MAC address.'],
+    ['MAC', 'MAC (Media Access Control / Message Auth Code)', 'في الطبقة 2: عنوان فريد 48-bit لبطاقة الشبكة؛ وفي الأمن: بصمة تحقق بمفتاح سري H(m+s).', 'Layer 2: 48-bit hardware interface address. Security: Message Authentication Code H(m+s).'],
+    ['DES', 'DES (Data Encryption Standard)', 'تشفير متماثل قديم بمفتاح 56-bit وكتلة 64-bit (أسرع من RSA بـ 100 مرة على الأقل).', 'Data Encryption Standard: legacy 56-bit key, 64-bit block symmetric cipher (≥100× faster than RSA).'],
+    ['AES', 'AES (Advanced Encryption Standard)', 'معيار التشفير المتماثل الحديث (بديل DES): كتلة 128-bit ومفاتيح 128/192/256-bit.', 'Advanced Encryption Standard: modern symmetric cipher with 128-bit blocks & 128/192/256-bit keys.'],
+    ['RSA', 'RSA (Rivest-Shamir-Adleman)', 'تشفير بالمفتاح العام يعتمد على صعوبة تحليل n = p·q؛ التشفير m^e mod n وفكه c^d mod n.', 'Public-key cryptosystem based on factoring n = p·q: encrypt m^e mod n, decrypt c^d mod n.'],
+    ['DNS', 'DNS (Domain Name System)', 'نظام هرمي موزع يحوّل أسماء النطاقات إلى عناوين IP (يستخدم UDP منفذ 53 غالباً).', 'Domain Name System: distributed hierarchical directory mapping hostnames to IP addresses (UDP 53).'],
+    ['TLD', 'TLD (Top-Level Domain)', 'خوادم النطاقات العليا مثل .com و .edu و .org ونطاقات الدول.', 'Top-Level Domain servers responsible for .com, .edu, .org, and country domains.'],
+    ['TTL', 'TTL (Time To Live)', 'في IP: أقصى عدد قفزات قبل إسقاط الحزمة؛ وفي DNS/ARP: مدة صلاحية الكاش.', 'In IP: max router hops remaining before drop. In DNS/ARP: cache expiration timer.'],
+    ['CDN', 'CDN (Content Distribution Network)', 'شبكة خوادم موزعة جغرافياً لتقديم الفيديو والمحتوى من أقرب نقطة للمستخدم.', 'Content Distribution Network: geographically distributed servers delivering content near users.'],
+    ['HOL', 'HOL (Head-of-Line Blocking)', 'تعطّل الحزم/الكائنات الخلفية بسبب انتظار عنصر واحد عالق في المقدمة.', 'Head-of-Line Blocking: queued packets/objects stalled behind one blocked item at the front.'],
+    ['FSM', 'FSM (Finite State Machine)', 'آلة حالات محدودة توضح حالات البروتوكول والأحداث والإجراءات (مثل rdt 2.2 و rdt 3.0).', 'Finite State Machine modeling protocol states, events, and actions (e.g., rdt 2.2 / 3.0).'],
+    ['GBN', 'GBN (Go-Back-N)', 'بروتوكول Pipelining: مؤقت واحد و Cumulative ACK؛ عند الفقدان يُعيد إرسال كل النافذة من الحزمة المفقودة.', 'Go-Back-N pipelining: single timer, cumulative ACKs; retransmits all unacked packets from the lost one.'],
+    ['UDP', 'UDP (User Datagram Protocol)', 'بروتوكول نقل سريع بلا اتصال ولا موثوقية (هيدر 8 بايت فقط).', 'User Datagram Protocol: connectionless, best-effort transport with an 8-byte header.'],
+    ['TCP', 'TCP (Transmission Control Protocol)', 'بروتوكول نقل موثوق باتصال (3-way handshake)، تحكم بالتدفق والازدحام، و Pure Cumulative ACKs.', 'Transmission Control Protocol: reliable, connection-oriented byte stream with flow/congestion control & pure cumulative ACKs.'],
+    ['P2P', 'P2P (Peer-to-Peer)', 'توزيع الملفات بمشاركة سرعة الرفع من كل الأجهزة (ذاتي التوسع).', 'Peer-to-Peer architecture where peers contribute upload bandwidth (self-scaling).'],
+    ['Nonce', 'Nonce (Number Used Once)', 'رقم عشوائي يُستخدم مرة واحدة لإثبات أن الطرف متصل الآن ومنع هجوم الإعادة (Replay Attack).', 'Number Used Once: fresh random challenge proving liveness and defeating playback/replay attacks.']
+  ];
+
+  const GLOSS_MAP = new Map(GLOSSARY.map(g => [g[0], g]));
+  const GLOSS_RE = new RegExp('(?<![A-Za-z0-9_])(' + GLOSSARY.map(g => g[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9_])', 'g');
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'SVG', 'MATH', 'BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY', 'OPTION']);
+
+  function autoWrapAcronyms(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !GLOSS_RE.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+        GLOSS_RE.lastIndex = 0;
+        let p = node.parentElement;
+        while (p) {
+          if (p.namespaceURI === 'http://www.w3.org/2000/svg' || p.namespaceURI === 'http://www.w3.org/1998/Math/MathML') return NodeFilter.FILTER_REJECT;
+          if (SKIP_TAGS.has(p.tagName) || p.classList.contains('term-tip') || p.classList.contains('casio-kbd')) return NodeFilter.FILTER_REJECT;
+          p = p.parentElement;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      GLOSS_RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let m;
+      while ((m = GLOSS_RE.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const info = GLOSS_MAP.get(m[1]);
+        const sp = document.createElement('span');
+        sp.className = 'term-tip';
+        sp.setAttribute('data-tip-title', info[1]);
+        sp.setAttribute('data-tip-ar', info[2]);
+        sp.setAttribute('data-tip-en', info[3]);
+        sp.textContent = m[1];
+        frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    autoWrapAcronyms(document.querySelector('main.page-wrap') || document.body);
+    // Re-wrap after dynamic simulator renders (UMass / RDT FSM)
+    setTimeout(() => autoWrapAcronyms(document.querySelector('main.page-wrap') || document.body), 250);
   });
 
   document.querySelectorAll('table.data-table').forEach(tbl => {
