@@ -288,6 +288,16 @@
         </ul>
       </div>
     </div>
+
+    <!-- RDT-FSM-START -->
+    <div class="intuition-panel" style="margin-top:18px;">
+      <h3 data-ar-only>قبل ما تبدأ: كيف تقرأ مخطط <bdi dir="ltr">FSM</bdi> في 30 ثانية؟</h3>
+      <h3 data-en-only>30-Second Pre-Training: How to Read the rdt FSM</h3>
+      <p data-ar-only>كل دائرة تمثّل <strong>حالة المرسل</strong> (إما ينتظر بيانات من التطبيق، أو ينتظر <code>ACK</code> لحزمة أرسلها). السهم المتقطع الملتف على نفس الدائرة (<bdi dir="ltr">Self-Loop</bdi>) يعني المرسل <strong>يبقى في نفس الحالة</strong>. الفرق الذهبي بالاختبار: في <code>rdt 2.2</code> أي <code>ACK</code> تالف أو مكرر يُعيد إرسال الحزمة فوراً، أما في <code>rdt 3.0</code> فالمرسل يتجاهله ويعتمد على <code>Timeout</code> فقط!</p>
+      <p data-en-only>Each circle is a <strong>sender state</strong> (waiting for app data or waiting for an ACK). A dashed self-loop means the sender <strong>stays in the same state</strong>. Exam gold rule: <code>rdt 2.2</code> retransmits immediately on a corrupt/duplicate ACK, whereas <code>rdt 3.0</code> ignores it and waits for the <code>Timeout</code>!</p>
+    </div>
+    <div class="kinetic-stage" id="rdt-fsm-stage"></div>
+    <!-- RDT-FSM-END -->
   </section>
 
   <!-- ==================== SECTION 4: TCP ==================== -->
@@ -608,6 +618,20 @@
       </ul>
     </div>
     <!-- BOOK-ONLY-DIFF-END -->
+  
+    <!-- SINGLE-SLIDE-TRIVIA-START -->
+    <div class="sub-card" style="margin-top:14px;border-inline-start:3px solid var(--err-bright);">
+      <h3><span data-ar-only>⚠️ فخ 4 درجات حقيقي من السلايدات + حواشي الشريحة الواحدة</span><span data-en-only>⚠️ Real 4-Mark Slide Trap + 1-Line MCQ Details</span></h3>
+      <ul>
+        <li data-ar-only><strong>فخ قاتل (شريحة 72): <bdi dir="ltr">TCP</bdi> يستخدم <bdi dir="ltr">Pure Cumulative ACKs</bdi> فقط!</strong> رغم إن <bdi dir="ltr">TCP</bdi> يقدر يخزن الحزم اللي وصلت خارج الترتيب بالـ Buffer (مثل <bdi dir="ltr">Selective Repeat</bdi>)، لكن في الاختبار <strong>الـ ACK في TCP تراكمي خالص (Pure Cumulative ACK) وليس Selective ACK</strong> — يطلب دائماً رقم أول بايت ناقص فقط!</li>
+        <li data-en-only><strong>4-Mark Exam Trap (Slide 72): TCP uses PURE Cumulative ACKs only!</strong> Even though TCP receivers may buffer out-of-order segments (like SR), standard TCP sends <strong>pure cumulative ACKs</strong> (next expected byte), NOT selective ACKs!</li>
+        <li data-ar-only><strong>ضعف <bdi dir="ltr">UDP Checksum</bdi> (شريحة 39):</strong> لما ينقلب <strong>بتّان في نفس العمود</strong> (مثلاً 0→1 في الرقم الأول و 1→0 في الرقم الثاني)، المجموع ما يتغير و<strong>يفشل Checksum في اكتشاف الخطأ</strong>!</li>
+        <li data-en-only><strong>Weak UDP Checksum (Slide 39):</strong> if <strong>two bits flip in the same column</strong> (one 0→1, one 1→0), the sum stays identical and the checksum fails to detect the error!</li>
+        <li data-ar-only><strong>مدة <code>TIMED_WAIT</code> (شريحة 102):</strong> عند إغلاق اتصال <bdi dir="ltr">TCP</bdi>، ينتظر العميل في حالة <code>TIMED_WAIT</code> لمدة <code>30 seconds</code> (أو <code>2×MSL</code>) للتأكد من وصول آخر <code>ACK</code> قبل إغلاق الاتصال نهائياً.</li>
+        <li data-en-only><strong><code>TIMED_WAIT</code> Duration (Slide 102):</strong> during TCP close, the client waits <code>30 seconds</code> (2×MSL) in <code>TIMED_WAIT</code> in case the final <code>ACK</code> is lost and needs retransmission.</li>
+      </ul>
+    </div>
+    <!-- SINGLE-SLIDE-TRIVIA-END -->
   </section>
 
   <!-- ==================== SECTION 6: MCQS ==================== -->
@@ -670,5 +694,6 @@
 <script src="../net-ui.js"></script>
 <script src="sim-ch03.js"></script>
 <script src="umass-exercises.js"></script>
+<script src="rdt-fsm-sim.js"></script>
 </body>
 </html>

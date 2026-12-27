@@ -722,6 +722,16 @@
       </ul>
     </div>
     <!-- BOOK-ONLY-DIFF-END -->
+  
+    <!-- SINGLE-SLIDE-TRIVIA-START -->
+    <div class="sub-card" style="margin-top:14px;border-inline-start:3px solid var(--l3-bright);">
+      <h3><span data-ar-only>حواشي الشريحة الواحدة (شريحة 28)</span><span data-en-only>1-Line Slide Trivia (Slide 28)</span></h3>
+      <ul>
+        <li data-ar-only><strong>لماذا لا نستخدم <bdi dir="ltr">RSA</bdi> لتشفير كل البيانات؟ (شريحة 28):</strong> لأن الرفع للأس في <code>RSA</code> ثقيل حسابياً — <strong><bdi dir="ltr">DES</bdi> أسرع من <bdi dir="ltr">RSA</bdi> بـ 100 مرة على الأقل!</strong> لذا نستخدم <code>RSA</code> فقط لتبادل مفتاح الجلسة المتماثل (<code>Session Key K_S</code>)، ثم نُشفّر البيانات بـ <code>DES/AES</code>.</li>
+        <li data-en-only><strong>Why Not Encrypt All Data with RSA? (Slide 28):</strong> Modular exponentiation is computationally heavy — <strong>DES is at least 100× faster than RSA!</strong> In practice, RSA only exchanges a symmetric <code>Session Key K_S</code>, then DES/AES encrypts the bulk data.</li>
+      </ul>
+    </div>
+    <!-- SINGLE-SLIDE-TRIVIA-END -->
   </section>
 
   <!-- ==================== SECTION 6: PRACTICE MCQs ==================== -->
