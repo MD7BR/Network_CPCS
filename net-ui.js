@@ -262,4 +262,117 @@
       }
     });
   }
+
+  /* ==================== 5. AL-HAMISH (MARGIN NOTE) — CASIO fx-991ES PLUS ==================== */
+  const CASIO_TIPS = {
+    ch01: [
+      {
+        ar: '<strong>تحويل الوحدات:</strong> بعد <span class="casio-kbd">=</span> اضغط <span class="casio-kbd">ENG</span> لتحويل الناتج فوراً إلى <code>ms</code> (10⁻³) أو <code>µs</code> (10⁻⁶) أو <code>Mbps</code> (10⁶).',
+        en: '<strong>Unit Snapping:</strong> Press <span class="casio-kbd">ENG</span> after <span class="casio-kbd">=</span> to snap answers directly to <code>ms</code> (10⁻³), <code>µs</code> (10⁻⁶), or <code>Mbps</code> (10⁶).'
+      },
+      {
+        ar: '<strong>حفظ القيم الوسيطة:</strong> خزّن <code>L/R</code> في المتغير A عبر <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">RCL</span> <span class="casio-kbd">A</span> عشان ما تعيد الحساب بكل فقرة.',
+        en: '<strong>Store Intermediates:</strong> Save <code>L/R</code> into A via <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">RCL</span> <span class="casio-kbd">A</span> so you never retype it.'
+      },
+      {
+        ar: '<strong>احتمالات <bdi dir="ltr">PS vs CS</bdi>:</strong> استخدم زر المجموع <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">Σ</span> مع <span class="casio-kbd">nCr</span> لحساب مجموع التوزيع الثنائي في 10 ثواني!',
+        en: '<strong>PS vs CS Binomial:</strong> Use <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">Σ</span> + <span class="casio-kbd">nCr</span> to compute the entire tail sum in 10 seconds.'
+      }
+    ],
+    ch02: [
+      {
+        ar: '<strong>قالب <bdi dir="ltr">P2P / CS</bdi>:</strong> اكتب <code>A×B÷C</code> واضغط <span class="casio-kbd">CALC</span> لتعويض <code>N, F, u_s</code> بسرعة بدون إعادة كتابة.',
+        en: '<strong>P2P / CS Template:</strong> Enter <code>A×B÷C</code> then hit <span class="casio-kbd">CALC</span> to plug in <code>N, F, u_s</code> repeatedly.'
+      },
+      {
+        ar: '<strong>انتبه للوحدات:</strong> حوّل <bdi dir="ltr">Gbits → Mbits</bdi> بالضرب في <code>1000</code>، وأي بايتات اضربها في <code>8</code> أول شي!',
+        en: '<strong>Unit Guard:</strong> Multiply <code>Gbits × 1000 → Mbits</code> and always multiply <code>bytes × 8 → bits</code> first.'
+      }
+    ],
+    ch03: [
+      {
+        ar: '<strong><bdi dir="ltr">UDP Checksum</bdi>:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) ثم <span class="casio-kbd">BIN</span> لجمع الكلمات الثنائية والتأكد من العكس بـ <span class="casio-kbd">Not</span>.',
+        en: '<strong>UDP Checksum:</strong> Use <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) → <span class="casio-kbd">BIN</span> to add binary words and sanity-check bit flips.'
+      },
+      {
+        ar: '<strong>تقدير <bdi dir="ltr">TCP RTT</bdi>:</strong> اكتب <code>0.875A+0.125B</code> واضغط <span class="casio-kbd">CALC</span> لتكرار <bdi dir="ltr">EWMA</bdi> لـ 3 عينات بضغطة زر.',
+        en: '<strong>TCP RTT EWMA:</strong> Type <code>0.875A+0.125B</code> and press <span class="casio-kbd">CALC</span> to chain 3 samples in seconds.'
+      },
+      {
+        ar: '<strong>كفاءة <bdi dir="ltr">Stop-and-Wait</bdi>:</strong> اكتب <code>A÷(B+A)</code> واضغط <span class="casio-kbd">CALC</span> (حيث <code>A=L/R</code> و <code>B=RTT</code>).',
+        en: '<strong>Stop-and-Wait U:</strong> Type <code>A÷(B+A)</code> → <span class="casio-kbd">CALC</span> (<code>A=L/R</code>, <code>B=RTT</code>).'
+      }
+    ],
+    ch04: [
+      {
+        ar: '<strong>تحويل <bdi dir="ltr">CIDR</bdi> فوري:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) — اكتب الرقم واضغط <span class="casio-kbd">=</span> ثم <span class="casio-kbd">BIN</span> أو <span class="casio-kbd">DEC</span> بدون حساب قوى 2 باليد!',
+        en: '<strong>Instant CIDR Binary:</strong> Press <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) → type octet → <span class="casio-kbd">=</span> → toggle <span class="casio-kbd">BIN</span> / <span class="casio-kbd">DEC</span> instantly.'
+      },
+      {
+        ar: '<strong>تنبيه مهم:</strong> بعد ما تخلص من الـ <bdi dir="ltr">Binary</bdi> ارجع للوضع العادي عبر <span class="casio-kbd">MODE</span> <span class="casio-kbd">1</span>.',
+        en: '<strong>Reminder:</strong> Switch back to normal math via <span class="casio-kbd">MODE</span> <span class="casio-kbd">1</span> when done with binary.'
+      }
+    ],
+    ch05: [
+      {
+        ar: '<strong>تتبع <bdi dir="ltr">Dijkstra / DV</bdi>:</strong> استخدم زر <span class="casio-kbd">Ans</span> لجمع تكاليف المسارات التراكمية بسرعة وتفادي أخطاء الجمع الذهني تحت الضغط.',
+        en: '<strong>Dijkstra / DV Sums:</strong> Use <span class="casio-kbd">Ans</span> to accumulate path costs quickly without mental arithmetic slips.'
+      }
+    ],
+    ch06: [
+      {
+        ar: '<strong><bdi dir="ltr">CRC</bdi> و <bdi dir="ltr">MAC Hex</bdi>:</strong> في <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) عندك تحويل <span class="casio-kbd">HEX</span> ↔ <span class="casio-kbd">BIN</span> وزر <span class="casio-kbd">xor</span> داخل <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">3</span>!',
+        en: '<strong>CRC &amp; MAC Hex:</strong> <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) gives instant <span class="casio-kbd">HEX</span> ↔ <span class="casio-kbd">BIN</span> plus <span class="casio-kbd">xor</span> under <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">3</span>.'
+      },
+      {
+        ar: '<strong>كفاءة <bdi dir="ltr">CSMA/CD</bdi>:</strong> اكتب <code>1÷(1+5A÷B)</code> واضغط <span class="casio-kbd">CALC</span> (<code>A=d_prop</code>، <code>B=d_trans</code>).',
+        en: '<strong>CSMA/CD Efficiency:</strong> Type <code>1÷(1+5A÷B)</code> → <span class="casio-kbd">CALC</span> (<code>A=d_prop</code>, <code>B=d_trans</code>).'
+      }
+    ],
+    ch08: [
+      {
+        ar: '<strong>إيجاد المفتاح الخاص <bdi dir="ltr">d</bdi> في 5 ثواني:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">7</span> (<bdi dir="ltr">TABLE</bdi>) واكتب <code>(X×φ(n)+1)÷e</code> من 1 إلى 20 — <strong>أول عدد صحيح</strong> يطلع لك هو <code>d</code>!',
+        en: '<strong>Find RSA Private Key d in 5s:</strong> Press <span class="casio-kbd">MODE</span> <span class="casio-kbd">7</span> (TABLE), enter <code>(X×φ(n)+1)÷e</code> (1..20) — the <strong>first integer</strong> is <code>d</code>!'
+      },
+      {
+        ar: '<strong>حساب <bdi dir="ltr">mod n</bdi>:</strong> اقسم على <code>n</code>، اطرح الجزء الصحيح، واضرب الكسر المتبقي في <code>n</code>. للأسس الكبيرة ربّع تدريجياً بـ <span class="casio-kbd">Ans²</span>.',
+        en: '<strong>Fast mod n:</strong> Divide by <code>n</code>, subtract integer part, multiply remainder by <code>n</code>. For large exponents, square step-by-step with <span class="casio-kbd">Ans²</span>.'
+      }
+    ],
+    index: [
+      {
+        ar: '<strong><span class="casio-kbd">MODE 4</span> (BASE-N):</strong> تحويل <bdi dir="ltr">DEC ↔ BIN ↔ HEX</bdi> فوري لـ <bdi dir="ltr">CIDR</bdi> و <bdi dir="ltr">Checksum</bdi> و <bdi dir="ltr">MAC</bdi>.',
+        en: '<strong><span class="casio-kbd">MODE 4</span> (BASE-N):</strong> Instant DEC ↔ BIN ↔ HEX for CIDR, Checksum &amp; MAC.'
+      },
+      {
+        ar: '<strong><span class="casio-kbd">MODE 7</span> (TABLE):</strong> إيجاد مفتاح <bdi dir="ltr">RSA d</bdi> بدون تجربة يدوية.',
+        en: '<strong><span class="casio-kbd">MODE 7</span> (TABLE):</strong> Solve RSA private key <code>d</code> in 5 seconds.'
+      },
+      {
+        ar: '<strong><span class="casio-kbd">CALC</span> + <span class="casio-kbd">ENG</span>:</strong> تعويض سريع للقوانين وتحويل <code>ms / µs / Mbps</code> بضغطة زر.',
+        en: '<strong><span class="casio-kbd">CALC</span> + <span class="casio-kbd">ENG</span>:</strong> Reusable formula templates + 1-tap unit prefixes.'
+      }
+    ]
+  };
+  CASIO_TIPS.exam = CASIO_TIPS.index;
+
+  const chKey = document.documentElement.getAttribute('data-chapter') || 'index';
+  const tips = CASIO_TIPS[chKey];
+  if (tips && mainEl && !document.querySelector('.casio-margin')) {
+    const aside = document.createElement('details');
+    aside.className = 'casio-margin';
+    aside.setAttribute('aria-label', 'Casio fx-991ES PLUS margin tips');
+    if (window.innerWidth >= 1520) aside.open = true;
+    aside.innerHTML =
+      '<summary>' +
+        '<span><span data-ar-only>🖩 هامش الآلة: <bdi dir="ltr">fx-991ES</bdi></span><span data-en-only>🖩 Margin Tip: Casio fx-991ES</span></span>' +
+      '</summary>' +
+      '<div class="casio-margin-sub"><span data-ar-only>إذا معك <bdi dir="ltr">Casio fx-991ES PLUS</bdi> بالاختبار:</span><span data-en-only>If you have a Casio fx-991ES PLUS in the exam:</span></div>' +
+      '<ul class="casio-tip-list">' +
+        tips.map(t => `<li class="casio-tip-item"><span data-ar-only>${t.ar}</span><span data-en-only>${t.en}</span></li>`).join('') +
+      '</ul>';
+    const hero = mainEl.querySelector('.hero-stage, .hero-scene');
+    if (hero && hero.nextSibling) mainEl.insertBefore(aside, hero.nextSibling);
+    else mainEl.insertBefore(aside, mainEl.firstChild);
+  }
 })();
