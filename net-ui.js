@@ -66,63 +66,85 @@
     document.head.appendChild(ico);
   }
 
-  /* ==================== 1. 3-WAY LANGUAGE & AL-ZUBDA SWITCHER ==================== */
+  /* ==================== 1. LANGUAGE SWITCH (عربي | English) + INDEPENDENT ZUBDA/QUICK TOGGLE ==================== */
+  const BATTLE_KEY = 'net_guide_battle_v1';
   const langSwitch = document.querySelector('.lang-switch');
-  if (langSwitch && !langSwitch.querySelector('[data-set-lang="battle"]')) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'lang-btn';
-    b.setAttribute('data-set-lang', 'battle');
-    b.setAttribute('aria-pressed', 'false');
-    b.textContent = 'الزبدة';
-    langSwitch.appendChild(b);
+
+  // Create standalone Zubda / Quick Mode toggle button beside lang-switch
+  let battleBtn = document.getElementById('net-battle-toggle');
+  if (!battleBtn && langSwitch && langSwitch.parentNode) {
+    battleBtn = document.createElement('button');
+    battleBtn.type = 'button';
+    battleBtn.id = 'net-battle-toggle';
+    battleBtn.className = 'theme-btn battle-toggle-btn';
+    battleBtn.setAttribute('aria-pressed', 'false');
+    battleBtn.innerHTML =
+      '<span data-ar-only>⚡ الزبدة</span><span data-en-only>⚡ Quick Mode</span>';
+    langSwitch.parentNode.appendChild(battleBtn);
   }
 
-  function applyMode(mode) {
-    const isBattle = mode === 'battle';
-    const lang = mode === 'en' ? 'en' : 'ar';
-    document.documentElement.setAttribute('data-lang', lang);
-    document.documentElement.setAttribute('lang', lang);
-    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    if (isBattle) document.documentElement.setAttribute('data-battle', '1');
-    else document.documentElement.removeAttribute('data-battle');
+  function applyLang(lang) {
+    const clean = lang === 'en' ? 'en' : 'ar';
+    document.documentElement.setAttribute('data-lang', clean);
+    document.documentElement.setAttribute('lang', clean);
+    document.documentElement.setAttribute('dir', clean === 'ar' ? 'rtl' : 'ltr');
     document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.setLang === mode));
+      btn.setAttribute('aria-pressed', String(btn.dataset.setLang === clean));
     });
-    try { localStorage.setItem(LANG_KEY, mode); } catch {}
-    window.dispatchEvent(new CustomEvent('net:lang', { detail: lang }));
+    try { localStorage.setItem(LANG_KEY, clean); } catch {}
+    window.dispatchEvent(new CustomEvent('net:lang', { detail: clean }));
+  }
+
+  function applyBattle(on) {
+    const isOn = !!on;
+    if (isOn) document.documentElement.setAttribute('data-battle', '1');
+    else document.documentElement.removeAttribute('data-battle');
+    if (battleBtn) {
+      battleBtn.setAttribute('aria-pressed', String(isOn));
+      battleBtn.classList.toggle('is-active', isOn);
+    }
+    try { localStorage.setItem(BATTLE_KEY, isOn ? '1' : '0'); } catch {}
   }
 
   if (langSwitch) {
     langSwitch.addEventListener('click', e => {
       const btn = e.target.closest('.lang-btn');
       if (!btn) return;
-      const mode = btn.dataset.setLang;
-      if (mode === 'ar' || mode === 'en' || mode === 'battle') {
+      const m = btn.dataset.setLang;
+      if (m === 'ar' || m === 'en') {
         e.stopImmediatePropagation();
-        applyMode(mode);
+        applyLang(m);
       }
     }, true);
+  }
+  if (battleBtn) {
+    battleBtn.addEventListener('click', () => {
+      applyBattle(document.documentElement.getAttribute('data-battle') !== '1');
+    });
   }
 
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (e.key === 'l' || e.key === 'L') {
-      const cur = document.documentElement.getAttribute('data-battle') === '1'
-        ? 'battle'
-        : (document.documentElement.getAttribute('data-lang') || 'ar');
-      applyMode(cur === 'ar' ? 'en' : 'ar');
+      const cur = document.documentElement.getAttribute('data-lang') || 'ar';
+      applyLang(cur === 'ar' ? 'en' : 'ar');
+    } else if (e.key === 'z' || e.key === 'Z') {
+      applyBattle(document.documentElement.getAttribute('data-battle') !== '1');
     }
   });
 
-  const saved = localStorage.getItem(LANG_KEY);
-  if (saved === 'en' || saved === 'ar' || saved === 'battle') applyMode(saved);
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === 'en' || savedLang === 'ar') applyLang(savedLang);
+  else if (savedLang === 'battle') { applyLang('ar'); applyBattle(true); }
+  if (localStorage.getItem(BATTLE_KEY) === '1') applyBattle(true);
 
   const mainEl = document.querySelector('main.page-wrap');
   if (mainEl && !mainEl.querySelector('.battle-banner')) {
     const bb = document.createElement('div');
     bb.className = 'battle-banner';
-    bb.innerHTML = '<strong>وضع الزبدة نشط:</strong> تم إخفاء الشرح المطوّل وإبقاء القوانين والجداول والأجهزة التفاعلية فقط.';
+    bb.innerHTML =
+      '<span data-ar-only><strong>⚡ وضع الزبدة نشط:</strong> تم إخفاء الشرح التأسيسي المطوّل وإبقاء القوانين والجداول والأجهزة التفاعلية فقط. (اضغط ⚡ الزبدة أو مفتاح Z للرجوع للشرح الكامل)</span>' +
+      '<span data-en-only><strong>⚡ Quick Mode Active:</strong> Beginner explanations are hidden to show only formulas, tables, and interactive labs. (Click ⚡ Quick Mode or press Z for full explanations)</span>';
     mainEl.insertBefore(bb, mainEl.firstChild);
   }
 

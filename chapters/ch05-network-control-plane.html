@@ -119,6 +119,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 4–7)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 4–7)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: وش الفرق بين <bdi dir="ltr">Per-Router</bdi> و <bdi dir="ltr">SDN</bdi>؟</span><span data-en-only>First-Time Guide: Per-Router Control vs. SDN (Plain Analogy)</span></h3>
+      <p data-ar-only>تخيل إنك تدير شبكة توصيل طلبات بالمدينة: في النظام التقليدي (<strong><bdi dir="ltr">Per-Router</bdi></strong>)، كل سائق (راوتر) معه خريطة ويتصل بالسائقين اللي جنبه عشان يقرر طريقه بنفسه. أما في <strong><bdi dir="ltr">SDN</bdi></strong>، فيه <strong>غرفة عمليات مركزية واحدة</strong> (Remote Controller — مثل قوقل ماب) تشوف الشوارع كلها وتحسب أفضل مسار وترسل لكل راوتر جدوله جاهز!</p>
+      <p data-en-only>Imagine running a city delivery fleet: in traditional <strong>Per-Router</strong> control, every driver (router) talks to nearby drivers and computes their own routes. In <strong>SDN</strong>, one <strong>central control tower</strong> (Remote Controller) sees the whole city, computes optimal tables, and pushes them down to every router!</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
     <div class="intuition-panel">
       <h3 data-ar-only>الفرق الأساسي ببساطة</h3>
       <h3 data-en-only>Core Intuition</h3>
@@ -235,6 +242,17 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 14–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 14–15)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: <bdi dir="ltr">Link-State (Dijkstra)</bdi> مقابل <bdi dir="ltr">Distance Vector (Bellman-Ford)</bdi></span><span data-en-only>First-Time Guide: Dijkstra (LS) vs. Bellman-Ford (DV) Mental Model</span></h3>
+      <ul>
+        <li data-ar-only><strong><bdi dir="ltr">Link-State (Dijkstra)</bdi> — «معك خريطة العالم كاملة»:</strong> كل راوتر يذيع تكلفة وصلاته لكل الشبكة؛ فيصير عند كل راوتر <strong>الخريطة الكاملة</strong>، وبعدها يختار أقرب عقدة لم يزرها بعد ويحدّث المسافات خطوة بخطوة.</li>
+        <li data-en-only><strong>Link-State (Dijkstra) — "Full Global Map":</strong> Every router broadcasts its link costs to everyone, so each router holds the <strong>complete network map</strong> and greedily locks in the closest unvisited node step by step.</li>
+        <li data-ar-only><strong><bdi dir="ltr">Distance Vector (Bellman-Ford)</bdi> — «اسأل جيرانك بس»:</strong> الراوتر <strong>ما عنده خريطة كاملة</strong>! بس يسأل جيرانه المباشرين: «كم تبعد عن الوجهة <code>y</code>؟» ويختار أقل مجموع: <code>(تكلفتي للجار v) + (بعد الجار v عن y)</code>.</li>
+        <li data-en-only><strong>Distance Vector (Bellman-Ford) — "Ask Your Neighbors":</strong> A router has <strong>no global map</strong>! It only asks direct neighbors "How far are you from <code>y</code>?" and picks the minimum <code>cost(me, neighbor) + neighbor's distance to y</code>.</li>
+      </ul>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <div class="split-grid">
       <div class="sub-card">

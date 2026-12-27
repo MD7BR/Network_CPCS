@@ -131,6 +131,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 4–9)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 4–9)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: ليش نحتاج طبقة الربط (<bdi dir="ltr">Link Layer</bdi>) دام عندنا <bdi dir="ltr">IP</bdi>؟</span><span data-en-only>First-Time Guide: Why Do We Need Layer 2 When We Already Have IP?</span></h3>
+      <p data-ar-only>تخيل إنك مسافر من جدة للرياض: عنوان <bdi dir="ltr">IP</bdi> هو «الرياض» (الهدف النهائي الثابت من البداية للنهاية). أما <strong>طبقة الربط (<bdi dir="ltr">Link Layer</bdi>)</strong> فهي <strong>وسيلة النقل في كل محطة</strong>: أول قفزة تاكسي للمطار (WiFi)، ثاني قفزة طائرة (Fiber)، ثالث قفزة أوبر للفندق (Ethernet). كل وصلة لها طريقتها الخاصة وعناوينها المحلية (<code>MAC</code>) وتتنفذ داخل كرت الشبكة (<strong><bdi dir="ltr">NIC</bdi></strong>).</p>
+      <p data-en-only>Think of traveling from Jeddah to Riyadh: your <strong>IP address</strong> is the final destination (stays fixed end-to-end). The <strong>Link Layer</strong> is the <strong>hop-by-hop vehicle</strong> on each leg: taxi to airport (WiFi), flight (Fiber), Uber to hotel (Ethernet). Each link uses its own local framing, error checks, and <code>MAC</code> addresses inside the <strong>NIC</strong>.</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
     <div class="split-grid">
       <div class="sub-card">
         <h3><span data-ar-only>خدمات طبقة الربط الأساسية</span><span data-en-only>Core Link Layer Services</span></h3>
@@ -283,6 +290,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 17–20، 23، 28–32)</span><span data-en-only>📌 Study Guide: High Priority (Slides 17–20, 23, 28–32)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: كيف يشتغل <bdi dir="ltr">CSMA/CD</bdi>؟ (تشبيه الغرفة المظلمة)</span><span data-en-only>First-Time Guide: How CSMA/CD Works (Dark Room Analogy)</span></h3>
+      <p data-ar-only>تخيل 5 أشخاص في غرفة مظلمة (سلك مشترك): <strong>(1) <bdi dir="ltr">CS</bdi> (اسمع أولاً):</strong> لا تتكلم إلا إذا الغرفة ساكتة. <strong>(2) <bdi dir="ltr">CD</bdi> (اكتشف التصادم):</strong> لو تكلم شخص ثاني معك بنفس اللحظة، <strong>وقف كلام فوراً</strong> عشان ما تضيع وقت! <strong>(3) <bdi dir="ltr">Backoff</bdi>:</strong> كل واحد ينتظر وقت عشوائي قبل يحاول مرة ثانية (وكل ما زاد التصادم، يضاعف نطاق الانتظار العشوائي <code>2^m − 1</code>).</p>
+      <p data-en-only>Imagine 5 people in a dark room (shared wire): <strong>(1) CS (Carrier Sense):</strong> listen before talking. <strong>(2) CD (Collision Detection):</strong> if someone talks at the exact same moment, <strong>stop immediately</strong> instead of finishing your sentence! <strong>(3) Binary Exponential Backoff:</strong> wait a random number of slots (doubling the range <code>0..2^m − 1</code> after each collision) before retrying.</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
     <div class="split-grid">
       <div class="sub-card">
         <h3><span data-ar-only>كيف يشتغل <bdi dir="ltr">CSMA/CD</bdi>؟</span><span data-en-only>Ethernet CSMA/CD Algorithm</span></h3>
@@ -339,6 +353,19 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 40–46)</span><span data-en-only>📌 Study Guide: High Priority (Slides 40–46)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: <bdi dir="ltr">MAC</bdi> مقابل <bdi dir="ltr">IP</bdi> وبروتوكول <bdi dir="ltr">ARP</bdi></span><span data-en-only>First-Time Guide: MAC vs. IP &amp; What ARP Actually Does</span></h3>
+      <ul>
+        <li data-ar-only><strong>عنوان <bdi dir="ltr">MAC</bdi> (48 بت):</strong> مثل <strong>رقم الهوية الوطنية</strong> — محفور بالمصنع على كرت الشبكة وما يتغير لو نقلت لابتوبك لمكان ثاني.</li>
+        <li data-en-only><strong>MAC Address (48-bit):</strong> Like your <strong>National ID / SSN</strong> — permanently burned into the NIC hardware; never changes when you move.</li>
+        <li data-ar-only><strong>عنوان <bdi dir="ltr">IP</bdi> (32 بت):</strong> مثل <strong>عنوان بيتك البريدي</strong> — يتغير كل ما شبكت على شبكة جديدة.</li>
+        <li data-en-only><strong>IP Address (32-bit):</strong> Like your <strong>postal address</strong> — changes whenever you join a different subnet.</li>
+        <li data-ar-only><strong><bdi dir="ltr">ARP</bdi>:</strong> لو تعرف IP زميلك بنفس الشبكة بس ما تعرف الـ MAC حقه، ترسل رسالة Broadcast لكل الغرفة (<code>FF-FF-FF-FF-FF-FF</code>): «يا جماعة مين صاحب IP كذا؟» فيرد هو لحاله ويعطيك الـ MAC حقه!</li>
+        <li data-en-only><strong>ARP:</strong> When you know a neighbor's IP on the same LAN but need their MAC, you broadcast (<code>FF-FF-FF-FF-FF-FF</code>) "Who has IP X?" and only that host replies with its MAC!</li>
+      </ul>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
     <div style="margin:14px 0; overflow-x:auto; direction:ltr;">
       <svg viewBox="0 0 740 176" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:740px; display:block; margin-inline:auto; font-family:var(--font-mono);">
         <defs>

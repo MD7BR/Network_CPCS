@@ -546,6 +546,36 @@ code {
   transition: background-color 140ms var(--ease-kinetic), border-color 140ms var(--ease-kinetic), color 140ms var(--ease-kinetic);
 }
 .theme-btn:hover { border-color: var(--accent-bright); background: var(--navy-700); }
+.battle-toggle-btn.is-active {
+  background: var(--l3-bright);
+  color: var(--navy-950);
+  border-color: var(--l3-bright);
+}
+html[data-battle="1"] .first-time-guide { display: none !important; }
+.first-time-guide {
+  background: rgba(75, 126, 194, 0.08);
+  border: 1px solid rgba(122, 168, 226, 0.28);
+  border-inline-start: 3px solid var(--l5-bright);
+  border-radius: var(--r-panel);
+  padding: 15px 18px;
+  margin-block: 14px 18px;
+}
+.first-time-guide h3 {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--l5-bright);
+}
+.first-time-guide p { margin: 0 0 8px; font-size: 0.92rem; color: var(--ink-primary); }
+.first-time-guide ul, .first-time-guide ol { margin: 0; padding-inline-start: 20px; color: var(--ink-secondary); font-size: 0.9rem; }
+.first-time-guide li { margin-block-end: 6px; }
+.first-time-guide li strong { color: var(--ink-primary); }
+html[data-theme="paper"] .first-time-guide {
+  background: rgba(3, 105, 161, 0.06);
+  border-color: rgba(3, 105, 161, 0.25);
+  border-inline-start-color: var(--accent);
+}
+html[data-theme="paper"] .first-time-guide h3 { color: var(--accent); }
 
 /* Quiet 1-line "How to use" UX Hint Bar & Interactive SVG Affordances */
 .ux-hint-bar {

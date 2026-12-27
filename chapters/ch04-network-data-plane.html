@@ -127,6 +127,23 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 4–23)</span><span data-en-only>📌 Study Guide: High Priority (Slides 4–23)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح كل صندوق بالرسمة لأول مرة (كيف يشتغل الراوتر من الداخل؟)</span><span data-en-only>First-Time Guide: Every Box Inside the Router Architecture Diagram Explained</span></h3>
+      <p data-ar-only>تخيل الراوتر مثل <strong>مطار دولي كبير</strong> يستقبل المسافرين (الحزم) من بوابات الدخول ويوجههم لبوابات الخروج بأسرع وقت. هذي الأجزاء الأربعة اللي بالرسمة ببساطة:</p>
+      <p data-en-only>Think of a router like a busy <strong>airport hub</strong> moving packets from arrival gates to departure gates. Here is what every single label inside the diagram above actually means:</p>
+      <ol>
+        <li data-ar-only><strong>معالج التوجيه (<bdi dir="ltr">Routing Processor</bdi> — الصندوق الأزرق فوق):</strong> هو «العقل» اللي يشتغل بالسوفتوير (بطيء نسبياً: مللي ثانية) ويحسب خرائط المسارات (مثل Dijkstra) ثم ينسخ جدول التوجيه (<bdi dir="ltr">Forwarding Table</bdi>) لكل بوابة دخول.</li>
+        <li data-en-only><strong>Routing Processor (Top Blue Box):</strong> The router's "brain" running routing algorithms (like Dijkstra) in software at millisecond speed, then pushing a copy of the forwarding table down to every input port.</li>
+        <li data-ar-only><strong>بوابات الدخول (<bdi dir="ltr">Input Ports</bdi> — يسار):</strong> تستقبل الإشارة من السلك (<code>Line</code>) ← تفك إطار الشبكة (<code>Link</code>) ← تبحث فوراً عن الوجهة في نسختها المحلية من الجدول (<code>LPM Lookup</code>) بدون ما تزعج المعالج! وإذا تكدست الحزم هنا يصير <strong><bdi dir="ltr">HOL Blocking</bdi></strong> (حزمة بالأمام محجوزة وتوقف الحزم اللي وراها حتى لو مخارجهم فاضية!).</li>
+        <li data-en-only><strong>Input Ports (Left Box):</strong> Converts physical wire signals (<code>Line</code>) → unwraps Layer 2 frame (<code>Link</code>) → runs instant local <code>LPM Lookup</code> using its own table copy (no CPU wait!). If packets wait here, <strong>HOL Blocking</strong> happens: one stalled front packet blocks packets behind it even when their output ports are free.</li>
+        <li data-ar-only><strong>نسيج التحويل (<bdi dir="ltr">Switching Fabric</bdi> — الوسط):</strong> الجسر اللي ينقل الحزمة من بوابة الدخول لبوابة الخروج بـ 3 طرق من الأبطأ للأسرع: (1) <strong><bdi dir="ltr">Memory</bdi></strong>: ينسخ عبر ذاكرة المعالج (أبطأ شي)، (2) <strong><bdi dir="ltr">Shared Bus</bdi></strong>: خط مشترك تمر منه حزمة وحدة كل مرة، (3) <strong><bdi dir="ltr">Crossbar</bdi></strong>: شبكة مسارات متوازية تنقل عدة حزم بنفس اللحظة (الأسرع!).</li>
+        <li data-en-only><strong>Switching Fabric (Middle Box):</strong> The internal highway connecting input ports to output ports — 3 designs from slowest to fastest: (1) <strong>Memory</strong> (copied via CPU RAM, slowest), (2) <strong>Shared Bus</strong> (one packet crosses at a time), (3) <strong>Crossbar</strong> (parallel grid transferring multiple packets simultaneously — fastest!).</li>
+        <li data-ar-only><strong>بوابات الخروج (<bdi dir="ltr">Output Ports</bdi> — يمين):</strong> تخزّن الحزم في <code>Buffer</code> (غرفة انتظار) ← يختار المجدول <code>Scheduler</code> مين يطلع أول (<code>FIFO</code> أول من يدخل يخرج، أو <code>WFQ</code> حسب الوزن) ← وإذا امتلأ الـ Buffer تطبق <code>Drop Policy</code> (ترمي الحزم الزايدة). أما معادلة الذاكرة <strong><code>Buffer = RTT × C / √N</code></strong> فمعناها: حجم الذاكرة المطلوب بالراوتر يعتمد على زمن الذهاب والعودة (<code>RTT</code>) × سرعة الرابط (<code>C</code>) مقسوم على جذر عدد الاتصالات (<code>√N</code>).</li>
+        <li data-en-only><strong>Output Ports (Right Box):</strong> Holds outgoing packets in a <code>Buffer</code> (waiting room) → <code>Scheduler</code> picks who transmits next (<code>FIFO</code> = first-come-first-served, <code>WFQ</code> = weighted fair share) → <code>Drop Policy</code> drops overflow when full. The formula <strong><code>Buffer Rule: RTT × C / √N</code></strong> simply tells engineers how much buffer RAM a link of capacity <code>C</code> needs when carrying <code>N</code> TCP flows with round-trip time <code>RTT</code>.</li>
+      </ol>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <div class="split-grid">
       <div class="sub-card">
@@ -225,6 +242,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 25–32، 40–44)</span><span data-en-only>📌 Study Guide: High Priority (Slides 25–32, 40–44)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: وش يعني <code>/24</code> وليش نحتاج <bdi dir="ltr">CIDR</bdi>؟</span><span data-en-only>First-Time Guide: What Does <code>/24</code> Literally Mean &amp; Why CIDR?</span></h3>
+      <p data-ar-only>كل عنوان <bdi dir="ltr">IPv4</bdi> طوله <strong>32 بت</strong> مقسوم إلى 4 أرقام (كل رقم 8 بت، من 0 إلى 255). الرقم بعد الشرطة مثل <code>/24</code> معناه: <strong>أول 24 بت من اليسار هي «اسم الحي / الشبكة» (ثابتة لكل الأجهزة)، والـ 8 بت الباقية من اليمين هي «رقم البيت / الجهاز» (تتغير من جهاز لجهاز)</strong>. عشان كذا عدد العناوين الكلي دائماً <code>2^(32 − البادئة)</code>!</p>
+      <p data-en-only>Every IPv4 address is <strong>32 bits</strong> written as 4 octets (8 bits each, 0–255). The prefix like <code>/24</code> simply means: <strong>the leftmost 24 bits are the fixed "neighborhood/network ID", and the remaining 32 − 24 = 8 rightmost bits are the "house/host ID"</strong>. That's why total addresses in any <code>/x</code> block is always <code>2^(32 − x)</code>!</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <div class="byte-ruler" aria-label="IPv4 32-bit header layout">
       <div class="br-field" style="grid-column: span 4;">Ver</div>
@@ -298,6 +322,17 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 34–39، 46–53)</span><span data-en-only>📌 Study Guide: High Priority (Slides 34–39, 46–53)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: كيف ياخذ جوالك IP تلقائياً (<bdi dir="ltr">DHCP</bdi>) وش سالفة أنفاق <bdi dir="ltr">IPv6</bdi>؟</span><span data-en-only>First-Time Guide: How DHCP Gives You an IP &amp; What IPv6 Tunneling Does</span></h3>
+      <ul>
+        <li data-ar-only><strong><bdi dir="ltr">DHCP (DORA)</bdi>:</strong> أول ما تشبك على واي فاي جديد ما عندك عنوان IP! فجوالك يصرخ بالشبكة «هل فيه سيرفر DHCP؟» (<strong>Discover</strong>) ← السيرفر يعرض عليك عنوان (<strong>Offer</strong>) ← جوالك يقول «أبيه!» (<strong>Request</strong>) ← السيرفر يأكد ويعطيك العنوان + عنوان الراوتر + DNS (<strong>ACK</strong>).</li>
+        <li data-en-only><strong>DHCP (DORA):</strong> When your laptop joins WiFi, it has no IP yet. It shouts "Any DHCP server here?" (<strong>Discover</strong>) → server offers an IP (<strong>Offer</strong>) → laptop says "I'll take it!" (<strong>Request</strong>) → server confirms IP + gateway router + DNS server (<strong>ACK</strong>).</li>
+        <li data-ar-only><strong>أنفاق <bdi dir="ltr">IPv6 Tunneling</bdi>:</strong> ما نقدر نغيّر كل راوترات العالم من IPv4 إلى IPv6 بيوم واحد! الحل؟ لما حزمة IPv6 توصل لراوترات قديمة ما تفهم إلا IPv4، راوتر البداية يحط حزمة IPv6 كاملة <strong>داخل مظروف IPv4</strong> (كأنها بيانات عادية)، وأول ما تطلع للجهة الثانية يفك المظروف وتكمل IPv6!</li>
+        <li data-en-only><strong>IPv6 Tunneling:</strong> We can't upgrade every router on Earth overnight. Solution: when an IPv6 packet must cross an IPv4-only region, the entry router wraps the entire IPv6 packet <strong>inside an IPv4 envelope</strong> (as payload), and the exit router unwraps it back into IPv6!</li>
+      </ul>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <p data-ar-only>بروتوكول <strong><bdi dir="ltr">DHCP</bdi></strong> يعطي جهازك عنوان <bdi dir="ltr">IP</bdi> تلقائيا أول ما يشبك بالشبكة (بالإضافة لعنوان الراوتر الافتراضي، قناع الشبكة، وعنوان <bdi dir="ltr">DNS</bdi>) عبر 4 رسائل مشهورة بكلمة <strong><bdi dir="ltr">DORA</bdi></strong>:</p>
     <p data-en-only><strong>DHCP</strong> dynamically assigns a host its IP address, subnet mask, default gateway, and DNS server via the 4-step <strong>DORA</strong> exchange:</p>

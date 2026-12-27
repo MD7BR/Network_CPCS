@@ -300,6 +300,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 9–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 9–15)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: التشفير المتماثل (<bdi dir="ltr">Symmetric</bdi>) — مفتاح واحد للطرفين</span><span data-en-only>First-Time Guide: Symmetric Cryptography (One Shared Key)</span></h3>
+      <p data-ar-only>في التشفير المتماثل (مثل <code>DES</code> و <code>AES</code>)، <strong>أليس وبوب يستخدمان نفس المفتاح السري بالضبط</strong> لقفل الرسالة وفتحها (مثل مفتاح باب البيت). ميزته إنه <strong>سريع جداً</strong>، لكن مشكلته الكبرى: كيف يتفقون على المفتاح السري أول مرة إذا عمرهم ما تقابلوا وجهاً لوجه والإنترنت مراقَب من <strong>Trudy</strong>؟ هذا هو السبب اللي خلانا نحتاج <bdi dir="ltr">RSA</bdi>!</p>
+      <p data-en-only>In symmetric crypto (<code>DES</code>, <code>AES</code>), <strong>Alice and Bob share the exact same secret key</strong> to both lock and unlock messages. It is blazingly fast, but has one huge catch: how do two strangers agree on a shared secret key over an insecure Internet watched by Trudy? That's why we need <strong>RSA</strong>!</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>مشكلة المفتاح المشترك</h3>
@@ -379,6 +386,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 16–28)</span><span data-en-only>📌 Study Guide: High Priority (Slides 16–28)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: فكرة القفل والمفتاح في <bdi dir="ltr">RSA</bdi></span><span data-en-only>First-Time Guide: The Padlock Analogy Behind RSA</span></h3>
+      <p data-ar-only>في <strong><bdi dir="ltr">RSA</bdi></strong> لكل شخص <strong>مفتاحان مختلفان</strong>: (1) <strong>المفتاح العام <code>(n, e)</code></strong> مثل <strong>قفل مفتوح</strong> توزعه على كل الناس — أي شخص يقدر يحط رسالته بالصندوق ويسكر القفل (<code>c = m^e mod n</code>)، لكن حتى هو نفسه ما يقدر يفتحه بعد ما يقفله! (2) <strong>المفتاح الخاص <code>(n, d)</code></strong> يبقى بجيب بوب فقط وهو الوحيد اللي يفك التشفير (<code>m = c^d mod n</code>). أمان RSA يعتمد على إن ضرب عددين أوليين <code>n = p × q</code> سهل، لكن تحليل <code>n</code> العملاق لمعرفة <code>p, q</code> مستحيل عملياً!</p>
+      <p data-en-only>In <strong>RSA</strong>, every user has <strong>two different keys</strong>: (1) a <strong>Public Key <code>(n, e)</code></strong> — like an open padlock you hand to anyone so they can snap a box shut (<code>c = m^e mod n</code>), and (2) a <strong>Private Key <code>(n, d)</code></strong> kept secret in Bob's pocket — the ONLY key that unlocks it (<code>m = c^d mod n</code>). Security relies on one fact: multiplying two huge primes <code>n = p·q</code> is easy, while factoring <code>n</code> back into <code>p, q</code> is practically impossible!</p>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>مفتاح للكل ومفتاح لك لحالك</h3>

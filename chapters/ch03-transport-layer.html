@@ -230,6 +230,21 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 42–70)</span><span data-en-only>📌 Study Guide: High Priority (Slides 42–70)</span></span></div>
     </div>
+    <!-- FIRST-TIME-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: <bdi dir="ltr">Go-Back-N (GBN)</bdi> مقابل <bdi dir="ltr">Selective Repeat (SR)</bdi></span><span data-en-only>First-Time Guide: Go-Back-N (GBN) vs. Selective Repeat (SR)</span></h3>
+      <p data-ar-only>لأن <bdi dir="ltr">Stop-and-Wait</bdi> بطيء جداً (يرسل حزمة وحدة وينتظر RTT كامل!)، اخترعوا <strong><bdi dir="ltr">Pipelining</bdi></strong>: ترسل نافذة فيها <code>N</code> حزم ورا بعض بدون ما تنتظر كل وحدة. لكن إذا ضاعت حزمة وحدة بالوسط، وش نسوي؟ فيه طريقتين:</p>
+      <p data-en-only>Because Stop-and-Wait wastes time waiting a full RTT per packet, <strong>Pipelining</strong> sends up to <code>N</code> packets in flight at once. When one packet gets lost in the middle, there are two ways to recover:</p>
+      <ul>
+        <li data-ar-only><strong>1. <bdi dir="ltr">Go-Back-N (GBN)</bdi> — «ارجع وعيد من الضائعة»:</strong> المرسل عنده <strong>مؤقت واحد فقط</strong> لأقدم حزمة غير مؤكدة. والمستقبل <strong>بسيط وما يخزّن</strong> أي حزمة تجي خارج الترتيب (يرميها!) ويرسل <strong><bdi dir="ltr">Cumulative ACK</bdi></strong> فقط. إذا انتهى المؤقت، المرسل يرجع ويعيد إرسال الحزمة الضائعة <strong>وكل الحزم اللي بعدها</strong>!</li>
+        <li data-en-only><strong>1. Go-Back-N (GBN) — "Rewind &amp; Resend All":</strong> Sender keeps <strong>one single timer</strong> (for the oldest unacked packet). Receiver is simple: it <strong>discards</strong> any out-of-order packet (no buffer!) and only sends <strong>cumulative ACKs</strong>. On timeout, sender resends the lost packet <strong>and every packet after it</strong>.</li>
+        <li data-ar-only><strong>2. <bdi dir="ltr">Selective Repeat (SR)</bdi> — «أعد الضائعة فقط»:</strong> المرسل عنده <strong>مؤقت مستقل لكل حزمة</strong>. والمستقبل ذكي: <strong>يخزّن (Buffers)</strong> الحزم اللي وصلت خارج الترتيب ويرسل <strong><bdi dir="ltr">Individual ACK</bdi></strong> لكل حزمة وصلت سليمة! لما تضيع حزمة، المرسل يعيد إرسال <strong>تلك الحزمة وحدها فقط</strong>.</li>
+        <li data-en-only><strong>2. Selective Repeat (SR) — "Resend Only the Missing One":</strong> Sender keeps a <strong>separate timer per packet</strong>. Receiver <strong>buffers</strong> out-of-order packets and sends an <strong>individual ACK</strong> for each valid packet. On timeout, sender retransmits <strong>ONLY that single lost packet</strong>.</li>
+        <li data-ar-only><strong>شرط نافذة <bdi dir="ltr">SR</bdi> بالاختبار (مهم جداً!):</strong> لازم يكون حجم النافذة <code>N ≤ نصف مجال أرقام التسلسل</code> (أي <code>N ≤ 2^(k−1)</code>) — وإلا المستقبل ما راح يقدر يفرق بين حزمة جديدة وحزمة قديمة مكررة!</li>
+        <li data-en-only><strong>SR Window Dilemma (Exam Rule!):</strong> Window size must satisfy <code>N ≤ half the sequence number space</code> (<code>N ≤ 2^(k−1)</code>) — otherwise the receiver cannot tell a brand-new packet apart from an old retransmitted duplicate!</li>
+      </ul>
+    </div>
+    <!-- FIRST-TIME-GUIDE-END -->
 
     <table class="data-table">
       <thead>
