@@ -263,7 +263,13 @@
     ['UDP', 'UDP (User Datagram Protocol)', 'بروتوكول نقل سريع بلا اتصال ولا موثوقية (هيدر 8 بايت فقط).', 'User Datagram Protocol: connectionless, best-effort transport with an 8-byte header.'],
     ['TCP', 'TCP (Transmission Control Protocol)', 'بروتوكول نقل موثوق باتصال (3-way handshake)، تحكم بالتدفق والازدحام، و Pure Cumulative ACKs.', 'Transmission Control Protocol: reliable, connection-oriented byte stream with flow/congestion control & pure cumulative ACKs.'],
     ['P2P', 'P2P (Peer-to-Peer)', 'توزيع الملفات بمشاركة سرعة الرفع من كل الأجهزة (ذاتي التوسع).', 'Peer-to-Peer architecture where peers contribute upload bandwidth (self-scaling).'],
-    ['Nonce', 'Nonce (Number Used Once)', 'رقم عشوائي يُستخدم مرة واحدة لإثبات أن الطرف متصل الآن ومنع هجوم الإعادة (Replay Attack).', 'Number Used Once: fresh random challenge proving liveness and defeating playback/replay attacks.']
+    ['Nonce', 'Nonce (Number Used Once)', 'رقم عشوائي يُستخدم مرة واحدة لإثبات أن الطرف متصل الآن ومنع هجوم الإعادة (Replay Attack).', 'Number Used Once: fresh random challenge proving liveness and defeating playback/replay attacks.'],
+    ['Socket', 'Socket (IP Address + Port Number)', '«الباب» بين برنامج التطبيق وطبقة النقل؛ يُعرّف بدمج عنوان IP (للجهاز) + رقم Port (للبرنامج).', 'The "door" between an application process and the transport layer — uniquely addressed by IP Address + Port Number.'],
+    ['Interface', 'Interface (Network Connection Point)', 'نقطة اتصال الجهاز بالسلك؛ عنوان IP يرتبط بالواجهة (Interface) لذا للراوتر عدة عناوين IP.', 'Connection between a host/router and a physical link. IP addresses belong to interfaces, so routers have multiple IPs.'],
+    ['Datagram', 'Datagram (Layer-3 IP Packet)', 'اسم الحزمة في طبقة الشبكة (Layer 3) بعد إضافة هيدر الـ IP.', 'Network-layer (Layer 3) packet: a transport segment wrapped in an IP header.'],
+    ['Segment', 'Segment (Layer-4 Transport Unit)', 'اسم الحزمة في طبقة النقل (Layer 4 — TCP أو UDP) بعد إضافة أرقام المنافذ.', 'Transport-layer (Layer 4) unit (TCP or UDP) containing port numbers and payload.'],
+    ['Plaintext', 'Plaintext (m)', 'الرسالة الأصلية المقروءة قبل التشفير.', 'Original readable message (m) before encryption.'],
+    ['Ciphertext', 'Ciphertext (K(m))', 'الرسالة المشفّرة غير المفهومة بعد تطبيق المفتاح.', 'Scrambled encrypted output K(m) after applying a cipher key.']
   ];
 
   const GLOSS_MAP = new Map(GLOSSARY.map(g => [g[0], g]));
