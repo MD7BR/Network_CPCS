@@ -690,6 +690,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (تمرين UMass)</span><span data-en-only>📌 Study Guide: High Priority (UMass Exercise)</span></span></div>
     </div>
+    <!-- VIDEO-FTG-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>ملخص الفهم السريع (قبل ما تفتح التمرين أو لو وقتك ضيق)</span><span data-en-only>First-Time Walkthrough Guide (Read Before Solving)</span></h3>
+      <p data-ar-only>هذا التمرين من موقع <bdi dir="ltr">UMass</bdi> (وجاءت نماذج منه بالاختبارات!). الفكرة كلها إنك تجمع 3 أوقات فقط: (1) مجموع أزمنة استعلامات <code>DNS</code> للوصول للـ IP، (2) زمن فتح اتصال <code>TCP</code> + طلب صفحة HTML الأساسية (<code>2 × RTT_HTTP</code>)، (3) زمن تحميل الـ <code>N</code> صور/كائنات: في <strong>Non-Persistent</strong> كل دفعة تاخذ <code>2 × RTT_HTTP</code> (اتصال + طلب)، أما في <strong>Persistent</strong> فكل دفعة تاخذ <code>1 × RTT_HTTP</code> فقط لأن الاتصال مفتوح أصلاً!</p>
+      <p data-en-only>This UMass problem is core exam scope. You only add 3 pieces: (1) sum of all <code>DNS</code> lookup RTTs, (2) <code>2 × RTT_HTTP</code> to open TCP + fetch base HTML, and (3) fetching the <code>N</code> embedded objects: <strong>Non-Persistent</strong> costs <code>2 × RTT_HTTP</code> per round (new TCP + GET), while <strong>Persistent</strong> costs only <code>1 × RTT_HTTP</code> per round (reuses the open TCP connection)!</p>
+    </div>
+    <!-- VIDEO-FTG-END -->
 
     <div class="video-stack">
       <div class="video-card">
@@ -872,7 +879,7 @@
       <span class="sheet-tag">Conditional GET · 304</span>
       <div class="pill-row">
         <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
-        <span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span>
+        <span class="sg-pill sg-pill--high"><span data-ar-only>🎯 أساسي بالاختبار — من نماذج UMass (جاءت بالميدتيرم!)</span><span data-en-only>🎯 Core Exam Scope — UMass Problem (On Midterm!)</span></span>
       </div>
     </div>
     <div class="umass-box" id="umass-ch02"></div>

@@ -564,6 +564,17 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (LS & DV)</span><span data-en-only>📌 Study Guide: High Priority (LS & DV)</span></span></div>
     </div>
+    <!-- VIDEO-FTG-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة تحت الفيديوهات: كيف تحل جدول <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">Bellman-Ford</bdi> بالورقة بدون لخبطة؟</span><span data-en-only>First-Time Guide Under the Videos: Solving Dijkstra &amp; Bellman-Ford Tables on Paper</span></h3>
+      <ul>
+        <li data-ar-only><strong>فيديو 1 (<bdi dir="ltr">Dijkstra</bdi>):</strong> ابدأ بوضع عقدة البداية في مجموعة <code>N'</code> واكتب تكلفة الجيران المباشرين فقط (والباقي <code>∞</code>). في كل سطر جديد: (1) اختر <strong>أصغر رقم</strong> من العقد اللي ما دخلت <code>N'</code> وضع دائرة عليه وأضفه لـ <code>N'</code>، (2) شيك على جيران العقدة الجديدة فقط: إذا <code>تكلفتها + الوصلة &lt; القديم</code> حدّثه، وإلا انسخ القديم كما هو!</li>
+        <li data-en-only><strong>Video 1 (Dijkstra):</strong> Start with source node in <code>N'</code> and write direct neighbor costs (others = <code>∞</code>). Each row: (1) circle the <strong>smallest unvisited cost</strong> and add that node to <code>N'</code>, (2) relax ONLY its neighbors: if <code>new_node_cost + edge &lt; old</code>, update it; otherwise copy the old value down!</li>
+        <li data-ar-only><strong>فيديو 2 (<bdi dir="ltr">Distance Vector / Bellman-Ford</bdi>):</strong> كل راوتر يبدأ بجدول فيه جيرانه المباشرين فقط. عند استلام جدول جار <code>v</code>، طبّق <code>min(تكلفتي الحالية، تكلفتي لـ v + مسافة v للوجهة)</code>. إذا تغيّر أي رقم، أرسل جدولك الجديد لجيرانك؛ تتوقف العملية لما يثبت كل جدول بدون تغيّر!</li>
+        <li data-en-only><strong>Video 2 (Bellman-Ford DV):</strong> Each router starts knowing only direct neighbor costs. Whenever neighbor <code>v</code> sends its vector, compute <code>min(my_current, cost_to_v + v_cost_to_dest)</code>. If anything improves, advertise your new vector to neighbors until every table stabilizes!</li>
+      </ul>
+    </div>
+    <!-- VIDEO-FTG-END -->
 
     <div class="video-stack">
       <!-- Video A: Dijkstra -->
@@ -725,6 +736,20 @@
   </section>
 
   <!-- SECTION 8: 3 MCQs -->
+  <!-- UMASS-LAB-START -->
+  <section id="sec-umass" class="sheet">
+    <div class="sheet-header">
+      <h2><span data-ar-only>تمرين UMass الأساسي: متجه المسافة <bdi dir="ltr">Bellman-Ford (disVector.php)</bdi></span><span data-en-only>Core UMass Exercise: Bellman-Ford Distance Vector (disVector.php)</span></h2>
+      <span class="sheet-tag">disVector.php · Count to Infinity</span>
+      <div class="pill-row">
+        <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
+        <span class="sg-pill sg-pill--high"><span data-ar-only>🎯 أساسي بالاختبار — من نماذج UMass (جاءت بالميدتيرم!)</span><span data-en-only>🎯 Core Exam Scope — UMass Problem (On Midterm!)</span></span>
+      </div>
+    </div>
+    <div class="umass-box" id="umass-ch05"></div>
+  </section>
+  <!-- UMASS-LAB-END -->
+
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
       <h2><span data-ar-only>8. اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>8. Quick Check (3 MCQs)</span></h2>
@@ -772,5 +797,6 @@
 <div id="floating-tip" hidden></div>
 <script src="../net-ui.js"></script>
 <script src="sim-ch05.js"></script>
+<script src="umass-exercises.js"></script>
 </body>
 </html>

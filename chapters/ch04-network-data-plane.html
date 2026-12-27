@@ -572,6 +572,23 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (CIDR)</span><span data-en-only>📌 Study Guide: High Priority (CIDR)</span></span></div>
     </div>
+    <!-- VIDEO-FTG-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة تحت الفيديو: كيف تقسّم أي شبكة بالجدول السريع في 60 ثانية؟</span><span data-en-only>First-Time Guide Under the Video: How the 60-Second Subnetting Table Works</span></h3>
+      <p data-ar-only>إذا أول مرة تشوف فيديو <strong>«subnetting is simple»</strong> أو ما عندك وقت تشاهده كامل، هذي زبدة الطريقة اللي يشرحها الفيديو بـ 4 خطوات سهلة جداً:</p>
+      <p data-en-only>If it's your first time watching <strong>"subnetting is simple"</strong> (or you're short on time), here is the exact 4-step method taught in the video:</p>
+      <ol>
+        <li data-ar-only><strong>احفظ سطر واحد فقط (مضاعفات 2):</strong> <code>128 | 64 | 32 | 16 | 8 | 4 | 2 | 1</code> — هذا السطر يمثّل حجم القفزة (<strong>Block Size</strong>) للبادئات من <code>/25</code> إلى <code>/32</code> بالترتيب!</li>
+        <li data-en-only><strong>Memorize one single row (powers of 2):</strong> <code>128 | 64 | 32 | 16 | 8 | 4 | 2 | 1</code> — these are the exact <strong>Block Sizes</strong> for prefixes <code>/25</code> through <code>/32</code> in order!</li>
+        <li data-ar-only><strong>كيف تختار البادئة لعدد أجهزة مطلوب؟</strong> لو طلب منك شبكة تكفي <code>50</code> جهاز، اختر أصغر رقم من السطر أكبر من <code>50 + 2</code> (= 52) ← الجواب <strong><code>64</code></strong> (اللي يقابل <strong><code>/26</code></strong>)!</li>
+        <li data-en-only><strong>How to pick the prefix for a required host count:</strong> Need <code>50</code> hosts? Pick the smallest block size ≥ <code>50 + 2</code> (= 52) → <strong><code>64</code></strong>, which is <strong><code>/26</code></strong>!</li>
+        <li data-ar-only><strong>كيف تطلع بداية ونهاية كل Subnet؟</strong> ابدأ من <code>.0</code> وزِد كل مرة مقدار الـ Block Size (<code>0, 64, 128, 192</code>). <strong>الـ Broadcast</strong> دائماً = بداية الشبكة اللي بعدها ناقص <code>1</code> (مثلاً <code>64 − 1 = 63</code>)!</li>
+        <li data-en-only><strong>How to find each subnet's start &amp; broadcast:</strong> Start at <code>.0</code> and jump by the Block Size (<code>0, 64, 128, 192</code>). Each subnet's <strong>Broadcast</strong> is simply the next subnet's start minus <code>1</code> (e.g. <code>64 − 1 = 63</code>)!</li>
+        <li data-ar-only><strong>أول وآخر جهاز صالح (<bdi dir="ltr">Usable Range</bdi>):</strong> الأول = عنوان الشبكة <code>+ 1</code> (<code>.1</code>)، والأخير = الـ Broadcast <code>− 1</code> (<code>.62</code>).</li>
+        <li data-en-only><strong>First &amp; Last Usable Host:</strong> First = Network <code>+ 1</code> (<code>.1</code>); Last = Broadcast <code>− 1</code> (<code>.62</code>).</li>
+      </ol>
+    </div>
+    <!-- VIDEO-FTG-END -->
 
     <div class="video-stack">
       <div class="video-card">
@@ -714,7 +731,7 @@
       <span class="sheet-tag">Book Only · MTU</span>
       <div class="pill-row">
         <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
-        <span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span>
+        <span class="sg-pill sg-pill--high"><span data-ar-only>🎯 أساسي بالاختبار — من نماذج UMass (جاءت بالميدتيرم!)</span><span data-en-only>🎯 Core Exam Scope — UMass Problem (On Midterm!)</span></span>
       </div>
     </div>
     <div class="umass-box" id="umass-ch04"></div>

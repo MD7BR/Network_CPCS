@@ -694,6 +694,19 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (CRC)</span><span data-en-only>📌 Study Guide: High Priority (CRC)</span></span></div>
     </div>
+    <!-- VIDEO-FTG-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة تحت فيديوهات <bdi dir="ltr">CRC</bdi> (المرسل + المستقبل في 30 ثانية)</span><span data-en-only>First-Time Guide Under the CRC Videos (Sender + Receiver in 30 Seconds)</span></h3>
+      <ol>
+        <li data-ar-only><strong>القاعدة الذهبية للـ <bdi dir="ltr">XOR</bdi>:</strong> المتشابهان = <code>0</code> (<code>0⊕0=0</code>، <code>1⊕1=0</code>)، والمختلفان = <code>1</code> (<code>1⊕0=1</code>، <code>0⊕1=1</code>) — <strong>لا يوجد استلاف ولا حمل أبداً!</strong></li>
+        <li data-en-only><strong>Golden XOR Rule:</strong> Same bits = <code>0</code>, different bits = <code>1</code> — <strong>never borrow or carry!</strong></li>
+        <li data-ar-only><strong>عند المرسل (Part 1):</strong> عد بتات المولّد <code>G</code> واطرح 1 ← هذا هو عدد الأصفار <code>r</code> اللي تضيفها يمين البيانات <code>D</code>! اقسم قسمة مطولة بـ XOR (لو أول بت <code>1</code> اقسم على <code>G</code>، لو <code>0</code> اقسم على أصفار). الباقي من <code>r</code> بت (<code>R</code>) تحطه مكان الأصفار وترسل <code>D + R</code>!</li>
+        <li data-en-only><strong>At Sender (Part 1):</strong> Count bits in generator <code>G</code> minus 1 = <code>r</code> zeros appended to <code>D</code>. Run XOR long division (leading <code>1</code> → XOR with <code>G</code>; leading <code>0</code> → XOR with 0s). Replace the <code>r</code> zeros with the <code>r</code>-bit remainder <code>R</code> and transmit <code>D + R</code>!</li>
+        <li data-ar-only><strong>عند المستقبل (Part 2):</strong> اقسم الإطار الواصل <code>D + R</code> على نفس <code>G</code> — إذا كان الباقي <strong>كلّه أصفار (<code>000</code>)</strong> فالإطار سليم، وإذا ظهر أي <code>1</code> فهناك خطأ ويُرفض الإطار!</li>
+        <li data-en-only><strong>At Receiver (Part 2):</strong> Divide received frame <code>D + R</code> by the same <code>G</code> — remainder <strong>all zeros</strong> = valid frame; any non-zero bit = error detected!</li>
+      </ol>
+    </div>
+    <!-- VIDEO-FTG-END -->
 
     <div class="video-stack">
       <div class="video-card">
@@ -853,7 +866,7 @@
       <span class="sheet-tag">CSMA/CD · L_min</span>
       <div class="pill-row">
         <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
-        <span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية</span><span data-en-only>📌 Study Guide: High Priority</span></span>
+        <span class="sg-pill sg-pill--high"><span data-ar-only>🎯 أساسي بالاختبار — من نماذج UMass (جاءت بالميدتيرم!)</span><span data-en-only>🎯 Core Exam Scope — UMass Problem (On Midterm!)</span></span>
       </div>
     </div>
     <div class="umass-box" id="umass-ch06"></div>
