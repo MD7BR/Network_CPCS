@@ -116,6 +116,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>1. طريقتان لبناء طبقة التحكم (<bdi dir="ltr">Control Plane</bdi>)</span><span data-en-only>1. Two Approaches to the Control Plane</span></h2>
       <span class="sheet-tag">CONTROL PLANE ARCHITECTURE</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 4–7)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 4–7)</span></span></div>
     </div>
     <div class="intuition-panel">
       <h3 data-ar-only>الفرق الأساسي ببساطة</h3>
@@ -178,6 +180,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>2. تمثيل الشبكة كرسم بياني وتصنيف الخوارزميات</span><span data-en-only>2. Graph Abstraction &amp; Routing Classification</span></h2>
       <span class="sheet-tag">GRAPH G = (N, E)</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 9–12)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 9–12)</span></span></div>
     </div>
     <div class="formula-sheet">
       <div class="formula-title" data-ar-only>تكلفة المسار (<bdi dir="ltr">Path Cost</bdi>) في الرسم البياني <bdi dir="ltr">G = (N, E)</bdi></div>
@@ -228,6 +232,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>3. خوارزمية <bdi dir="ltr">Dijkstra (LS)</bdi> ومعادلة <bdi dir="ltr">Bellman-Ford (DV)</bdi></span><span data-en-only>3. Dijkstra (LS) &amp; Bellman-Ford (DV)</span></h2>
       <span class="sheet-tag">CORE ALGORITHMS</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 14–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 14–15)</span></span></div>
     </div>
 
     <div class="split-grid">
@@ -280,6 +286,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>4. محاكي التوجيه التفاعلي (<bdi dir="ltr">Dijkstra LS</bdi> &amp; <bdi dir="ltr">Bellman-Ford DV</bdi>)</span><span data-en-only>4. Interactive LS &amp; DV Routing Lab</span></h2>
       <span class="sheet-tag">STAR DUAL-MODE SIMULATOR</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 14–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 14–15)</span></span></div>
     </div>
 
     <div class="kinetic-stage" id="route-stage">
@@ -334,6 +342,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>5. التوجيه داخل النظام المستقل (<bdi dir="ltr">Intra-AS</bdi>): <bdi dir="ltr">RIP</bdi> مقابل <bdi dir="ltr">OSPF</bdi></span><span data-en-only>5. Intra-AS Routing: RIP vs OSPF</span></h2>
       <span class="sheet-tag">INTERNET PROTOCOLS</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شريحة 16)</span><span data-en-only>📌 Study Guide: High Priority (Slide 16)</span></span></div>
     </div>
     <table class="data-table">
       <thead>
@@ -408,6 +418,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
       <span class="sheet-tag">SINGLE-SLIDE TRAPS · ZERO GAPS</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -502,6 +514,21 @@
       <p data-ar-only style="margin-block:8px 0;">لأن <bdi dir="ltr">Poisoned Reverse</bdi> يخلي العقدة تكذب بـ <code>∞</code> على <strong>الجار المباشر</strong> اللي تستخدمه كـ <bdi dir="ltr">next-hop</bdi> بس. لو عندنا حلقة <code>A → B → C → A</code>، العقدة <code>C</code> ترسل <code>∞</code> لـ <code>B</code> بس، لكنها ترسل مسافة طبيعية لـ <code>A</code>! فـ <code>A</code> تصدق <code>C</code> وتكمل الحلقة الثلاثية والعد لما لا نهاية.</p>
       <p data-en-only style="margin-block:8px 0;">Poisoned Reverse only advertises <code>∞</code> to the single direct neighbor used as next-hop. In a 3-node loop <code>A → B → C → A</code>, <code>C</code> poisons <code>B</code>, not <code>A</code> — so <code>A</code> trusts <code>C</code>'s stale route and the 3-node loop still counts to infinity.</p>
     </details>
+  
+    <!-- BOOK-ONLY-DIFF-START -->
+    <div class="book-only-card">
+      <div class="book-card-head">
+        <h3><span data-ar-only>إضافات الكتاب الحصرية: تعقيد <bdi dir="ltr">Dijkstra</bdi> و <bdi dir="ltr">BGP / Hot-Potato Routing</bdi></span><span data-en-only>Textbook-Exclusive Details: Dijkstra Complexity &amp; BGP Hot-Potato Routing</span></h3>
+        <div class="pill-row"><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span></div>
+      </div>
+      <ul>
+        <li data-ar-only><strong>تعقيد <bdi dir="ltr">Dijkstra</bdi>:</strong> بدون <bdi dir="ltr">Heap</bdi> يحتاج <bdi dir="ltr">n(n+1)/2</bdi> مقارنة أي <code>O(n²)</code>، ومع <bdi dir="ltr">Min-Heap</bdi> يصير <code>O(n log n)</code>.</li>
+        <li data-en-only><strong>Dijkstra Complexity:</strong> naive scan checks <code>n(n+1)/2</code> nodes → <code>O(n²)</code>; with a min-heap it runs in <code>O(n log n)</code>.</li>
+        <li data-ar-only><strong>التوجيه بالبطاطا الساخنة (<bdi dir="ltr">Hot-Potato Routing</bdi>):</strong> في <bdi dir="ltr">BGP</bdi>، لما يكون فيه أكثر من راوتر بوابة يوصل لشبكة خارجية، الراوتر يختار أقرب بوابة له داخل نفس الـ <bdi dir="ltr">AS</bdi> (أقل تكلفة داخلية) عشان يتخلص من الحزمة بأسرع وقت!</li>
+        <li data-en-only><strong>Hot-Potato Routing (BGP):</strong> when multiple gateway routers can reach an external prefix, a router chooses the egress gateway with the <strong>smallest intra-AS cost</strong> to get the packet out of its own AS ASAP.</li>
+      </ul>
+    </div>
+    <!-- BOOK-ONLY-DIFF-END -->
   </section>
 
   <!-- SECTION 7: REQUIRED VIDEO WALKTHROUGHS -->
@@ -509,6 +536,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>7. فيديوهات الشرح الموصى بها وملخصاتها المكتوبة</span><span data-en-only>7. Required Video Walkthroughs &amp; Written Summaries</span></h2>
       <span class="sheet-tag">DIJKSTRA (11:41) · DISTANCE VECTOR (15:23)</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (LS & DV)</span><span data-en-only>📌 Study Guide: High Priority (LS & DV)</span></span></div>
     </div>
 
     <div class="video-stack">

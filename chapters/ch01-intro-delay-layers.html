@@ -133,6 +133,8 @@
       <h2 data-ar-only>1. مصادر التأخير الأربعة ومثال القافلة</h2>
       <h2 data-en-only>1. Four Nodal Delay Sources &amp; Caravan Analogy</h2>
       <span class="sheet-tag">d_nodal · Caravan</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 44–48)</span><span data-en-only>📌 Study Guide: High Priority (Slides 44–48)</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -225,6 +227,8 @@
       <h2 data-ar-only>2. محاكي التأخير التفاعلي (End-to-End Delay Rail)</h2>
       <h2 data-en-only>2. Interactive Delay Rail Simulator</h2>
       <span class="sheet-tag">Sim 01 · Dual Mode</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 44–48)</span><span data-en-only>📌 Study Guide: High Priority (Slides 44–48)</span></span></div>
     </div>
 
     <div class="kinetic-stage" id="sim1-stage">
@@ -327,6 +331,8 @@
       <h2 data-ar-only>3. شدة الترافيك، فقدان الحزم، واختناق الإنتاجية</h2>
       <h2 data-en-only>3. Traffic Intensity, Packet Loss &amp; Bottleneck Throughput</h2>
       <span class="sheet-tag">La/R · min(R_s, R_c, R/N)</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 49–55)</span><span data-en-only>📌 Study Guide: High Priority (Slides 49–55)</span></span></div>
     </div>
 
     <div class="split-grid">
@@ -386,6 +392,8 @@
       <h2 data-ar-only>4. طبقات الإنترنت الخمس ومحاكاة التغليف (Encapsulation)</h2>
       <h2 data-en-only>4. 5-Layer Internet Stack &amp; Encapsulation Lab</h2>
       <span class="sheet-tag">Sim 02 · L5 → L1</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 63–68)</span><span data-en-only>📌 Study Guide: High Priority (Slides 63–68)</span></span></div>
     </div>
 
     <figure class="editorial-plate" style="padding:12px;">
@@ -517,6 +525,8 @@
       <h2 data-ar-only>5. أمن الشبكات (Network Security Threats)</h2>
       <h2 data-en-only>5. Network Security Threats</h2>
       <span class="sheet-tag">Malware · DoS · Sniffing · Spoofing</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 57–61)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 57–61)</span></span></div>
     </div>
 
     <div class="split-grid">
@@ -552,6 +562,8 @@
       <h2 data-ar-only>6. فخاخ الشريحة الواحدة وحواشي السلايدات</h2>
       <h2 data-en-only>6. Single-Slide Traps &amp; Complete Slide Footnotes</h2>
       <span class="sheet-tag">HIGH-YIELD · FULL SLIDE COVERAGE</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -686,9 +698,44 @@
         </ul>
       </div>
     </div>
+  
+    <!-- BOOK-ONLY-DIFF-START -->
+    <div class="book-only-card">
+      <div class="book-card-head">
+        <h3><span data-ar-only>إضافات الكتاب الحصرية: التأخير الكلي <bdi dir="ltr">End-to-End</bdi> و <bdi dir="ltr">Store-and-Forward</bdi></span><span data-en-only>Textbook-Exclusive Formulas: End-to-End Delay &amp; Store-and-Forward</span></h3>
+        <div class="pill-row"><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span></div>
+      </div>
+      <p data-ar-only>السلايدات تركز على تأخير عقدة وحدة، لكن كتاب <bdi dir="ltr">Kurose &amp; Ross</bdi> يعطيك قانون التأخير الكلي لما تمر الحزمة عبر <bdi dir="ltr">N</bdi> وصلات (<bdi dir="ltr">N−1</bdi> راوتر) بدون ازدحام، وكمان قانون إرسال <bdi dir="ltr">P</bdi> حزم متتالية بـ <bdi dir="ltr">Store-and-Forward</bdi>.</p>
+      <p data-en-only>While the slides focus on single-node delay, Kurose &amp; Ross explicitly formalizes total uncongested end-to-end delay across N links (N−1 routers) and pipelined store-and-forward transmission for P packets.</p>
+      <div class="formula-sheet">
+        <div class="formula-math">
+          <math display="block">
+            <msub><mi>d</mi><mtext>end-end</mtext></msub><mo>=</mo><mi>N</mi><mo>(</mo><msub><mi>d</mi><mtext>proc</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>trans</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>prop</mtext></msub><mo>)</mo>
+          </math>
+          <math display="block">
+            <msub><mi>T</mi><mtext>P packets, N links</mtext></msub><mo>=</mo><mo>(</mo><mi>N</mi><mo>+</mo><mi>P</mi><mo>−</mo><mn>1</mn><mo>)</mo><mfrac><mi>L</mi><mi>R</mi></mfrac>
+          </math>
+        </div>
+      </div>
+    </div>
+    <!-- BOOK-ONLY-DIFF-END -->
   </section>
 
   <!-- SECTION 7: PRACTICE MCQS -->
+  <!-- UMASS-LAB-START -->
+  <section id="sec-umass" class="sheet">
+    <div class="sheet-header">
+      <h2><span data-ar-only>تمرين UMass التفاعلي: التأخير والإنتاجية</span><span data-en-only>UMass Interactive Exercise: Delay &amp; Throughput</span></h2>
+      <span class="sheet-tag">P10 · P20</span>
+      <div class="pill-row">
+        <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
+        <span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية</span><span data-en-only>📌 Study Guide: High Priority</span></span>
+      </div>
+    </div>
+    <div class="umass-box" id="umass-ch01"></div>
+  </section>
+  <!-- UMASS-LAB-END -->
+
   <section id="sec-practice" class="sheet">
     <div class="sheet-header">
       <h2 data-ar-only>7. اختبر فهمك السريع (3 أسئلة)</h2>
@@ -743,5 +790,6 @@
 <div id="floating-tip" hidden></div>
 <script src="../net-ui.js"></script>
 <script src="sim-ch01.js"></script>
+<script src="umass-exercises.js"></script>
 </body>
 </html>

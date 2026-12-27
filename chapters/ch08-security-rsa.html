@@ -215,6 +215,8 @@
         <span data-en-only>Network Security Properties &amp; Alice / Bob / Trudy</span>
       </h2>
       <span class="sheet-tag">SLIDES 4–10</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--low"><span data-ar-only>📎 دليل المذاكرة: مختصر / منخفض (شرائح 4–7)</span><span data-en-only>📎 Study Guide: Low / Brief (Slides 4–7)</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -295,6 +297,8 @@
         <span data-en-only>Symmetric Key Cryptography (Substitution, DES &amp; AES)</span>
       </h2>
       <span class="sheet-tag">SLIDES 11–15</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 9–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 9–15)</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -372,6 +376,8 @@
         <span data-en-only>Public-Key Cryptography &amp; RSA Equations</span>
       </h2>
       <span class="sheet-tag">SLIDES 16–28</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 16–28)</span><span data-en-only>📌 Study Guide: High Priority (Slides 16–28)</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -452,6 +458,8 @@
         <span data-en-only>Hand-Solved RSA Key-Gen &amp; Encrypt/Decrypt Workbench</span>
       </h2>
       <span class="sheet-tag">DUAL-MODE SIMULATOR</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 21–26)</span><span data-en-only>📌 Study Guide: High Priority (Slides 21–26)</span></span></div>
     </div>
 
     <div class="kinetic-stage">
@@ -620,6 +628,8 @@
         <span data-en-only>Single-Slide Traps &amp; Complete Slide Footnotes</span>
       </h2>
       <span class="sheet-tag">SINGLE-SLIDE TRAPS · ZERO GAPS</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -693,6 +703,25 @@
       <p data-ar-only style="margin-block:8px 0;">في <strong><bdi dir="ltr">Known-Plaintext</bdi></strong> المهاجم عنده أزواج جاهزة من نص أصلي ونصه المشفر (مثلا يعرف إن الرسالة تبدأ بكلمة <code>alice</code> فيكشف مقابل حروفها). أما في <strong><bdi dir="ltr">Chosen-Plaintext</bdi></strong> المهاجم أقوى بكثير لأنه يقدر <strong>يختار أي نص أصلي يبيه</strong> ويخلي النظام يشفره له ويشوف النتيجة!</p>
       <p data-en-only style="margin-block:8px 0;">In a <strong>Known-Plaintext</strong> attack, Trudy passively possesses some plaintext-ciphertext pairs (e.g., knowing a message contains <code>alice</code>). In a <strong>Chosen-Plaintext</strong> attack, Trudy actively chooses any plaintext she wants and obtains its corresponding ciphertext — a strictly stronger attack model.</p>
     </details>
+  
+    <!-- BOOK-ONLY-DIFF-START -->
+    <div class="book-only-card">
+      <div class="book-card-head">
+        <h3><span data-ar-only>إضافات الكتاب الحصرية: دالة <bdi dir="ltr">Hash</bdi>، <bdi dir="ltr">MAC</bdi>، التوقيع الرقمي، و <bdi dir="ltr">Nonce</bdi></span><span data-en-only>Textbook-Exclusive Details: Cryptographic Hash, MAC, Digital Signatures &amp; Nonces</span></h3>
+        <div class="pill-row"><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span></div>
+      </div>
+      <p data-ar-only>دليل المذاكرة حدد Ch 08 بـ «السلايدات فقط» (8.1 + 8.2)، لكن الكتاب يكمّل آليات سلامة الرسائل والتحقق من الهوية في 8.3:</p>
+      <p data-en-only>The Study Guide scopes Ch 08 to slides only (8.1–8.2), but Kurose &amp; Ross 8.3–8.4 covers integrity and authentication primitives often asked as conceptual follow-ups:</p>
+      <ul>
+        <li data-ar-only><strong>دالة التجزئة (<bdi dir="ltr">Cryptographic Hash H(m)</bdi>):</strong> تحول أي رسالة لبصمة ثابتة الطول (<bdi dir="ltr">MD5</bdi>: 128-bit، <bdi dir="ltr">SHA-1</bdi>: 160-bit) ويستحيل حسابيا إيجاد رسالتين لهما نفس البصمة.</li>
+        <li data-en-only><strong>Cryptographic Hash H(m):</strong> maps any message to a fixed-size digest (MD5: 128-bit, SHA-1: 160-bit) that is computationally infeasible to invert or collide.</li>
+        <li data-ar-only><strong><bdi dir="ltr">MAC (Message Authentication Code)</bdi>:</strong> بصمة تدمج الرسالة مع مفتاح سري مشترك <code>H(m + s)</code> للتأكد من سلامة الرسالة وهوية المرسل.</li>
+        <li data-en-only><strong>MAC (Message Authentication Code):</strong> appends a shared secret key <code>s</code> before hashing <code>H(m + s)</code> to verify both integrity and sender authenticity.</li>
+        <li data-ar-only><strong><bdi dir="ltr">Nonce</bdi> (رقم يُستخدم مرة واحدة):</strong> رقم عشوائي يرسله <bdi dir="ltr">Bob</bdi> عشان يتأكد إن <bdi dir="ltr">Alice</bdi> متصلة الآن فعلا ويمنع هجوم الإعادة (<bdi dir="ltr">Playback / Replay Attack</bdi>).</li>
+        <li data-en-only><strong>Nonce (Number Used Once):</strong> a fresh random challenge sent by Bob to verify liveness and defeat Playback / Replay attacks.</li>
+      </ul>
+    </div>
+    <!-- BOOK-ONLY-DIFF-END -->
   </section>
 
   <!-- ==================== SECTION 6: PRACTICE MCQs ==================== -->

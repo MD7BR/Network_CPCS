@@ -124,6 +124,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>01 · <bdi dir="ltr">Data Plane</bdi> مقابل <bdi dir="ltr">Control Plane</bdi> ومطابقة أطول بادئة (<bdi dir="ltr">LPM</bdi>)</span><span data-en-only>01 · Data vs. Control Plane, Router Architecture &amp; LPM</span></h2>
       <span class="sheet-tag">FORWARDING · LONGEST PREFIX MATCH</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 4–23)</span><span data-en-only>📌 Study Guide: High Priority (Slides 4–23)</span></span></div>
     </div>
 
     <div class="split-grid">
@@ -220,6 +222,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>02 · هيدر <bdi dir="ltr">IPv4</bdi> وتقسيم الشبكات <bdi dir="ltr">CIDR</bdi></span><span data-en-only>02 · IPv4 Datagram Header &amp; CIDR Subnetting</span></h2>
       <span class="sheet-tag">20-BYTE HEADER · a.b.c.d/x</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 25–32، 40–44)</span><span data-en-only>📌 Study Guide: High Priority (Slides 25–32, 40–44)</span></span></div>
     </div>
 
     <div class="byte-ruler" aria-label="IPv4 32-bit header layout">
@@ -291,6 +295,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>03 · بروتوكول <bdi dir="ltr">DHCP (DORA)</bdi> وبروتوكول <bdi dir="ltr">IPv6</bdi> والأنفاق</span><span data-en-only>03 · DHCP (DORA) &amp; IPv6 Header / Tunneling</span></h2>
       <span class="sheet-tag">PLUG-AND-PLAY · 128-BIT IP</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 34–39، 46–53)</span><span data-en-only>📌 Study Guide: High Priority (Slides 34–39, 46–53)</span></span></div>
     </div>
 
     <p data-ar-only>بروتوكول <strong><bdi dir="ltr">DHCP</bdi></strong> يعطي جهازك عنوان <bdi dir="ltr">IP</bdi> تلقائيا أول ما يشبك بالشبكة (بالإضافة لعنوان الراوتر الافتراضي، قناع الشبكة، وعنوان <bdi dir="ltr">DNS</bdi>) عبر 4 رسائل مشهورة بكلمة <strong><bdi dir="ltr">DORA</bdi></strong>:</p>
@@ -368,6 +374,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>04 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>04 · Single-Slide Traps &amp; Slide Footnotes</span></h2>
       <span class="sheet-tag">HOL · FABRICS · FRAGMENTATION · OPENFLOW</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -448,6 +456,37 @@
         </ul>
       </div>
     </div>
+  
+    <!-- BOOK-ONLY-DIFF-START -->
+    <div class="book-only-card">
+      <div class="book-card-head">
+        <h3><span data-ar-only>إضافات الكتاب الحصرية: تجزئة <bdi dir="ltr">IPv4 Fragmentation</bdi>، بروتوكول <bdi dir="ltr">ICMP</bdi>، و <bdi dir="ltr">TCAM</bdi></span><span data-en-only>Textbook-Exclusive Details: IPv4 Fragmentation Math, ICMP &amp; TCAM</span></h3>
+        <div class="pill-row"><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span></div>
+      </div>
+      <p data-ar-only>السلايدات تذكر حقول التجزئة بالهيدر بس، لكن الكتاب يشرح طريقة حساب <bdi dir="ltr">Fragment Offset</bdi> (بوحدات 8 بايت) وبت <bdi dir="ltr">MF</bdi>، وكذلك بروتوكول <bdi dir="ltr">ICMP</bdi> المستخدم في <code>ping</code> و <code>traceroute</code>.</p>
+      <p data-en-only>While the slides only name the header fields, Kurose &amp; Ross details the exact IPv4 fragmentation arithmetic (8-byte offset units, MF flag) as well as ICMP error/probe messaging.</p>
+      <div class="formula-sheet">
+        <div class="formula-title" data-ar-only>قوانين تجزئة <bdi dir="ltr">IPv4</bdi> (هيدر 20 بايت)</div>
+        <div class="formula-title" data-en-only>IPv4 Fragmentation Formulas (20-Byte IP Header)</div>
+        <div class="formula-math">
+          <math display="block">
+            <msub><mtext>MaxData</mtext><mtext>frag</mtext></msub><mo>=</mo><mn>8</mn><mo>·</mo><mo>⌊</mo><mfrac><mrow><mtext>MTU</mtext><mo>−</mo><mn>20</mn></mrow><mn>8</mn></mfrac><mo>⌋</mo>
+          </math>
+          <math display="block">
+            <mtext>Offset</mtext><mo>=</mo><mfrac><mtext>First Data Byte Index</mtext><mn>8</mn></mfrac>
+          </math>
+        </div>
+      </div>
+      <ul>
+        <li data-ar-only><strong>قاعدة التجزئة:</strong> كل القطع تاخذ نفس <code>16-bit ID</code>، وبت <code>MF = 1</code> للكل ما عدا الأخيرة <code>MF = 0</code>. إعادة التجميع تصير فقط عند <strong>الجهاز المستقبل النهائي</strong> (مو الراوترات!).</li>
+        <li data-en-only><strong>Fragmentation Rules:</strong> all fragments share the same <code>16-bit ID</code>; <code>MF = 1</code> for all except the last (<code>MF = 0</code>). Reassembly happens ONLY at the <strong>final destination host</strong>.</li>
+        <li data-ar-only><strong><bdi dir="ltr">ICMP</bdi> (الكتاب 4.4.3):</strong> يعمل فوق <bdi dir="ltr">IP</bdi> لنقل رسائل التحكم: <code>Type 8/0</code> (Echo Request/Reply لـ <code>ping</code>)، <code>Type 11/0</code> (TTL Expired لـ <code>traceroute</code>)، و <code>Type 3</code> (Destination Unreachable).</li>
+        <li data-en-only><strong>ICMP (Book 4.4.3):</strong> carried inside IP datagrams for control/errors: <code>Type 8/0</code> (Echo Request/Reply for <code>ping</code>), <code>Type 11/0</code> (TTL Expired for <code>traceroute</code>), <code>Type 3</code> (Dest Unreachable).</li>
+        <li data-ar-only><strong><bdi dir="ltr">TCAM</bdi> (شريحة 23):</strong> ذاكرة عتادية (<bdi dir="ltr">Ternary Content Addressable Memory</bdi>) تنفذ مطابقة أطول بادئة (<bdi dir="ltr">LPM</bdi>) في دورة ساعة واحدة بغض النظر عن حجم الجدول.</li>
+        <li data-en-only><strong>TCAM (Slide 23):</strong> hardware Ternary Content Addressable Memory performs Longest Prefix Matching in a single clock cycle regardless of forwarding table size.</li>
+      </ul>
+    </div>
+    <!-- BOOK-ONLY-DIFF-END -->
   </section>
 
   <!-- ==================== SECTION 5: VIDEO WALKTHROUGH ==================== -->
@@ -455,6 +494,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>05 · فيديو الشرح الموصى به وورقة غش الـ <bdi dir="ltr">Subnetting</bdi></span><span data-en-only>05 · Required Video Walkthrough &amp; Subnetting Cheat Sheet</span></h2>
       <span class="sheet-tag">CIDR TABLE METHOD · 13:33</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (CIDR)</span><span data-en-only>📌 Study Guide: High Priority (CIDR)</span></span></div>
     </div>
 
     <div class="video-stack">
@@ -591,6 +632,20 @@
   </section>
 
   <!-- ==================== SECTION 6: MCQS ==================== -->
+  <!-- UMASS-LAB-START -->
+  <section id="sec-umass" class="sheet">
+    <div class="sheet-header">
+      <h2><span data-ar-only>تمرين UMass التفاعلي: تجزئة IPv4 Fragmentation</span><span data-en-only>UMass Interactive Exercise: IPv4 Fragmentation</span></h2>
+      <span class="sheet-tag">Book Only · MTU</span>
+      <div class="pill-row">
+        <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
+        <span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span>
+      </div>
+    </div>
+    <div class="umass-box" id="umass-ch04"></div>
+  </section>
+  <!-- UMASS-LAB-END -->
+
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
       <h2><span data-ar-only>06 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>06 · Quick Self-Check (3 MCQs)</span></h2>
@@ -635,5 +690,6 @@
 <div id="floating-tip" hidden></div>
 <script src="../net-ui.js"></script>
 <script src="sim-ch04.js"></script>
+<script src="umass-exercises.js"></script>
 </body>
 </html>

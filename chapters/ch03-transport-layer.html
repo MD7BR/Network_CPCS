@@ -115,6 +115,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>01 · طبقة النقل مقابل الشبكة و <bdi dir="ltr">Mux/Demux</bdi></span><span data-en-only>01 · Transport vs. Network &amp; Mux/Demux</span></h2>
       <span class="sheet-tag">L4 · PROCESS-TO-PROCESS</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 4–27)</span><span data-en-only>📌 Study Guide: High Priority (Slides 4–27)</span></span></div>
     </div>
 
     <div class="intuition-panel">
@@ -151,6 +153,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>02 · بروتوكول <bdi dir="ltr">UDP</bdi> وحساب <bdi dir="ltr">16-Bit Checksum</bdi></span><span data-en-only>02 · UDP Segment Header &amp; 16-Bit Checksum</span></h2>
       <span class="sheet-tag">8-BYTE HEADER · WRAPAROUND</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 29–40)</span><span data-en-only>📌 Study Guide: High Priority (Slides 29–40)</span></span></div>
     </div>
 
     <p data-ar-only><bdi dir="ltr">UDP</bdi> بروتوكول خفيف بدون اتصال (<bdi dir="ltr">Connectionless</bdi>) وبدون مصافحة؛ الهيدر حقه صغير جدا: <strong>8 بايت فقط</strong> (4 حقول، كل حقل 16 بت). مناسب للبث المباشر و <bdi dir="ltr">DNS</bdi> لأن ما فيه تأخير إعداد اتصال.</p>
@@ -223,6 +227,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>03 · تطور النقل الموثوق <bdi dir="ltr">rdt 1.0 → 3.0</bdi> والـ <bdi dir="ltr">Pipelining</bdi></span><span data-en-only>03 · Reliable Data Transfer (rdt 1.0 → 3.0) &amp; Pipelining</span></h2>
       <span class="sheet-tag">STOP-AND-WAIT · GBN · SR</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 42–70)</span><span data-en-only>📌 Study Guide: High Priority (Slides 42–70)</span></span></div>
     </div>
 
     <table class="data-table">
@@ -289,6 +295,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>04 · بروتوكول <bdi dir="ltr">TCP</bdi>: الهيدر، <bdi dir="ltr">Seq/ACK</bdi>، التحكم بالتدفق، والمصافحة</span><span data-en-only>04 · TCP: Segment Header, Seq/ACK, Flow Control &amp; Handshake</span></h2>
       <span class="sheet-tag">20-BYTE HEADER · CUMULATIVE ACK</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 72–77، 81–102)</span><span data-en-only>📌 Study Guide: High Priority (Slides 72–77, 81–102)</span></span></div>
     </div>
 
     <div class="byte-ruler" aria-label="TCP 32-bit header layout">
@@ -431,6 +439,8 @@
     <div class="sheet-header">
       <h2><span data-ar-only>05 · فخاخ الشريحة الواحدة وحواشي السلايدات</span><span data-en-only>05 · Single-Slide Traps &amp; Complete Slide Footnotes</span></h2>
       <span class="sheet-tag">CUMULATIVE ACK · CHECKSUM · HANDSHAKE</span>
+    
+      <div class="pill-row sg-auto"><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
 
     <div class="intuition-panel" style="border-inline-start-color: var(--l3-bright);">
@@ -554,9 +564,67 @@
         </ul>
       </div>
     </div>
+  
+    <!-- BOOK-ONLY-DIFF-START -->
+    <div class="book-only-card">
+      <div class="book-card-head">
+        <h3><span data-ar-only>حساب <bdi dir="ltr">TCP RTT &amp; TimeoutInterval</bdi> (شرائح 78–80) + <bdi dir="ltr">TCP Congestion Control</bdi> (الكتاب فقط)</span><span data-en-only>TCP RTT/Timeout EWMA (Slides 78–80) &amp; TCP Congestion Control (Book Only)</span></h3>
+        <div class="pill-row"><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span><span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span></div>
+      </div>
+      <p data-ar-only>الدليل استبعد حساب <bdi dir="ltr">RTT/Timeout</bdi> والتحكم بالازدحام (<bdi dir="ltr">Congestion Control</bdi>)، والسلايدات وقفت عند تعريف الازدحام بس، لكن عشان ما تنصدم بأي سؤال كتاب حطينا لك القوانين كاملة هنا:</p>
+      <p data-en-only>The Study Guide marks 3.5.3 (RTT/Timeout) and 3.6–3.7 (Congestion Control) as not included, and the slides stop before cwnd math — here are the exact textbook equations so you can never be blindsided:</p>
+      <div class="formula-sheet">
+        <div class="formula-title" data-ar-only>قوانين تقدير <bdi dir="ltr">RTT</bdi> ومهلة <bdi dir="ltr">TCP</bdi> (عادة <code>α = 0.125</code> و <code>β = 0.25</code>)</div>
+        <div class="formula-title" data-en-only>TCP RTT Estimation &amp; Timeout Interval (typical <code>α = 0.125</code>, <code>β = 0.25</code>)</div>
+        <div class="formula-math">
+          <math display="block">
+            <mtext>EstimatedRTT</mtext><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo>)</mo><mo>·</mo><mtext>EstimatedRTT</mtext><mo>+</mo><mi>α</mi><mo>·</mo><mtext>SampleRTT</mtext>
+          </math>
+          <math display="block">
+            <mtext>DevRTT</mtext><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>β</mi><mo>)</mo><mo>·</mo><mtext>DevRTT</mtext><mo>+</mo><mi>β</mi><mo>·</mo><mo>|</mo><mtext>SampleRTT</mtext><mo>−</mo><mtext>EstimatedRTT</mtext><mo>|</mo>
+          </math>
+          <math display="block">
+            <mtext>TimeoutInterval</mtext><mo>=</mo><mtext>EstimatedRTT</mtext><mo>+</mo><mn>4</mn><mo>·</mo><mtext>DevRTT</mtext>
+          </math>
+        </div>
+      </div>
+      <div class="formula-sheet">
+        <div class="formula-title" data-ar-only>التحكم بالازدحام <bdi dir="ltr">TCP Congestion Control (AIMD / Slow Start)</bdi> وإنتاجية <bdi dir="ltr">TCP</bdi> (من الكتاب فقط)</div>
+        <div class="formula-title" data-en-only>TCP Congestion Control (Slow Start, AIMD) &amp; Steady-State Throughput (Book Only)</div>
+        <div class="formula-math">
+          <math display="block">
+            <mtext>LastByteSent</mtext><mo>−</mo><mtext>LastByteAcked</mtext><mo>≤</mo><mo>min</mo><mo>(</mo><mtext>cwnd</mtext><mo>,</mo><mtext>rwnd</mtext><mo>)</mo>
+          </math>
+          <math display="block">
+            <mtext>Avg TCP Throughput</mtext><mo>≈</mo><mfrac><mrow><mn>1.22</mn><mo>·</mo><mtext>MSS</mtext></mrow><mrow><mtext>RTT</mtext><msqrt><mi>L</mi></msqrt></mrow></mfrac>
+          </math>
+        </div>
+      </div>
+      <ul>
+        <li data-ar-only><strong><bdi dir="ltr">Slow Start</bdi>:</strong> يبدأ <code>cwnd = 1 MSS</code> ويتضاعف أسيّا كل <bdi dir="ltr">RTT</bdi> لين يوصل <code>ssthresh</code>.</li>
+        <li data-en-only><strong>Slow Start:</strong> starts at <code>cwnd = 1 MSS</code> and doubles exponentially each RTT until reaching <code>ssthresh</code>.</li>
+        <li data-ar-only><strong><bdi dir="ltr">AIMD</bdi>:</strong> في <bdi dir="ltr">Congestion Avoidance</bdi> يزيد <code>+1 MSS</code> كل <bdi dir="ltr">RTT</bdi>. عند <bdi dir="ltr">3 Duplicate ACKs</bdi> (TCP Reno): <code>ssthresh = cwnd/2</code> و <code>cwnd = ssthresh</code>. عند <bdi dir="ltr">Timeout</bdi>: يرجع <code>cwnd = 1 MSS</code>.</li>
+        <li data-en-only><strong>AIMD:</strong> in Congestion Avoidance, <code>cwnd</code> grows linearly by <code>+1 MSS</code> per RTT. On 3 Duplicate ACKs (Reno): <code>ssthresh = cwnd/2</code>, <code>cwnd = ssthresh</code>. On Timeout: <code>cwnd</code> resets to <code>1 MSS</code>.</li>
+      </ul>
+    </div>
+    <!-- BOOK-ONLY-DIFF-END -->
   </section>
 
   <!-- ==================== SECTION 6: MCQS ==================== -->
+  <!-- UMASS-LAB-START -->
+  <section id="sec-umass" class="sheet">
+    <div class="sheet-header">
+      <h2><span data-ar-only>تمرين UMass التفاعلي: TCP RTT/Timeout و Seq/ACK</span><span data-en-only>UMass Interactive Exercise: TCP RTT/Timeout &amp; Seq/ACK</span></h2>
+      <span class="sheet-tag">P27 · P31</span>
+      <div class="pill-row">
+        <span class="umass-pill"><span data-ar-only>🧪 تمرين UMass أوفلاين</span><span data-en-only>🧪 Offline UMass Exercise</span></span>
+        <span class="sg-pill sg-pill--omitted"><span data-ar-only>⚠️ خارج الدليل — وارد بالاختبار (لا تسحب عليه!)</span><span data-en-only>⚠️ Outside Study Guide — Still Exam-Likely</span></span>
+      </div>
+    </div>
+    <div class="umass-box" id="umass-ch03"></div>
+  </section>
+  <!-- UMASS-LAB-END -->
+
   <section class="sheet" id="sec-practice">
     <div class="sheet-header">
       <h2><span data-ar-only>06 · اختبر فهمك (3 أسئلة سريعة)</span><span data-en-only>06 · Quick Self-Check (3 MCQs)</span></h2>
@@ -601,5 +669,6 @@
 <div id="floating-tip" hidden></div>
 <script src="../net-ui.js"></script>
 <script src="sim-ch03.js"></script>
+<script src="umass-exercises.js"></script>
 </body>
 </html>
