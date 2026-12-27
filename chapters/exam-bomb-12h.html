@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="theme-color" content="#0b1422" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPCS 371 · Pre-Exam Rapid Bomb — 7 High-Yield Traps &amp; Supernetting</title>
+<link rel="stylesheet" href="../net-guide.css" />
+<style>
+  .bomb-banner {
+    background: linear-gradient(135deg, rgba(196, 71, 71, 0.16), rgba(199, 131, 42, 0.14));
+    border: 1.5px solid rgba(226, 116, 116, 0.45);
+    border-radius: var(--r-sheet);
+    padding: 24px 26px;
+    margin-block-end: 22px;
+  }
+  .bomb-banner h1 { margin: 6px 0 8px; font-size: clamp(1.55rem, 2.5vw, 2.1rem); color: var(--chalk-primary); }
+  .bomb-banner p { margin: 0; color: var(--chalk-secondary); max-width: 72ch; }
+  html[data-theme="paper"] .bomb-banner h1 { color: var(--ink-primary); }
+  html[data-theme="paper"] .bomb-banner p { color: var(--ink-secondary); }
+  .bomb-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 2px 9px; border-radius: 6px; font-family: var(--font-mono);
+    font-size: 0.78rem; font-weight: 700; background: var(--l2-link); color: #fff;
+    margin-inline-end: 8px;
+  }
+  .bit-box {
+    font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate;
+    background: var(--navy-950); border: 1px solid var(--navy-line);
+    border-radius: var(--r-ctrl); padding: 12px 16px; margin-block: 10px;
+    overflow-x: auto; font-size: 0.9rem; line-height: 1.75;
+  }
+  html[data-theme="paper"] .bit-box { background: var(--paper-100); border-color: var(--paper-line); }
+  .b-same { color: var(--ok-bright); font-weight: 700; }
+  .b-diff { color: var(--l3-bright); font-weight: 700; text-decoration: underline; }
+  html[data-theme="paper"] .b-same { color: #047857; }
+  html[data-theme="paper"] .b-diff { color: #b45309; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-mark">N1</span>
+    <span data-ar-only><bdi dir="ltr">CPCS 371</bdi> · قنبلة ما قبل الاختبار</span>
+    <span data-en-only>CPCS 371 · Pre-Exam Rapid Bomb</span>
+  </div>
+  <nav class="topbar-links" aria-label="Course navigation">
+    <a class="nav-link" href="../index.html"><span data-ar-only>خريطة المقرر</span><span data-en-only>Course Map</span></a>
+    <a class="nav-link active" href="exam-bomb-12h.html"><span data-ar-only>💣 قنبلة الـ 12 ساعة</span><span data-en-only>💣 12h Exam Bomb</span></a>
+    <a class="nav-link" href="ch01-intro-delay-layers.html">01</a>
+    <a class="nav-link" href="ch02-application-layer.html">02</a>
+    <a class="nav-link" href="ch03-transport-layer.html">03</a>
+    <a class="nav-link" href="ch04-network-data-plane.html">04</a>
+    <a class="nav-link" href="ch05-network-control-plane.html">05</a>
+    <a class="nav-link" href="ch06-link-layer-crc.html">06</a>
+    <a class="nav-link" href="ch08-security-rsa.html">08</a>
+    <a class="nav-link" href="exam-simulator.html"><span data-ar-only>محاكي الاختبار</span><span data-en-only>Exam Sim</span></a>
+  </nav>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button class="lang-btn" data-set-lang="ar" aria-pressed="true">عربي</button>
+    <button class="lang-btn" data-set-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <section class="bomb-banner">
+    <div class="pill-row">
+      <span class="sg-pill sg-pill--omitted"><span data-ar-only>💣 مراجعة الـ 12 ساعة الأخيرة</span><span data-en-only>💣 Final 12-Hour High-Yield Briefing</span></span>
+      <span class="sg-pill sg-pill--high"><span data-ar-only>7 أفخاخ ومسائل مرشحة بقوة</span><span data-en-only>7 Must-Know Traps &amp; Calculations</span></span>
+    </div>
+    <h1 data-ar-only>قنبلة الـ 12 ساعة قبل الاختبار: السوبرنت <bdi dir="ltr">Supernetting</bdi> وأهم 7 أفخاخ</h1>
+    <h1 data-en-only>The 12-Hour Pre-Exam Bomb: Supernetting &amp; 7 High-Yield Traps</h1>
+    <p data-ar-only>ملخص مركز جداً لأخطر النقاط والمسائل التي تفرق بين الدرجة الكاملة وخسارة الدرجات في آخر لحظة: <strong>السوبرنت (<bdi dir="ltr">Supernetting</bdi>)</strong>، حساب مدى <bdi dir="ltr">/20</bdi> المقسوم، فخ <code>-2</code> في <bdi dir="ltr">CIDR</bdi>، فخ <code>Header Overhead</code>، منافذ <bdi dir="ltr">DHCP</bdi>، <bdi dir="ltr">DNS Iterated vs Recursive</bdi>، ومسألة <bdi dir="ltr">U_sender</bdi> العكسية.</p>
+    <p data-en-only>A laser-focused rapid briefing covering the exact 7 high-stakes exam traps: <strong>Supernetting (Route Aggregation)</strong>, split-octet <code>/20</code> IP range math, the CIDR <code>-2</code> trap, TCP+IP <code>Header Overhead</code>, DHCP broadcast ports, DNS Iterated vs Recursive burden, and reverse pipelining utilization.</p>
+  </section>
+
+  <!-- BOMB 1: SUPERNETTING -->
+  <section class="sheet" id="bomb-supernet">
+    <div class="sheet-header">
+      <h2><span class="bomb-num">01</span><span data-ar-only>السوبرنت (<bdi dir="ltr">Supernetting / Route Aggregation</bdi>) — خطوة بخطوة</span><span data-en-only>Supernetting (Route Aggregation) — Step-by-Step</span></h2>
+      <span class="sheet-tag">Ch 04 · Slides 41–43</span>
+    </div>
+    <div class="intuition-panel">
+      <h3 data-ar-only>وش يعني <bdi dir="ltr">Supernetting</bdi>؟ (عكس <bdi dir="ltr">Subnetting</bdi> تماماً!)</h3>
+      <h3 data-en-only>What is Supernetting? (Exact Opposite of Subnetting!)</h3>
+      <p data-ar-only><strong><bdi dir="ltr">Subnetting</bdi></strong> يقسّم شبكة كبيرة لشبكات صغيرة (يزيد البادئة مثل <code>/20 → /23</code>). أما <strong><bdi dir="ltr">Supernetting</bdi></strong> (يسمى بالسلايدات <strong><bdi dir="ltr">Route Aggregation</bdi></strong>) فهو العكس: <strong>دمج</strong> عدة شبكات متجاورة تروح لنفس المخرج في سطر واحد ببادئة <strong>أقصر</strong> (مثل دمج 4 شبكات في <code>/21</code> أو 8 شبكات <code>/23</code> في <code>/20</code>) لتصغير جدول التوجيه!</p>
+      <p data-en-only><strong>Subnetting</strong> splits one big block into smaller subnets (longer prefix). <strong>Supernetting</strong> (called <strong>Route Aggregation</strong> on Ch 04 Slides 41–43) merges multiple contiguous networks sharing the same output interface into <strong>one shorter prefix</strong> to shrink forwarding tables!</p>
+    </div>
+
+    <div class="sub-card">
+      <h3 data-ar-only>المثال التطبيقي الكامل (4 شبكات في الـ Octet الثالث: <code>10, 11, 12, 13</code>)</h3>
+      <h3 data-en-only>Worked Walkthrough (4 Networks Differing in 3rd Octet: <code>10, 11, 12, 13</code>)</h3>
+      <p data-ar-only>نفترض عندك 4 عناوين متطابقة في أول خانتين (<code>8 + 8 = 16 bit</code>) ومختلفة بالخانة الثالثة (<code>10, 11, 12, 13</code>):</p>
+      <p data-en-only>Suppose 4 networks share the same first two octets (<code>8 + 8 = 16 bits</code>) and have 3rd octets <code>10, 11, 12, 13</code>:</p>
+      <div class="bit-box">
+        <div>10 = <span class="b-same">00001</span><span class="b-diff">010</span></div>
+        <div>11 = <span class="b-same">00001</span><span class="b-diff">011</span></div>
+        <div>12 = <span class="b-same">00001</span><span class="b-diff">100</span></div>
+        <div>13 = <span class="b-same">00001</span><span class="b-diff">101</span></div>
+        <div style="margin-top:6px;color:var(--accent-bright);">Common Prefix = 8 + 8 + 5 matching bits = <strong>/21</strong> (lowest 3 bits differ!)</div>
+      </div>
+      <ul>
+        <li data-ar-only><strong>الخطوة 1:</strong> حوّل الأرقام المختلفة في الـ Octet الثالث إلى 8 بت ثنائي (استخدم Casio <code>MODE 4 → BIN</code>!).</li>
+        <li data-en-only><strong>Step 1:</strong> Convert the differing 3rd-octet values to 8-bit binary (use Casio <code>MODE 4 → BIN</code>!).</li>
+        <li data-ar-only><strong>الخطوة 2:</strong> عد البتات المتطابقة من اليسار: <code>8 + 8 + 5 = /21</code>.</li>
+        <li data-en-only><strong>Step 2:</strong> Count identical leftmost bits: <code>8 + 8 + 5 = /21</code>.</li>
+        <li data-ar-only><strong>الخطوة 3 (عنوان السوبرنت):</strong> تبدأ دائماً من <strong>أول عنوان شبكة</strong> (مثل <code>x.y.10.0/21</code> لتغطية البداية من 10 بدون ما يفوتك شي، وفي التمثيل الصارم لتصفير بتات الهوست تصبح <code>00001000 = 8</code> أي <code>x.y.8.0/21</code>).</li>
+        <li data-en-only><strong>Step 3 (Supernet Address):</strong> Anchor at the <strong>first network address</strong> (starting at 10 covers from the first subnet without missing it; in strict zero-host-bit CIDR alignment, zeroing the last 3 bits gives <code>00001000 = 8 → x.y.8.0/21</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BOMB 2: SPLIT-OCTET /20 RANGE + ORG SWITCHING ISP -->
+  <section class="sheet" id="bomb-range">
+    <div class="sheet-header">
+      <h2><span class="bomb-num">02</span><span data-ar-only>حساب مدى الـ <bdi dir="ltr">IP Range</bdi> لبادئة <code>/20</code> (الـ Octet المقسوم) + انتقال مؤسسة لـ <bdi dir="ltr">ISP</bdi> آخر</span><span data-en-only>Split-Octet <code>/20</code> IP Range Math + Org Switching ISPs</span></h2>
+      <span class="sheet-tag">LPM · /20 vs /24</span>
+    </div>
+    <p data-ar-only><strong>فخ قاتل:</strong> الطلاب متعودين على <code>/24</code> (يتغير بس آخر خانة من <code>0 → 255</code>)، لكن لو جاك <strong><code>/20</code></strong> (مثل <code>150.10.64.0/20</code>) فالخانة الثالثة <strong>تنقسم نصّين</strong>!</p>
+    <p data-en-only><strong>Huge Trap:</strong> Everyone is used to <code>/24</code> (only the 4th octet flips <code>0 → 255</code>). For <strong><code>/20</code></strong> (e.g., <code>150.10.64.0/20</code>), the 3rd octet is <strong>split in half</strong>!</p>
+    <div class="bit-box">
+      <div>/20 = 8 bits (Octet 1 fixed) + 8 bits (Octet 2 fixed) + <span class="b-same">4 bits fixed</span> + <span class="b-diff">4 bits variable</span> (Octet 3) + <span class="b-diff">8 bits variable</span> (Octet 4)</div>
+      <div style="margin-top:6px;">Start: 64 = <span class="b-same">0100</span><span class="b-diff">0000</span> . 00000000  →  <strong>150.10.64.0</strong></div>
+      <div>End:   79 = <span class="b-same">0100</span><span class="b-diff">1111</span> . 11111111  →  <strong>150.10.79.255</strong>  (64 + 15 = 79!)</div>
+    </div>
+    <ul>
+      <li data-ar-only><strong>كيف تعرف لأي <bdi dir="ltr">ISP</bdi> تروح الحزمة بعد انتقال مؤسسة؟</strong> احسب الـ Range لكلا الإعلانين (مثلاً <code>/20</code> و <code>/24</code>). إذا كان الـ IP المستهدف يقع داخل <strong>المديين معاً</strong>، يفوز دائماً <strong>أطول بادئة (<bdi dir="ltr">LPM</bdi>)</strong> أي <code>/24</code> أو <code>/23</code>!</li>
+      <li data-en-only><strong>When an Org switches ISPs:</strong> Compute the exact IP range of both prefixes (e.g. <code>/20</code> and <code>/24</code>). If the target IP falls in <strong>both</strong> ranges, <strong>Longest Prefix Matching (LPM)</strong> always picks the longer prefix (<code>/24 > /20</code>)!</li>
+    </ul>
+
+    <!-- INTERACTIVE SUPERNET & /20 RANGE DRILL -->
+    <div class="umass-box" id="bomb-drill"></div>
+  </section>
+
+  <!-- BOMBS 3, 4, 5, 6, 7 -->
+  <section class="sheet" id="bomb-traps">
+    <div class="sheet-header">
+      <h2><span class="bomb-num">03–07</span><span data-ar-only>باقي الـ 5 أفخاخ الذهبية (اقرأ السؤال مرتين قبل لا تجاوب!)</span><span data-en-only>The Remaining 5 High-Yield Exam Traps</span></h2>
+      <span class="sheet-tag">CIDR · TCP+IP · DHCP · DNS · U_sender</span>
+    </div>
+
+    <div class="split-grid">
+      <div class="sub-card">
+        <h3><span class="bomb-num">03</span><span data-ar-only>فخ <code>-2</code> في عدد عناوين <bdi dir="ltr">CIDR</bdi> وتقسيم 4 شبكات</span><span data-en-only>CIDR Total Addresses vs. Usable Hosts (<code>-2</code> Trap)</span></h3>
+        <ul>
+          <li data-ar-only>لو سألك: <strong>كم عدد العناوين (<bdi dir="ltr">Addresses</bdi>)</strong> في <code>/20</code>؟ الجواب <code>2^(32−20) = 2^12 = 4096</code> <strong>بدون طرح 2!</strong></li>
+          <li data-en-only>If asked for <strong>total addresses</strong> in <code>/20</code>: <code>2^12 = 4096</code> — <strong>do NOT subtract 2!</strong></li>
+          <li data-ar-only>تطرح <code>-2</code> (عنوان الشبكة + الـ Broadcast) <strong>فقط</strong> إذا قال صراحة <strong><bdi dir="ltr">Usable / Hosts</bdi></strong> (`4094`).</li>
+          <li data-en-only>Subtract <code>-2</code> (network + broadcast) <strong>ONLY</strong> if the prompt asks for <strong>usable host addresses</strong> (`4094`).</li>
+          <li data-ar-only><strong>تقسيم <code>/24</code> إلى 4 شبكات:</strong> <code>4 = 2^2</code> ← نزيد 2 بت → <code>/26</code> ← حجم كل شبكة <code>2^6 = 64</code>: <code>.0–.63</code>، <code>.64–.127</code>، <code>.128–.191</code>، <code>.192–.255</code>.</li>
+          <li data-en-only><strong>Split <code>/24</code> into 4 subnets:</strong> <code>4 = 2^2 → /26</code>, step size <code>64</code>: <code>.0–.63</code>, <code>.64–.127</code>, <code>.128–.191</code>, <code>.192–.255</code>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span class="bomb-num">04</span><span data-ar-only>فخ <code>Header Overhead</code> (<code>TCP + IPv4</code> بدون <bdi dir="ltr">Options</bdi>)</span><span data-en-only>Header Overhead Trap (TCP + IPv4 with No Options)</span></h3>
+        <ul>
+          <li data-ar-only>قطعة <code>TCP</code> بياناتها <code>400 bytes</code> تُرسل داخل <code>IPv4 datagram</code> <strong>بدون Options</strong>:</li>
+          <li data-en-only>A <code>TCP</code> segment with <code>400 bytes</code> payload inside an <code>IPv4</code> datagram with <strong>no options</strong>:</li>
+          <li data-ar-only><strong>هيدر TCP = 20 بايت</strong> + <strong>هيدر IPv4 = 20 بايت</strong> ← <strong><code>Header Overhead = 40 bytes</code></strong>!</li>
+          <li data-en-only><strong>TCP header = 20B</strong> + <strong>IPv4 header = 20B</strong> → <strong><code>Header Overhead = 40 bytes</code></strong>!</li>
+          <li data-ar-only>الطول الكلي (<code>Total Length</code>) = <code>400 + 40 = 440 bytes</code>.</li>
+          <li data-en-only><code>Total Length</code> = <code>400 + 40 = 440 bytes</code>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span class="bomb-num">05</span><span data-ar-only>منافذ وعناوين البث الأولي في <bdi dir="ltr">DHCP</bdi></span><span data-en-only>DHCP Initial Broadcast IPs &amp; Ports</span></h3>
+        <ul>
+          <li data-ar-only>الجهاز الجديد يبدأ بـ <strong><code>Src IP = 0.0.0.0</code></strong> ومنفذ مصدر <strong><code>Port 68</code></strong> (مو 67!).</li>
+          <li data-en-only>Arriving client starts with <strong><code>Src IP = 0.0.0.0</code></strong>, <strong><code>Src Port = 68</code></strong> (NOT 67!).</li>
+          <li data-ar-only>يرسل <bdi dir="ltr">DHCP Discover</bdi> كـ Broadcast إلى <strong><code>255.255.255.255</code></strong> ومنفذ وجهة <strong><code>Port 67</code></strong>.</li>
+          <li data-en-only>Broadcasts DHCP Discover to <strong><code>255.255.255.255</code></strong>, <strong><code>Dst Port = 67</code></strong>.</li>
+          <li data-ar-only>السيرفر يرد من <strong><code>Port 67</code></strong> إلى <strong><code>Port 68</code></strong>.</li>
+          <li data-en-only>Server replies from <strong><code>Port 67</code></strong> back to <strong><code>Port 68</code></strong>.</li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3><span class="bomb-num">06</span><span data-ar-only>الضغط في <bdi dir="ltr">DNS</bdi>: <bdi dir="ltr">Iterated</bdi> مقابل <bdi dir="ltr">Recursive</bdi></span><span data-en-only>DNS Query Load: Iterated vs. Recursive</span></h3>
+        <ul>
+          <li data-ar-only><strong><bdi dir="ltr">Iterated</bdi>:</strong> الضغط على <strong><bdi dir="ltr">Local DNS</bdi></strong> (هو اللي يروح للـ Root، ثم TLD، ثم Authoritative واحد واحد).</li>
+          <li data-en-only><strong>Iterated:</strong> burden is on the <strong>Local DNS server</strong> (contacts Root, then TLD, then Authoritative itself).</li>
+          <li data-ar-only><strong><bdi dir="ltr">Recursive</bdi>:</strong> الضغط على <strong>السيرفرات العليا المُستعلَم منها</strong> (Root يكلم TLD، و TLD يكلم Authoritative).</li>
+          <li data-en-only><strong>Recursive:</strong> burden is pushed onto the <strong>contacted upper name servers</strong> (Root → TLD → Authoritative).</li>
+          <li data-ar-only>تجهز إما <strong>لرسم</strong> المخطط أو <strong>كتابة الخطوات المرقمة</strong>!</li>
+          <li data-en-only>Be ready to either <strong>draw</strong> the diagram or <strong>write out the numbered steps</strong>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="formula-sheet">
+      <div class="formula-title"><span class="bomb-num">07</span><span data-ar-only>مسألة <bdi dir="ltr">U_sender</bdi> العكسية (يعطيك الكفاءة المستهدفة مثل <code>50%</code> ويطلب حجم النافذة <code>N</code>!)</span><span data-en-only>Reverse Pipelining Utilization (Given Target <code>U = 50%</code>, Find Window Size <code>N</code>!)</span></div>
+      <div class="formula-math">
+        <math display="block">
+          <msub><mi>U</mi><mtext>sender</mtext></msub><mo>=</mo><mfrac><mrow><mi>N</mi><mo>·</mo><msub><mi>d</mi><mtext>trans</mtext></msub></mrow><mrow><mtext>RTT</mtext><mo>+</mo><msub><mi>d</mi><mtext>trans</mtext></msub></mrow></mfrac>
+          <mspace width="1.4em"/><mo>⟹</mo><mspace width="1.4em"/>
+          <mi>N</mi><mo>=</mo><mo>⌈</mo><mfrac><mrow><mi>U</mi><mo>·</mo><mo>(</mo><mtext>RTT</mtext><mo>+</mo><msub><mi>d</mi><mtext>trans</mtext></msub><mo>)</mo></mrow><msub><mi>d</mi><mtext>trans</mtext></msub></mfrac><mo>⌉</mo>
+        </math>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../net-ui.js"></script>
+<script>
+(function () {
+  const el = document.getElementById('bomb-drill');
+  if (!el) return;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  function render() {
+    // Part A: /20 split-octet range; Part B: 4-subnet supernet prefix
+    const baseOct3 = pick([16, 32, 48, 64, 80, 96]); // multiples of 16 -> lower 4 bits are 0000
+    const endOct3 = baseOct3 + 15;
+    const oct1 = pick([150, 172, 200]);
+    const oct2 = pick([10, 23, 40]);
+
+    const sBase = pick([8, 16, 24, 32]); // multiples of 8 -> 4 contiguous networks share 5 bits (/21)
+    const nums = [sBase, sBase + 1, sBase + 2, sBase + 3];
+    // For 4 aligned networks [sBase..sBase+3], common prefix in 3rd octet is 6 bits -> /22!
+    // If we pick unaligned like [10,11,12,13], 10=00001010..13=00001101 -> 5 bits -> /21!
+    const unaligned = Math.random() < 0.5;
+    const set4 = unaligned ? [10, 11, 12, 13] : nums;
+    const expectedPfx = unaligned ? 21 : 22;
+
+    el.innerHTML = `
+      <div class="stage-top">
+        <div>
+          <div class="stage-title"><span data-ar-only>تدريب سريع: مدى <code>/20</code> + بادئة السوبرنت</span><span data-en-only>Rapid Drill: <code>/20</code> Range &amp; Supernet Prefix</span></div>
+          <div class="stage-subtitle"><span data-ar-only>جرّبها بيدك مع آلتك Casio <code>MODE 4 → BIN</code></span><span data-en-only>Practice by hand with Casio <code>MODE 4 → BIN</code></span></div>
+        </div>
+        <button type="button" class="ctrl-btn" id="bd-rand"><span data-ar-only>🎲 مسألة جديدة</span><span data-en-only>🎲 New Problem</span></button>
+      </div>
+      <div class="ep-scenario">
+        <div data-ar-only><strong>أ)</strong> أوجد آخر عنوان في مدى الشبكة <code>${oct1}.${oct2}.${baseOct3}.0/20</code> (أي <code>${oct1}.${oct2}.?.255</code>).</div>
+        <div data-en-only><strong>A)</strong> Find the last IP in <code>${oct1}.${oct2}.${baseOct3}.0/20</code> (i.e. <code>${oct1}.${oct2}.?.255</code>).</div>
+        <div style="margin-top:6px;" data-ar-only><strong>ب)</strong> عندك 4 شبكات متطابقة في أول خانتين ومختلفة في الخانة الثالثة: <code>${set4.join(', ')}</code>. ما هي بادئة السوبرنت الجديدة (<code>/x</code> — اكتب الرقم فقط)؟</div>
+        <div style="margin-top:6px;" data-en-only><strong>B)</strong> Four networks share the first two octets and have 3rd octets <code>${set4.join(', ')}</code>. What is the new supernet prefix length <code>x</code> (integer only)?</div>
+      </div>
+      <div class="umass-q-list">
+        <div class="umass-q-row">
+          <div class="umass-q-label"><span data-ar-only>1) قيمة الخانة الثالثة لنهاية مدى <code>/20</code>:</span><span data-en-only>1) 3rd octet of the last address in the <code>/20</code> range:</span></div>
+          <div class="umass-q-ctrl"><input class="stage-input" type="text" id="bd-q1" placeholder="integer" /><span class="umass-fb" id="bd-f1"></span></div>
+        </div>
+        <div class="umass-q-row">
+          <div class="umass-q-label"><span data-ar-only>2) بادئة السوبرنت الجديدة (رقم البتات المشتركة <code>/x</code>):</span><span data-en-only>2) Supernet prefix length <code>/x</code> (number only):</span></div>
+          <div class="umass-q-ctrl"><input class="stage-input" type="text" id="bd-q2" placeholder="20..24" /><span class="umass-fb" id="bd-f2"></span></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn primary" id="bd-chk"><span data-ar-only>تحقق</span><span data-en-only>Check</span></button>
+          <button type="button" class="ctrl-btn" id="bd-sol"><span data-ar-only>إظهار الحل</span><span data-en-only>Show Solution</span></button>
+        </div>
+      </div>
+      <div class="umass-sol" id="bd-solbox" hidden></div>
+    `;
+
+    el.querySelector('#bd-rand').onclick = render;
+    el.querySelector('#bd-chk').onclick = () => {
+      const ok1 = el.querySelector('#bd-q1').value.trim() === String(endOct3);
+      const ok2 = el.querySelector('#bd-q2').value.trim().replace('/', '') === String(expectedPfx);
+      const f1 = el.querySelector('#bd-f1');
+      const f2 = el.querySelector('#bd-f2');
+      f1.className = 'umass-fb ' + (ok1 ? 'is-ok' : 'is-err');
+      f1.textContent = ok1 ? '✓' : '✕';
+      f2.className = 'umass-fb ' + (ok2 ? 'is-ok' : 'is-err');
+      f2.textContent = ok2 ? '✓' : '✕';
+    };
+    el.querySelector('#bd-sol').onclick = () => {
+      const sb = el.querySelector('#bd-solbox');
+      sb.innerHTML = `
+        <div><strong>A) /20 Range:</strong> Lower 4 bits of 3rd octet flip 0000→1111 (+15): ${baseOct3} + 15 = <strong>${endOct3}</strong> → Range: <strong>${oct1}.${oct2}.${baseOct3}.0 – ${oct1}.${oct2}.${endOct3}.255</strong></div>
+        <div><strong>B) Supernet Prefix:</strong> ${set4.map(n => n + '=' + n.toString(2).padStart(8, '0')).join(' · ')} → 16 + ${expectedPfx - 16} matching bits = <strong>/${expectedPfx}</strong></div>
+      `;
+      sb.hidden = !sb.hidden;
+    };
+  }
+  render();
+})();
+</script>
+</body>
+</html>
