@@ -263,116 +263,231 @@
     });
   }
 
-  /* ==================== 5. AL-HAMISH (MARGIN NOTE) — CASIO fx-991ES PLUS ==================== */
-  const CASIO_TIPS = {
+  /* ==================== 5. AL-HAMISH (SECTION-ANCHORED MARGINALIA) — CASIO fx-991ES PLUS ==================== */
+  const k = txt => `<span class="casio-kbd">${txt}</span>`;
+  const SECTION_CASIO = {
     ch01: [
       {
-        ar: '<strong>تحويل الوحدات:</strong> بعد <span class="casio-kbd">=</span> اضغط <span class="casio-kbd">ENG</span> لتحويل الناتج فوراً إلى <code>ms</code> (10⁻³) أو <code>µs</code> (10⁻⁶) أو <code>Mbps</code> (10⁶).',
-        en: '<strong>Unit Snapping:</strong> Press <span class="casio-kbd">ENG</span> after <span class="casio-kbd">=</span> to snap answers directly to <code>ms</code> (10⁻³), <code>µs</code> (10⁻⁶), or <code>Mbps</code> (10⁶).'
+        target: 'sec-delay-sim',
+        titleAr: 'هامش الآلة: تحويل الوحدات وحفظ القيم',
+        titleEn: 'Casio fx-991ES: Units & Memory',
+        stepsAr: [
+          `حوّل حجم الحزمة إلى بت أولاً: إذا بالبايت اضرب في <code>8</code>.`,
+          `احسب <code>L ÷ R</code> ثم اضغط ${k('=')} ثم اضغط ${k('ENG')} — بتشوف الأس يتحول فوراً إلى <code>×10⁻³</code> (يعني <code>ms</code>) أو <code>×10⁻⁶</code> (يعني <code>µs</code>)!`,
+          `احفظ الناتج في الذاكرة A: اضغط ${k('SHIFT')} ← ${k('RCL')} ← ${k('(-)')} (الحرف A).`,
+          `احسب <code>d ÷ s</code> واحفظه في B عبر ${k('SHIFT')} ← ${k('RCL')} ← ${k('°\'\"')} (الحرف B). الحين اجمع <code>A + B</code> بكل فقرة بدون ما تعيد الكتابة!`
+        ],
+        stepsEn: [
+          `Convert packet size to bits first: if given in bytes, multiply by <code>8</code>.`,
+          `Compute <code>L ÷ R</code>, press ${k('=')}, then tap ${k('ENG')} — snaps the exponent straight to <code>×10⁻³</code> (<code>ms</code>) or <code>×10⁻⁶</code> (<code>µs</code>).`,
+          `Store into memory A: press ${k('SHIFT')} → ${k('RCL')} → ${k('(-)')} (letter A).`,
+          `Compute <code>d ÷ s</code> and store into B: ${k('SHIFT')} → ${k('RCL')} → ${k('°\'\"')} (letter B). Reuse <code>A + B</code> across every sub-part!`
+        ],
+        exAr: 'مثال: <code>12000 ÷ (10×10⁶)</code> ← اضغط <code>ENG</code> ← يطلع <code>1.2×10⁻³</code> = <strong>1.2 ms</strong>.',
+        exEn: 'Example: <code>12000 ÷ (10×10⁶)</code> → press <code>ENG</code> → reads <code>1.2×10⁻³</code> = <strong>1.2 ms</strong>.'
       },
       {
-        ar: '<strong>حفظ القيم الوسيطة:</strong> خزّن <code>L/R</code> في المتغير A عبر <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">RCL</span> <span class="casio-kbd">A</span> عشان ما تعيد الحساب بكل فقرة.',
-        en: '<strong>Store Intermediates:</strong> Save <code>L/R</code> into A via <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">RCL</span> <span class="casio-kbd">A</span> so you never retype it.'
-      },
-      {
-        ar: '<strong>احتمالات <bdi dir="ltr">PS vs CS</bdi>:</strong> استخدم زر المجموع <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">Σ</span> مع <span class="casio-kbd">nCr</span> لحساب مجموع التوزيع الثنائي في 10 ثواني!',
-        en: '<strong>PS vs CS Binomial:</strong> Use <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">Σ</span> + <span class="casio-kbd">nCr</span> to compute the entire tail sum in 10 seconds.'
+        target: 'sec-umass',
+        titleAr: 'هامش الآلة: مجموع احتمالات PS vs CS',
+        titleEn: 'Casio fx-991ES: Binomial Sum (Σ)',
+        stepsAr: [
+          `لحساب احتمال أكثر من <code>N_cs</code> مستخدم نشط دفعة واحدة، اضغط ${k('SHIFT')} ثم زر ${k('log')} (علامة المجموع <code>Σ</code>).`,
+          `داخل القوس اكتب: <code>N</code> ← ${k('SHIFT')} ← ${k('÷')} (يعطيك <code>C</code>) ← ${k('ALPHA')} ← ${k(')')} (يعطيك <code>X</code>).`,
+          `كمّل الضرب: <code>× p^X × (1−p)^(N−X)</code>.`,
+          `حط الحد السفلي <code>X = N_cs + 1</code> والعلوي <code>N</code> واضغط ${k('=')} — تطلع النتيجة بـ 10 ثواني!`
+        ],
+        stepsEn: [
+          `To compute <code>P(more than N_cs active)</code> in one shot, press ${k('SHIFT')} + ${k('log')} (the <code>Σ</code> key).`,
+          `Inside the sum, enter <code>N</code> → ${k('SHIFT')} + ${k('÷')} (<code>C</code>) → ${k('ALPHA')} + ${k(')')} (<code>X</code>).`,
+          `Multiply by <code>p^X × (1−p)^(N−X)</code>.`,
+          `Set lower limit <code>X = N_cs + 1</code> and upper limit <code>N</code>, then press ${k('=')} — done in 10 seconds!`
+        ],
+        exAr: 'مثال (N=15, N_cs=8, p=0.1): <code>Σ(15CX × 0.1^X × 0.9^(15−X))</code> من 9 إلى 15.',
+        exEn: 'Example (N=15, N_cs=8, p=0.1): <code>Σ(15CX × 0.1^X × 0.9^(15−X))</code> from 9 to 15.'
       }
     ],
     ch02: [
       {
-        ar: '<strong>قالب <bdi dir="ltr">P2P / CS</bdi>:</strong> اكتب <code>A×B÷C</code> واضغط <span class="casio-kbd">CALC</span> لتعويض <code>N, F, u_s</code> بسرعة بدون إعادة كتابة.',
-        en: '<strong>P2P / CS Template:</strong> Enter <code>A×B÷C</code> then hit <span class="casio-kbd">CALC</span> to plug in <code>N, F, u_s</code> repeatedly.'
-      },
-      {
-        ar: '<strong>انتبه للوحدات:</strong> حوّل <bdi dir="ltr">Gbits → Mbits</bdi> بالضرب في <code>1000</code>، وأي بايتات اضربها في <code>8</code> أول شي!',
-        en: '<strong>Unit Guard:</strong> Multiply <code>Gbits × 1000 → Mbits</code> and always multiply <code>bytes × 8 → bits</code> first.'
+        target: 'sec-p2p-sim',
+        titleAr: 'هامش الآلة: قالب CALC لـ P2P و CS',
+        titleEn: 'Casio fx-991ES: CALC Template for P2P',
+        stepsAr: [
+          `حوّل حجم الملف من <code>Gbits</code> إلى <code>Mbits</code> بالضرب في <code>1000</code> عشان يتطابق مع <code>Mbps</code>.`,
+          `اكتب المعادلة مرة وحدة بمتغيرات: ${k('ALPHA')} <code>A × B ÷ C</code> (حيث A=N، B=F، C=السرعة).`,
+          `اضغط ${k('CALC')} — الآلة بتسألك <code>A?</code> ثم <code>B?</code> ثم <code>C?</code>. عوض وجب كل الكسور بدون إعادة كتابة!`,
+          `خذ أكبر قيمة (<code>max</code>) بين الكسور عشان تطلع <code>D_cs</code> أو <code>D_P2P</code>.`
+        ],
+        stepsEn: [
+          `Convert file size <code>Gbits × 1000 → Mbits</code> so units match <code>Mbps</code>.`,
+          `Type once with variables: ${k('ALPHA')} <code>A × B ÷ C</code> (A=N, B=F, C=rate).`,
+          `Press ${k('CALC')} — it prompts <code>A?</code>, <code>B?</code>, <code>C?</code> so you evaluate every fraction without retyping.`,
+          `Pick the largest (<code>max</code>) value for <code>D_cs</code> or <code>D_P2P</code>.`
+        ],
+        exAr: 'مثال: <code>N=10, F=15000 Mbits, u_s=30 Mbps</code> ← <code>CALC</code> ← <strong>5000 sec</strong>.',
+        exEn: 'Example: <code>N=10, F=15000 Mbits, u_s=30 Mbps</code> → <code>CALC</code> → <strong>5000 sec</strong>.'
       }
     ],
     ch03: [
       {
-        ar: '<strong><bdi dir="ltr">UDP Checksum</bdi>:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) ثم <span class="casio-kbd">BIN</span> لجمع الكلمات الثنائية والتأكد من العكس بـ <span class="casio-kbd">Not</span>.',
-        en: '<strong>UDP Checksum:</strong> Use <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) → <span class="casio-kbd">BIN</span> to add binary words and sanity-check bit flips.'
+        target: 'sec-udp',
+        titleAr: 'هامش الآلة: فحص UDP Checksum',
+        titleEn: 'Casio fx-991ES: Binary Checksum',
+        stepsAr: [
+          `ادخل وضع الأنظمة العددية: اضغط ${k('MODE')} ثم ${k('4')} (<code>BASE-N</code>).`,
+          `اضغط زر ${k('log')} (مكتوب فوقه <code>BIN</code> باللون الأخضر) عشان تدخل أصفار وواحدات.`,
+          `اجمع الرقمين الثنائيين واضغط ${k('=')} — إذا ظهر 1 بالخانة رقم 17، احذفه واجمع <code>+ 1</code> (الـ Wraparound).`,
+          `للتأكد من المتمم الأحادي (عكس البتات): اقلب كل <code>0 ↔ 1</code>. ولا تنسَ ترجع للوضع العادي عبر ${k('MODE')} ← ${k('1')}!`
+        ],
+        stepsEn: [
+          `Enter base mode: press ${k('MODE')} then ${k('4')} (<code>BASE-N</code>).`,
+          `Press ${k('log')} (labeled <code>BIN</code>) to type binary directly.`,
+          `Add the two 16-bit binary words and press ${k('=')} — if a 17th bit overflows, drop it and add <code>+ 1</code> (wraparound).`,
+          `Flip every bit (<code>0 ↔ 1</code>) for the 1's complement checksum. Return to normal mode with ${k('MODE')} → ${k('1')}!`
+        ],
+        exAr: 'تلميح: تقدر تجمع أول 8 بت وآخر 8 بت منفصلين لو الشاشة ما كفت 16 بت.',
+        exEn: 'Tip: You can add the upper 8 bits and lower 8 bits separately if 16 bits wrap on screen.'
       },
       {
-        ar: '<strong>تقدير <bdi dir="ltr">TCP RTT</bdi>:</strong> اكتب <code>0.875A+0.125B</code> واضغط <span class="casio-kbd">CALC</span> لتكرار <bdi dir="ltr">EWMA</bdi> لـ 3 عينات بضغطة زر.',
-        en: '<strong>TCP RTT EWMA:</strong> Type <code>0.875A+0.125B</code> and press <span class="casio-kbd">CALC</span> to chain 3 samples in seconds.'
-      },
-      {
-        ar: '<strong>كفاءة <bdi dir="ltr">Stop-and-Wait</bdi>:</strong> اكتب <code>A÷(B+A)</code> واضغط <span class="casio-kbd">CALC</span> (حيث <code>A=L/R</code> و <code>B=RTT</code>).',
-        en: '<strong>Stop-and-Wait U:</strong> Type <code>A÷(B+A)</code> → <span class="casio-kbd">CALC</span> (<code>A=L/R</code>, <code>B=RTT</code>).'
+        target: 'sec-umass',
+        titleAr: 'هامش الآلة: تكرار TCP RTT بـ CALC',
+        titleEn: 'Casio fx-991ES: TCP RTT via CALC',
+        stepsAr: [
+          `اكتب قانون <bdi dir="ltr">EstimatedRTT</bdi>: <code>0.875A + 0.125B</code> (استخدم ${k('ALPHA')} لكتابة A و B).`,
+          `اضغط ${k('CALC')}: أدخل <code>A</code> (القيمة القديمة) ثم ${k('=')}، وأدخل <code>B</code> (<code>SampleRTT</code>) ثم ${k('=')} ← يطلع الناتج فوراً!`,
+          `لـ <bdi dir="ltr">DevRTT</bdi>: اكتب <code>0.75C + 0.25×Abs(B−A)</code> (زر <code>Abs</code> هو ${k('SHIFT')} + ${k('hyp')}) واضغط ${k('CALC')}.`,
+          `أخيراً: <code>Timeout = EstRTT + 4 × DevRTT</code>.`
+        ],
+        stepsEn: [
+          `Type <code>0.875A + 0.125B</code> (use ${k('ALPHA')} for A and B).`,
+          `Press ${k('CALC')}: enter <code>A</code> (old EstRTT) → ${k('=')}, then <code>B</code> (<code>SampleRTT</code>) → ${k('=')} for instant EstRTT!`,
+          `For DevRTT, type <code>0.75C + 0.25×Abs(B−A)</code> (<code>Abs</code> is ${k('SHIFT')} + ${k('hyp')}) and press ${k('CALC')}.`,
+          `Finally compute <code>Timeout = EstRTT + 4 × DevRTT</code>.`
+        ],
+        exAr: 'مثال: <code>A=240, B=320</code> ← <code>EstRTT = 250 ms</code> بدون أي خطأ حسابي.',
+        exEn: 'Example: <code>A=240, B=320</code> → <code>EstRTT = 250 ms</code> with zero rounding slips.'
       }
     ],
     ch04: [
       {
-        ar: '<strong>تحويل <bdi dir="ltr">CIDR</bdi> فوري:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) — اكتب الرقم واضغط <span class="casio-kbd">=</span> ثم <span class="casio-kbd">BIN</span> أو <span class="casio-kbd">DEC</span> بدون حساب قوى 2 باليد!',
-        en: '<strong>Instant CIDR Binary:</strong> Press <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) → type octet → <span class="casio-kbd">=</span> → toggle <span class="casio-kbd">BIN</span> / <span class="casio-kbd">DEC</span> instantly.'
-      },
-      {
-        ar: '<strong>تنبيه مهم:</strong> بعد ما تخلص من الـ <bdi dir="ltr">Binary</bdi> ارجع للوضع العادي عبر <span class="casio-kbd">MODE</span> <span class="casio-kbd">1</span>.',
-        en: '<strong>Reminder:</strong> Switch back to normal math via <span class="casio-kbd">MODE</span> <span class="casio-kbd">1</span> when done with binary.'
+        target: 'sec-ipv4',
+        titleAr: 'هامش الآلة: تحويل CIDR ثنائي ↔ عشري',
+        titleEn: 'Casio fx-991ES: Instant CIDR Binary',
+        stepsAr: [
+          `اضغط ${k('MODE')} ثم ${k('4')} (<code>BASE-N</code>) — يبدأ تلقائياً في النظام العشري (<code>DEC</code>).`,
+          `اكتب أي خانة من عنوان الـ <bdi dir="ltr">IP</bdi> (مثلاً <code>223</code>) واضغط ${k('=')}.`,
+          `اضغط زر ${k('log')} (<code>BIN</code>) ← يطلع لك الـ 8 بت جاهزة فوراً (<code>11011111</code>)!`,
+          `للعكس (تحويل القناع أو الـ <bdi dir="ltr">Broadcast</bdi> لعشري): اضغط ${k('BIN')}، اكتب البتات، اضغط ${k('=')}، ثم اضغط ${k('x²')} (<code>DEC</code>). بعد ما تخلص ارجع بـ ${k('MODE')} ← ${k('1')}.`
+        ],
+        stepsEn: [
+          `Press ${k('MODE')} then ${k('4')} (<code>BASE-N</code>) — starts in Decimal (<code>DEC</code>).`,
+          `Type any IP octet (e.g. <code>223</code>) and press ${k('=')}.`,
+          `Press ${k('log')} (<code>BIN</code>) → instant 8-bit binary (<code>11011111</code>), zero powers-of-2 math!`,
+          `To convert back: press ${k('BIN')}, enter the 8 bits, press ${k('=')}, then ${k('x²')} (<code>DEC</code>). Exit with ${k('MODE')} → ${k('1')}.`
+        ],
+        exAr: 'مثال: <code>223</code> ← <code>=</code> ← <code>BIN</code> ← <strong>11011111</strong>.',
+        exEn: 'Example: <code>223</code> → <code>=</code> → <code>BIN</code> → <strong>11011111</strong>.'
       }
     ],
     ch05: [
       {
-        ar: '<strong>تتبع <bdi dir="ltr">Dijkstra / DV</bdi>:</strong> استخدم زر <span class="casio-kbd">Ans</span> لجمع تكاليف المسارات التراكمية بسرعة وتفادي أخطاء الجمع الذهني تحت الضغط.',
-        en: '<strong>Dijkstra / DV Sums:</strong> Use <span class="casio-kbd">Ans</span> to accumulate path costs quickly without mental arithmetic slips.'
+        target: 'sec-sim',
+        titleAr: 'هامش الآلة: جمع مسارات Dijkstra / DV',
+        titleEn: 'Casio fx-991ES: Fast Path Cost Sums',
+        stepsAr: [
+          `لما تجمع تكلفة مسار متعدد القفزات، اكتب أول وصلة واضغط ${k('=')} ثم اجمع كل وصلة جديدة بـ ${k('+')} (تستخدم <code>Ans</code> تلقائياً).`,
+          `في معادلة <bdi dir="ltr">Bellman-Ford</bdi>، احفظ تكلفة كل جار بـ ${k('STO')} (<code>A, B, C</code>) عشان تراجع صفوف الجدول بسرعة بدون لخبطة.`
+        ],
+        stepsEn: [
+          `When summing multi-hop paths, press ${k('=')} then chain ${k('+')} (auto-uses <code>Ans</code>) so you never slip under exam pressure.`,
+          `For Bellman-Ford updates, store neighbor link costs in <code>A, B, C</code> via ${k('SHIFT')} + ${k('RCL')} for instant row checks.`
+        ],
+        exAr: 'تلميح: راجع دائماً إن عدد الخطوات في Dijkstra = عدد العقد.',
+        exEn: 'Tip: Always verify Dijkstra runs exactly N iterations (one per node).'
       }
     ],
     ch06: [
       {
-        ar: '<strong><bdi dir="ltr">CRC</bdi> و <bdi dir="ltr">MAC Hex</bdi>:</strong> في <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (<bdi dir="ltr">BASE-N</bdi>) عندك تحويل <span class="casio-kbd">HEX</span> ↔ <span class="casio-kbd">BIN</span> وزر <span class="casio-kbd">xor</span> داخل <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">3</span>!',
-        en: '<strong>CRC &amp; MAC Hex:</strong> <span class="casio-kbd">MODE</span> <span class="casio-kbd">4</span> (BASE-N) gives instant <span class="casio-kbd">HEX</span> ↔ <span class="casio-kbd">BIN</span> plus <span class="casio-kbd">xor</span> under <span class="casio-kbd">SHIFT</span> <span class="casio-kbd">3</span>.'
+        target: 'sec-crc-sim',
+        titleAr: 'هامش الآلة: التحقق من XOR في CRC',
+        titleEn: 'Casio fx-991ES: CRC XOR Sanity Check',
+        stepsAr: [
+          `ادخل ${k('MODE')} ← ${k('4')} (<code>BASE-N</code>) ثم اضغط ${k('log')} (<code>BIN</code>).`,
+          `اكتب أول 4 بت من المقسوم، ثم اضغط ${k('SHIFT')} ← ${k('3')} (قائمة <code>BASE</code>) واختر ${k('3')} (<code>xor</code>).`,
+          `اكتب المولّد <code>G</code> واضغط ${k('=')} ← يعطيك ناتج الـ <code>XOR</code> بدقة 100%!`,
+          `للعودة للوضع العادي اضغط ${k('MODE')} ← ${k('1')}.`
+        ],
+        stepsEn: [
+          `Press ${k('MODE')} → ${k('4')} (<code>BASE-N</code>), then ${k('log')} (<code>BIN</code>).`,
+          `Type the current 4-bit slice, press ${k('SHIFT')} → ${k('3')} (<code>BASE</code>), and pick ${k('3')} (<code>xor</code>).`,
+          `Type generator <code>G</code> and press ${k('=')} → 100%-accurate XOR row!`,
+          `Return to normal mode with ${k('MODE')} → ${k('1')}.`
+        ],
+        exAr: 'مثال: <code>1011 xor 1001</code> ← <strong>0010</strong> (الـ 10 الباقية بعد شطب الصفرين).',
+        exEn: 'Example: <code>1011 xor 1001</code> → <strong>0010</strong>.'
       },
       {
-        ar: '<strong>كفاءة <bdi dir="ltr">CSMA/CD</bdi>:</strong> اكتب <code>1÷(1+5A÷B)</code> واضغط <span class="casio-kbd">CALC</span> (<code>A=d_prop</code>، <code>B=d_trans</code>).',
-        en: '<strong>CSMA/CD Efficiency:</strong> Type <code>1÷(1+5A÷B)</code> → <span class="casio-kbd">CALC</span> (<code>A=d_prop</code>, <code>B=d_trans</code>).'
+        target: 'sec-csmacd',
+        titleAr: 'هامش الآلة: كفاءة CSMA/CD بـ CALC',
+        titleEn: 'Casio fx-991ES: CSMA/CD via CALC',
+        stepsAr: [
+          `اكتب القانون مرة وحدة: <code>1 ÷ (1 + 5A ÷ B)</code>.`,
+          `اضغط ${k('CALC')}: أدخل <code>A = d_prop</code> ثم ${k('=')}، وأدخل <code>B = d_trans</code> (بنفس الوحدة، مثلاً كلاهما <code>µs</code>) ثم ${k('=')}.`,
+          `تطلع الكفاءة فوراً ككسر عشري (اضرب في 100 للنسبة المئوية).`
+        ],
+        stepsEn: [
+          `Type once: <code>1 ÷ (1 + 5A ÷ B)</code>.`,
+          `Press ${k('CALC')}: enter <code>A = d_prop</code> → ${k('=')}, then <code>B = d_trans</code> (same unit, e.g. both <code>µs</code>) → ${k('=')}.`,
+          `Reads efficiency directly as a decimal (×100 for %).`
+        ],
+        exAr: 'مثال: <code>A=5 µs, B=120 µs</code> ← <strong>0.8276</strong> (82.8%).',
+        exEn: 'Example: <code>A=5 µs, B=120 µs</code> → <strong>0.8276</strong> (82.8%).'
       }
     ],
     ch08: [
       {
-        ar: '<strong>إيجاد المفتاح الخاص <bdi dir="ltr">d</bdi> في 5 ثواني:</strong> اضغط <span class="casio-kbd">MODE</span> <span class="casio-kbd">7</span> (<bdi dir="ltr">TABLE</bdi>) واكتب <code>(X×φ(n)+1)÷e</code> من 1 إلى 20 — <strong>أول عدد صحيح</strong> يطلع لك هو <code>d</code>!',
-        en: '<strong>Find RSA Private Key d in 5s:</strong> Press <span class="casio-kbd">MODE</span> <span class="casio-kbd">7</span> (TABLE), enter <code>(X×φ(n)+1)÷e</code> (1..20) — the <strong>first integer</strong> is <code>d</code>!'
-      },
-      {
-        ar: '<strong>حساب <bdi dir="ltr">mod n</bdi>:</strong> اقسم على <code>n</code>، اطرح الجزء الصحيح، واضرب الكسر المتبقي في <code>n</code>. للأسس الكبيرة ربّع تدريجياً بـ <span class="casio-kbd">Ans²</span>.',
-        en: '<strong>Fast mod n:</strong> Divide by <code>n</code>, subtract integer part, multiply remainder by <code>n</code>. For large exponents, square step-by-step with <span class="casio-kbd">Ans²</span>.'
-      }
-    ],
-    index: [
-      {
-        ar: '<strong><span class="casio-kbd">MODE 4</span> (BASE-N):</strong> تحويل <bdi dir="ltr">DEC ↔ BIN ↔ HEX</bdi> فوري لـ <bdi dir="ltr">CIDR</bdi> و <bdi dir="ltr">Checksum</bdi> و <bdi dir="ltr">MAC</bdi>.',
-        en: '<strong><span class="casio-kbd">MODE 4</span> (BASE-N):</strong> Instant DEC ↔ BIN ↔ HEX for CIDR, Checksum &amp; MAC.'
-      },
-      {
-        ar: '<strong><span class="casio-kbd">MODE 7</span> (TABLE):</strong> إيجاد مفتاح <bdi dir="ltr">RSA d</bdi> بدون تجربة يدوية.',
-        en: '<strong><span class="casio-kbd">MODE 7</span> (TABLE):</strong> Solve RSA private key <code>d</code> in 5 seconds.'
-      },
-      {
-        ar: '<strong><span class="casio-kbd">CALC</span> + <span class="casio-kbd">ENG</span>:</strong> تعويض سريع للقوانين وتحويل <code>ms / µs / Mbps</code> بضغطة زر.',
-        en: '<strong><span class="casio-kbd">CALC</span> + <span class="casio-kbd">ENG</span>:</strong> Reusable formula templates + 1-tap unit prefixes.'
+        target: 'sec-rsa-lab',
+        titleAr: 'هامش الآلة: إيجاد d في 5 ثواني (TABLE)',
+        titleEn: 'Casio fx-991ES: Find RSA d in 5 Seconds',
+        stepsAr: [
+          `بدل ما تجرب <code>k=1,2,3...</code> بيدك لحل <code>e·d ≡ 1 (mod φ)</code>، اضغط ${k('MODE')} ← ${k('7')} (<code>TABLE</code>).`,
+          `اكتب الدالة: <code>(X × φ(n) + 1) ÷ e</code> (الحرف <code>X</code> هو ${k('ALPHA')} + ${k(')')}).`,
+          `اضغط ${k('=')} ← حط <code>Start = 1</code> ← <code>End = 20</code> ← <code>Step = 1</code>.`,
+          `انزل بالسهم في عمود <code>f(X)</code> — <strong>أول عدد صحيح بدون كسور</strong> يطلع لك هو المفتاح الخاص <code>d</code>!`,
+          `لحساب <code>m^e mod n</code>: اقسم <code>m^e ÷ n</code>، اطرح العدد الصحيح، واضرب الكسر الباقي في <code>n</code>. (ارجع بـ ${k('MODE')} ← ${k('1')}).`
+        ],
+        stepsEn: [
+          `Instead of guessing <code>k=1,2,3...</code> by hand for <code>e·d ≡ 1 (mod φ)</code>, press ${k('MODE')} → ${k('7')} (<code>TABLE</code>).`,
+          `Enter <code>f(X) = (X × φ(n) + 1) ÷ e</code> (<code>X</code> is ${k('ALPHA')} + ${k(')')}).`,
+          `Press ${k('=')} → set <code>Start = 1</code>, <code>End = 20</code>, <code>Step = 1</code>.`,
+          `Scroll the <code>f(X)</code> column — the <strong>first whole integer</strong> is your exact private key <code>d</code>!`,
+          `For <code>m^e mod n</code>: compute <code>m^e ÷ n</code>, subtract integer part, multiply decimal remainder by <code>n</code>. Exit via ${k('MODE')} → ${k('1')}.`
+        ],
+        exAr: 'مثال (φ=24, e=5): <code>(X×24+1)÷5</code> ← عند <code>X=1</code> يطلع <code>f(1) = 5</code> → إذن <strong>d = 5</strong> فوراً!',
+        exEn: 'Example (φ=24, e=5): <code>(X×24+1)÷5</code> → at <code>X=1</code>, <code>f(1) = 5</code> → <strong>d = 5</strong> instantly!'
       }
     ]
   };
-  CASIO_TIPS.exam = CASIO_TIPS.index;
 
   const chKey = document.documentElement.getAttribute('data-chapter') || 'index';
-  const tips = CASIO_TIPS[chKey];
-  if (tips && mainEl && !document.querySelector('.casio-margin')) {
+  const secCards = SECTION_CASIO[chKey] || [];
+  secCards.forEach(cfg => {
+    const sec = document.getElementById(cfg.target);
+    if (!sec || sec.querySelector('.casio-margin')) return;
     const aside = document.createElement('details');
     aside.className = 'casio-margin';
-    aside.setAttribute('aria-label', 'Casio fx-991ES PLUS margin tips');
-    if (window.innerWidth >= 1520) aside.open = true;
+    aside.setAttribute('aria-label', cfg.titleEn);
+    if (window.innerWidth >= 1620) aside.open = true;
     aside.innerHTML =
       '<summary>' +
-        '<span><span data-ar-only>🖩 هامش الآلة: <bdi dir="ltr">fx-991ES</bdi></span><span data-en-only>🖩 Margin Tip: Casio fx-991ES</span></span>' +
+        `<span><span data-ar-only>🖩 ${cfg.titleAr}</span><span data-en-only>🖩 ${cfg.titleEn}</span></span>` +
       '</summary>' +
-      '<div class="casio-margin-sub"><span data-ar-only>إذا معك <bdi dir="ltr">Casio fx-991ES PLUS</bdi> بالاختبار:</span><span data-en-only>If you have a Casio fx-991ES PLUS in the exam:</span></div>' +
-      '<ul class="casio-tip-list">' +
-        tips.map(t => `<li class="casio-tip-item"><span data-ar-only>${t.ar}</span><span data-en-only>${t.en}</span></li>`).join('') +
-      '</ul>';
-    const hero = mainEl.querySelector('.hero-stage, .hero-scene');
-    if (hero && hero.nextSibling) mainEl.insertBefore(aside, hero.nextSibling);
-    else mainEl.insertBefore(aside, mainEl.firstChild);
-  }
+      '<div class="casio-margin-sub"><span data-ar-only>خطوات <bdi dir="ltr">Casio fx-991ES PLUS</bdi>:</span><span data-en-only>Casio fx-991ES PLUS steps:</span></div>' +
+      '<ol class="casio-steps">' +
+        cfg.stepsAr.map((sAr, i) => `<li><span data-ar-only>${sAr}</span><span data-en-only>${cfg.stepsEn[i]}</span></li>`).join('') +
+      '</ol>' +
+      `<div class="casio-example"><span data-ar-only>${cfg.exAr}</span><span data-en-only>${cfg.exEn}</span></div>`;
+    const hdr = sec.querySelector('.sheet-header');
+    if (hdr && hdr.nextSibling) sec.insertBefore(aside, hdr.nextSibling);
+    else sec.insertBefore(aside, sec.firstChild);
+  });
 })();
