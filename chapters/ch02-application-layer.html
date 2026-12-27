@@ -117,6 +117,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 49–57)</span><span data-en-only>📌 Study Guide: High Priority (Slides 49–57)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: ليش الإيميل يحتاج بروتوكولين (<bdi dir="ltr">SMTP</bdi> و <bdi dir="ltr">IMAP/POP3</bdi>)؟</span><span data-en-only>First-Time Guide: Why Does E-mail Need BOTH SMTP and IMAP/POP3?</span></h3>
+      <p data-ar-only>لأن لابتوب زميلك مو شغال 24 ساعة! لو أرسلت إيميل مباشرة للابتوبه وهو مقفل، الرسالة بتضيع. عشان كذا: <strong><bdi dir="ltr">SMTP</bdi></strong> (بروتوكول دفع <strong>Push</strong>) يرسل الإيميل من سيرفر بريدك إلى سيرفر بريد زميلك الشغال 24 ساعة. وبعدين لما زميلك يفتح جواله، يستخدم <strong><bdi dir="ltr">IMAP</bdi> أو <bdi dir="ltr">POP3</bdi></strong> (بروتوكول سحب <strong>Pull</strong>) عشان يسحب رسائله من صندوقه!</p>
+      <p data-en-only>Because your friend's laptop isn't online 24/7! <strong>SMTP</strong> (a <strong>Push</strong> protocol) delivers mail to their always-on mail server. Later, when they open their phone, <strong>IMAP/POP3</strong> (a <strong>Pull</strong> protocol) fetches messages from their mailbox.</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>الفرق الذهبي</h3>
@@ -198,6 +205,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 59–72)</span><span data-en-only>📌 Study Guide: High Priority (Slides 59–72)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش فايدة <bdi dir="ltr">DNS</bdi> وليش مو سيرفر واحد لكل العالم؟</span><span data-en-only>First-Time Guide: Why DNS Exists &amp; Why It Isn't One Giant Server</span></h3>
+      <p data-ar-only>البشر يحفظون أسماء مثل <code>google.com</code>، لكن الراوترات ما تفهم إلا أرقام <code>IP</code>. فالـ <strong><bdi dir="ltr">DNS</bdi></strong> هو «دليل الهاتف» حق الإنترنت. وما ينفع نحطه بسيرفر واحد مركزي لـ 4 أسباب: لو طاح يطيح الإنترنت كله (<strong>Single Point of Failure</strong>)، حجم الطلبات خيالي، بيكون بعيد جغرافياً عن نص العالم، وصعب تحديثه — عشان كذا بنوه <strong>هرمي وموزّع</strong> (Root → TLD → Authoritative)!</p>
+      <p data-en-only>Humans remember names like <code>google.com</code>, while routers only route numeric IPs — <strong>DNS</strong> is the Internet's phonebook. It cannot be centralized on one server (single point of failure, massive traffic, distant latency, maintenance nightmare), so it's built as a <strong>distributed hierarchy</strong> (Root → TLD → Authoritative).</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="split-grid">
       <div class="sub-card">
@@ -338,6 +352,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 74–79)</span><span data-en-only>📌 Study Guide: High Priority (Slides 74–79)</span></span><span class="book-pill"><span data-ar-only>📖 من الكتاب فقط</span><span data-en-only>📖 Book Only</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: ليش <bdi dir="ltr">P2P (BitTorrent)</bdi> أسرع بكثير من <bdi dir="ltr">Client-Server</bdi>؟</span><span data-en-only>First-Time Guide: Why Is P2P So Much Faster Than Client-Server?</span></h3>
+      <p data-ar-only>في نظام <strong><bdi dir="ltr">Client-Server</bdi></strong>، سيرفر واحد بس يرفع الملف لكل الـ <code>N</code> أشخاص — يعني لو زادوا الناس 100 مرة، الوقت يزيد 100 مرة! أما في <strong><bdi dir="ltr">P2P</bdi></strong>، كل جهاز يحمّل قطعة من الملف يبدأ فوراً <strong>يرفعها لغيره</strong> — يعني كل ما زادوا الناس، زادت سرعة الرفع الكلية بالشبكة تلقائياً (<strong>Self-Scalability</strong>)!</p>
+      <p data-en-only>In <strong>Client-Server</strong>, one server must upload <code>N</code> full copies alone, so time grows linearly with <code>N</code>. In <strong>P2P</strong>, every peer that downloads chunks immediately <strong>uploads them to others</strong> — adding peers adds upload capacity automatically (<strong>self-scalability</strong>)!</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="formula-sheet">
       <div class="formula-title" data-ar-only>قوانين زمن توزيع ملف حجمه F لعدد N من الأجهزة</div>

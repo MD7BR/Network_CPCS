@@ -429,6 +429,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 47–52)</span><span data-en-only>📌 Study Guide: High Priority (Slides 47–52)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: ليش عناوين <bdi dir="ltr">MAC</bdi> تتغير عند كل راوتر بينما <bdi dir="ltr">IP</bdi> ما يتغير أبداً؟</span><span data-en-only>First-Time Guide: Why MAC Changes at Every Router While IP Never Changes</span></h3>
+      <p data-ar-only>تخيل إنك ترسل طرد من جدة إلى الرياض عبر شاحنتين: <strong>عنوان الـ <code>IP</code></strong> هو الملصق الداخلي على الطرد («من: جدة ← إلى: الرياض») — <strong>يبقى ثابتاً من البداية للنهاية</strong>. أما <strong>عنوان الـ <code>MAC</code></strong> فهو رقم لوحة الشاحنة للقفزة الحالية فقط! لما يوصل الطرد للراوتر، ينزل من الشاحنة الأولى (يُزال إطار الـ MAC القديم) ويركب شاحنة جديدة نحو الشبكة التالية (يُضاف إطار MAC جديد)!</p>
+      <p data-en-only>Imagine shipping a box from Jeddah to Riyadh across two trucks: the <strong>IP header</strong> is the permanent inner label ("From: Jeddah → To: Riyadh") — it <strong>never changes</strong>. The <strong>MAC header</strong> is just the current hop's truck! At every router, the old Layer-2 MAC frame is stripped off and a brand-new MAC frame is wrapped around the exact same IP datagram for the next link.</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>القاعدة الذهبية في الاختبارات</h3>
@@ -480,6 +487,17 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 54–59)</span><span data-en-only>📌 Study Guide: High Priority (Slides 54–59)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش الفرق بين السويتش (<bdi dir="ltr">Switch</bdi>) والراوتر (<bdi dir="ltr">Router</bdi>)؟</span><span data-en-only>First-Time Guide: Switch vs. Router in One Glance</span></h3>
+      <ul>
+        <li data-ar-only><strong>السويتش (<bdi dir="ltr">Layer 2 Switch</bdi>):</strong> يشتغل <strong>داخل نفس الـ Subnet</strong> فقط، يفهم عناوين <code>MAC</code> فقط (ما يفتح هيدر IP)، و<strong>يتعلم تلقائياً (Plug-and-Play)</strong> أي جهاز على أي منفذ.</li>
+        <li data-en-only><strong>Layer-2 Switch:</strong> operates <strong>inside one subnet</strong>, reads only <code>MAC</code> addresses (never touches IP), and is <strong>self-learning (plug-and-play)</strong>.</li>
+        <li data-ar-only><strong>الراوتر (<bdi dir="ltr">Layer 3 Router</bdi>):</strong> يربط <strong>بين Subnets مختلفة</strong>، يقرأ هيدر <code>IP</code> ويستخدم <code>LPM</code>، ويحتاج إعداد عناوين IP وخوارزميات توجيه (LS/DV).</li>
+        <li data-en-only><strong>Layer-3 Router:</strong> connects <strong>different subnets</strong>, inspects <code>IP</code> headers using <code>LPM</code>, and runs routing algorithms (LS/DV).</li>
+      </ul>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
     <figure class="editorial-plate">
       <img src="../assets/plate-link-layer.jpg" alt="Editorial flat illustration of a four-port Ethernet switch connecting host nodes above a five-field Link Layer frame bar (Header, Payload, and CRC Trailer)" loading="lazy" />
       <figcaption>

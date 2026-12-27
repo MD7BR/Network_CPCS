@@ -136,6 +136,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 44–48)</span><span data-en-only>📌 Study Guide: High Priority (Slides 44–48)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش الفرق بين سرعة الرابط (<code>R</code>) وسرعة الإشارة (<code>s</code>)؟</span><span data-en-only>First-Time Guide: Bandwidth (<code>R</code>) vs. Propagation Speed (<code>s</code>)</span></h3>
+      <p data-ar-only>أكثر شي يلخبط المبتدئ هو الخلط بين <code>L/R</code> و <code>d/s</code>! تخيل طريق سريع: <strong><code>R</code> (الباندويدث)</strong> هو <strong>عدد المسارات أو سرعة بوابة الرسوم</strong> (كم بت نقدر ندفعه على السلك بالثانية)، أما <strong><code>s</code> (سرعة الانتشار)</strong> فهي <strong>السرعة القصوى للسيارة على الطريق</strong> (ثابتة تقريباً <code>2×10⁸ m/s</code> في النحاس والفايبر). لو اشتريت إنترنت أسرع (زادت <code>R</code>)، زمن دفع الحزمة <code>L/R</code> يقل، لكن سرعة وصول أول بت للمدينة الثانية <code>d/s</code> <strong>ما تتغير!</strong></p>
+      <p data-en-only>The #1 beginner confusion is mixing up <code>L/R</code> and <code>d/s</code>. Think of a highway: <strong><code>R</code> (bandwidth)</strong> is how wide the road/tollbooth is (how fast bits enter the wire), while <strong><code>s</code> (propagation speed)</strong> is the car's physical speed (~<code>2×10⁸ m/s</code>). Upgrading your Internet plan increases <code>R</code> (shrinking <code>L/R</code>), but the physical travel time <code>d/s</code> stays the same!</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>الفكرة ببساطة</h3>
@@ -395,6 +402,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 63–68)</span><span data-en-only>📌 Study Guide: High Priority (Slides 63–68)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: ليش نقسّم الشبكة لـ 5 طبقات وش يعني التغليف (<bdi dir="ltr">Encapsulation</bdi>)؟</span><span data-en-only>First-Time Guide: Why 5 Layers &amp; What Is Encapsulation?</span></h3>
+      <p data-ar-only>بدل ما نكتب برنامج واحد عملاق يتعامل مع الويب والأسلاك والكهرباء مع بعض، قسمناها 5 طبقات مستقلة عشان لو غيرت الواي فاي بكيبل ما تضطر تعيد برمجة المتصفح! <strong>التغليف (<bdi dir="ltr">Encapsulation</bdi>)</strong> ببساطة مثل إرسال رسالة: تكتب رسالتك (<code>Application</code>) ← تحطها بظرف فيه رقم الشقة/المنفذ (<code>Transport</code>) ← داخل ظرف أكبر فيه اسم المدينة/الـ IP (<code>Network</code>) ← داخل صندوق شاحنة فيه رقم اللوحة/MAC (<code>Link</code>).</p>
+      <p data-en-only>Splitting networking into 5 modular layers means you can swap WiFi for Ethernet without rewriting your web browser. <strong>Encapsulation</strong> is just nested envelopes: your message (Application) goes inside a port-numbered envelope (Transport), inside a city/IP envelope (Network), inside a local truck/MAC box (Link).</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <figure class="editorial-plate" style="padding:12px;">
       <div style="overflow-x:auto; direction:ltr;">

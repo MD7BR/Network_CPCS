@@ -242,6 +242,23 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 25–32، 40–44)</span><span data-en-only>📌 Study Guide: High Priority (Slides 25–32, 40–44)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش هو الـ <bdi dir="ltr">Subnet</bdi>؟ وليش <bdi dir="ltr">DHCP</bdi> يعطيك <strong><bdi dir="ltr">Subnet Mask</bdi></strong> و <strong><bdi dir="ltr">Default Gateway</bdi></strong>؟</span><span data-en-only>First-Time Guide: What Is a Subnet &amp; Why Does DHCP Give You a Subnet Mask?</span></h3>
+      <ul>
+        <li data-ar-only><strong>وش هو الـ <bdi dir="ltr">Subnet</bdi> (الشبكة الفرعية)؟</strong> هو مجموعة أجهزة (مثل أجهزة مختبر أو بيتك) تقدر تتكلم مع بعضها <strong>مباشرة</strong> عبر نفس السويتش/الواي فاي <strong>بدون ما تحتاج راوتر بالنص</strong>! وكلهم يتشاركون نفس بداية الـ IP (الـ Prefix).</li>
+        <li data-en-only><strong>What is a Subnet?</strong> A group of devices (like your home WiFi or one lab) that can physically reach each other <strong>directly without passing through a router</strong> — they all share the exact same IP prefix.</li>
+        <li data-ar-only><strong>ليش <bdi dir="ltr">DHCP</bdi> يعطيك <bdi dir="ltr">Subnet Mask</bdi> (قناع الشبكة مثل <code>255.255.255.0</code> أو <code>/24</code>)؟</strong> لأن عنوان IP مثل <code>192.168.1.5</code> لحاله مجرد 32 بت — جهازك <strong>ما يدري وين ينتهي اسم الشبكة ووين يبدأ رقم الجهاز!</strong> الـ <strong>Subnet Mask</strong> هو «الخط الفاصل»: جهازك يطبق <code>AND</code> على الـ IP حقه والـ IP المستهدف:
+          <br>← <strong>نفس الشبكة؟</strong> «جاري بنفس الشارع!» ← أرسل له مباشرة بـ <code>ARP + MAC</code> بدون راوتر.
+          <br>← <strong>شبكة مختلفة؟</strong> «بمدينة ثانية!» ← أرسل الحزمة لبوابة الخروج (<strong>First-Hop Router / Default Gateway</strong>) — وهذا سبب إن DHCP يعطيك عنوان الراوتر أيضاً!</li>
+        <li data-en-only><strong>Why does DHCP give you a Subnet Mask (e.g. <code>255.255.255.0</code> = <code>/24</code>)?</strong> Because an IP like <code>192.168.1.5</code> alone doesn't tell your laptop where the network ID ends and the host ID begins! The <strong>Subnet Mask</strong> is the dividing line — your laptop runs bitwise <code>AND</code> on its own IP and the destination IP:
+          <br>→ <strong>Same subnet?</strong> Send directly on this LAN via <code>ARP + MAC</code> (no router needed).
+          <br>→ <strong>Different subnet?</strong> Hand the frame to your <strong>Default Gateway (first-hop router)</strong> — which is why DHCP gives you the router's IP too!</li>
+        <li data-ar-only><strong>ليش نطرح <code>-2</code> لحساب الأجهزة الصالحة (<bdi dir="ltr">Usable Hosts</bdi>)؟</strong> لأن <strong>أول عنوان</strong> (كل بتات الهوست <code>0</code>) محجوز كـ «اسم الشبكة»، و<strong>آخر عنوان</strong> (كل بتات الهوست <code>1</code>) محجوز كـ «عنوان البث للجميع <code>Broadcast</code>» — فما ينفع تعطيهم لأي لابتوب!</li>
+        <li data-en-only><strong>Why subtract <code>-2</code> for Usable Hosts?</strong> The <strong>first address</strong> (all host bits <code>0</code>) names the subnet itself, and the <strong>last address</strong> (all host bits <code>1</code>) is the subnet <code>Broadcast</code> address — neither can be assigned to a host!</li>
+      </ul>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
     <!-- FIRST-TIME-GUIDE-START -->
     <div class="first-time-guide">
       <h3><span data-ar-only>شرح مبسّط لأول مرة: وش يعني <code>/24</code> وليش نحتاج <bdi dir="ltr">CIDR</bdi>؟</span><span data-en-only>First-Time Guide: What Does <code>/24</code> Literally Mean &amp; Why CIDR?</span></h3>

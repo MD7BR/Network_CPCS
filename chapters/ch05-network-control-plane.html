@@ -363,6 +363,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شريحة 16)</span><span data-en-only>📌 Study Guide: High Priority (Slide 16)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش يعني <bdi dir="ltr">AS</bdi>؟ وليش ما نشغّل <bdi dir="ltr">Dijkstra</bdi> على الإنترنت كله؟</span><span data-en-only>First-Time Guide: What Is an Autonomous System (AS) &amp; Why Split Intra vs. Inter-AS?</span></h3>
+      <p data-ar-only>الإنترنت فيه ملايين الراوترات! مستحيل كل راوتر يحفظ جدول فيه مليون سطر، وكمان كل شركة اتصالات (مثل STC أو موبايلي) تبغى تحكم سياستها الداخلية بحرية. الحل؟ قسمنا الإنترنت لمناطق إدارية تسمى <strong>أنظمة مستقلة (<bdi dir="ltr">AS</bdi>)</strong>: <strong>داخل نفس الـ AS</strong> نستخدم <strong>Intra-AS</strong> (مثل <code>RIP</code> أو <code>OSPF</code>)، و<strong>بين الـ ASات المختلفة</strong> نستخدم <strong>Inter-AS</strong> (وهو بروتوكول <code>BGP</code>).</p>
+      <p data-en-only>The global Internet has millions of routers and competing ISPs with private policies — running one giant Dijkstra table is impossible! So routers are grouped into administrative regions called <strong>Autonomous Systems (AS)</strong>: <strong>Intra-AS</strong> (<code>RIP</code>, <code>OSPF</code>) routes inside one AS, while <strong>Inter-AS</strong> (<code>BGP</code>) connects different ASes together.</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
     <table class="data-table">
       <thead>
         <tr>

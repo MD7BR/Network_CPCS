@@ -118,6 +118,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 4–27)</span><span data-en-only>📌 Study Guide: High Priority (Slides 4–27)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: وش هو رقم المنفذ (<bdi dir="ltr">Port #</bdi>) وليش نحتاج <bdi dir="ltr">Mux / Demux</bdi>؟</span><span data-en-only>First-Time Guide: What Is a Port Number &amp; Why Mux/Demux?</span></h3>
+      <p data-ar-only>جهازك شغال عليه المتصفح وواتساب وزوم بنفس الوقت — وكلهم يتشاركون نفس عنوان الـ <code>IP</code>! عنوان الـ <code>IP</code> يوصل الرسالة <strong>لجهازك (البيت)</strong>، أما <strong>رقم المنفذ (<bdi dir="ltr">Port #</bdi>)</strong> فهو <strong>اسم البرنامج (الشخص داخل البيت)</strong>. التجميع عند الإرسال اسمه <strong>Multiplexing</strong>، والتوزيع للبرنامج الصحيح عند الاستقبال اسمه <strong>Demultiplexing</strong>.</p>
+      <p data-en-only>Your laptop runs Chrome, Zoom, and WhatsApp simultaneously on one IP address. The <strong>IP address</strong> delivers the packet to the right <strong>device (house)</strong>; the <strong>Port number</strong> delivers it to the right <strong>app (person inside)</strong>. Combining outgoing app streams is <strong>Multiplexing</strong>; sorting incoming segments to the right socket is <strong>Demultiplexing</strong>.</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="intuition-panel">
       <h3 data-ar-only>الفكرة ببساطة (تشبيه البيت والبريد)</h3>
@@ -156,6 +163,13 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 29–40)</span><span data-en-only>📌 Study Guide: High Priority (Slides 29–40)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: ليش نستخدم <bdi dir="ltr">UDP</bdi> أصلاً دامه «غير موثوق» ويضيّع حزم؟</span><span data-en-only>First-Time Guide: Why Would Anyone Use "Unreliable" UDP?</span></h3>
+      <p data-ar-only>في مكالمة فيديو أو لعبة أونلاين أو استعلام <bdi dir="ltr">DNS</bdi>، ما تبغى تنتظر مصافحة ثلاثية ولا إعادة إرسال حزمة صوت فاتت قبل ثانيتين! الـ <strong><bdi dir="ltr">UDP</bdi></strong> يعطيك سرعة فورية: <strong>بدون Handshake</strong>، هيدر خفيف جداً (<code>8 bytes</code> فقط مقابل <code>20 bytes</code> في TCP)، وبدون تبطيء بسبب Congestion Control.</p>
+      <p data-en-only>For live voice, gaming, or quick DNS lookups, a late retransmitted packet is useless anyway! <strong>UDP</strong> gives instant speed: <strong>zero handshake delay</strong>, a tiny <code>8-byte</code> header (vs. 20B in TCP), and no congestion-control throttling.</p>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <p data-ar-only><bdi dir="ltr">UDP</bdi> بروتوكول خفيف بدون اتصال (<bdi dir="ltr">Connectionless</bdi>) وبدون مصافحة؛ الهيدر حقه صغير جدا: <strong>8 بايت فقط</strong> (4 حقول، كل حقل 16 بت). مناسب للبث المباشر و <bdi dir="ltr">DNS</bdi> لأن ما فيه تأخير إعداد اتصال.</p>
     <p data-en-only>UDP is a lightweight, connectionless, no-frills transport protocol with only an <strong>8-byte header</strong> (four 16-bit fields). Ideal for DNS and real-time streaming where handshake delay is unwanted.</p>
@@ -323,6 +337,19 @@
     
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 72–77، 81–102)</span><span data-en-only>📌 Study Guide: High Priority (Slides 72–77, 81–102)</span></span></div>
     </div>
+    <!-- SYSTEMIC-GUIDE-START -->
+    <div class="first-time-guide">
+      <h3><span data-ar-only>لأول مرة: الفرق بين <bdi dir="ltr">Flow Control</bdi> و <bdi dir="ltr">Congestion Control</bdi> + ليش مصافحة ثلاثية؟</span><span data-en-only>First-Time Guide: Flow vs. Congestion Control &amp; Why a 3-Way Handshake?</span></h3>
+      <ul>
+        <li data-ar-only><strong><bdi dir="ltr">Flow Control (rwnd)</bdi>:</strong> يحمي <strong>المستقبل</strong> من الغرق (لا ترسل أسرع من قدرة Buffer المستقبل على القراءة).</li>
+        <li data-en-only><strong>Flow Control (<code>rwnd</code>):</strong> protects the <strong>receiver</strong> so the sender doesn't overflow the receiver's buffer.</li>
+        <li data-ar-only><strong><bdi dir="ltr">Congestion Control (cwnd)</bdi>:</strong> يحمي <strong>الشبكة والراوترات بالطريق</strong> من الازدحام والاختناق.</li>
+        <li data-en-only><strong>Congestion Control (<code>cwnd</code>):</strong> protects the <strong>network routers in between</strong> from congestion collapse.</li>
+        <li data-ar-only><strong>ليش مصافحة ثلاثية (3-Way) مو ثنائية (2-Way)؟</strong> لأن في الـ 2-Way لو وصلت رسالة <code>SYN</code> قديمة متأخرة بعد ما قفّل العميل، السيرفر بيفتح اتصال «شبح» (Half-Open) ويحجز ذاكرة على الفاضي! الخطوة الثالثة (<code>ACK</code>) تؤكد للسيرفر إن العميل فعلاً صاحي ويقصد هذا الاتصال.</li>
+        <li data-en-only><strong>Why 3-Way instead of 2-Way Handshake?</strong> In a 2-way handshake, a delayed duplicate <code>SYN</code> arriving after the client closed would trick the server into opening a zombie "half-open" connection! The 3rd <code>ACK</code> proves the client is live right now.</li>
+      </ul>
+    </div>
+    <!-- SYSTEMIC-GUIDE-END -->
 
     <div class="byte-ruler" aria-label="TCP 32-bit header layout">
       <div class="br-field" style="grid-column: span 16; background: #064e3b;">Source Port (16)</div>
