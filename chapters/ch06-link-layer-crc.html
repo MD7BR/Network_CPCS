@@ -186,6 +186,40 @@
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 11–15)</span><span data-en-only>📌 Study Guide: High Priority (Slides 11–15)</span></span></div>
     </div>
 
+    <div class="first-time-guide">
+      <h3><span data-ar-only>شرح مبسّط لأول مرة: كيف نستخدم التكافؤ (<bdi dir="ltr">1D &amp; 2D Parity</bdi>) باليد؟</span><span data-en-only>First-Time Guide: How 1D &amp; 2D Parity Actually Work (Worked Example)</span></h3>
+      <p data-ar-only>لما ترسل بتات عبر سلك أو واي فاي، التشويش ممكن يقلب <code>0</code> إلى <code>1</code>. عشان المستقبل يكشف الخطأ، نضيف <strong>بتات فحص إضافية (<bdi dir="ltr">Parity Bits</bdi>)</strong>:</p>
+      <p data-en-only>Noise on a wire can flip a <code>0</code> into a <code>1</code>. To catch flips, the sender adds extra <strong>check bits (Parity)</strong>:</p>
+      <ol>
+        <li data-ar-only><strong>التكافؤ الأحادي (<bdi dir="ltr">1D Even Parity</bdi>):</strong> عدّ كم <code>1</code> في بياناتك، وأضف بت واحد بالآخر يخلي مجموع الآحاد <strong>عدداً زوجياً</strong>!
+          <br>← مثال: بياناتك <code>1011001</code> فيها <strong>4 آحاد</strong> (زوجي) ← نضيف <code>0</code> ← نرسل <code>1011001<strong>0</strong></code>. لو كانت <code>1010001</code> (3 آحاد = فردي) ← نضيف <code>1</code> عشان يصيروا 4!
+          <br>← لو انقلب بت واحد بالطريق، المستقبل بيعد الآحاد ويلاقيها <strong>فردية</strong> ← يكشف الخطأ فوراً! (عيبه: لو انقلب بتّين بنفس الوقت، العدد يرجع زوجي وما ينكشف).</li>
+        <li data-en-only><strong>1D Even Parity:</strong> Count the <code>1</code>s in your data and append 1 bit to make the total number of <code>1</code>s <strong>even</strong>!
+          <br>→ Example: data <code>1011001</code> has <strong>4 ones</strong> (already even) → append <code>0</code> → send <code>1011001<strong>0</strong></code>. If data had 3 ones (odd) → append <code>1</code> to make 4!
+          <br>→ If 1 bit flips in transit, the receiver counts an <strong>odd</strong> number of <code>1</code>s and flags an error! (Weakness: 2 bit flips cancel out and go undetected.)</li>
+        <li data-ar-only><strong>التكافؤ ثنائي الأبعاد (<bdi dir="ltr">2D Parity</bdi>):</strong> نرتّب البيانات في <strong>جدول (صفوف وأعمدة)</strong> ونحسب بت تكافؤ لـ <strong>كل صف</strong> + بت تكافؤ لـ <strong>كل عمود</strong> (كما في الرسمة تحت).
+          <br>← لو انقلب بت واحد بالجدول، <strong>صفّ واحد فقط</strong> و<strong>عمود واحد فقط</strong> بيصير مجموع آحادهم فردي! تقاطع الصف الخاطئ مع العمود الخاطئ يحدد <strong>مكان البت التالف بالضبط</strong> فنقلبه ونصححه تلقائياً! (جرّبها بيدك في تبويب <code>2D Parity</code> أسفل الصفحة!).</li>
+        <li data-en-only><strong>2D Parity:</strong> Arrange bits in a <strong>grid (rows &amp; columns)</strong> and add a parity bit for <strong>every row</strong> AND <strong>every column</strong> (see matrix below).
+          <br>→ If 1 bit flips, exactly <strong>one row</strong> and <strong>one column</strong> turn odd! Their intersection pinpoints the <strong>exact corrupted bit</strong> so you can flip it back and <strong>correct</strong> it! (Try it hands-on in the <code>2D Parity</code> tab at the bottom!)</li>
+      </ol>
+    </div>
+
+    <div class="first-time-guide">
+      <h3><span data-ar-only>قبل محاكي <bdi dir="ltr">CRC</bdi>: وش يعني <code>D</code>؟ ووش هو <code>G = 1001</code>؟ ووش هو <code>r = 3</code>؟</span><span data-en-only>Before the CRC Lab: What Are <code>D</code>, <code>G = 1001</code>, and <code>r = 3</code>?</span></h3>
+      <p data-ar-only>لا تخاف من رموز الـ <bdi dir="ltr">CRC</bdi> — الموضوع أبسط مما تتخيل، هو مجرد <strong>«باقي قسمة»</strong> متفق عليه بين المرسل والمستقبل:</p>
+      <p data-en-only>Don't let the CRC symbols intimidate you — it's just an agreed-upon <strong>division remainder</strong> between sender and receiver:</p>
+      <ul>
+        <li data-ar-only><strong><code>D</code> (<bdi dir="ltr">Data</bdi>):</strong> بتات البيانات الأصلية اللي تبغى ترسلها (مثلاً <code>101110</code> — يعطيك إياها السؤال).</li>
+        <li data-en-only><strong><code>D</code> (Data):</strong> The original payload bits you want to send (always given in the exam question).</li>
+        <li data-ar-only><strong><code>G</code> (<bdi dir="ltr">Generator</bdi> مثل <code>1001</code>):</strong> هو <strong>«المقسوم عليه»</strong> المتفق عليه مسبقاً بين المرسل والمستقبل (في الاختبار <strong>دائماً الدكتور يعطيك قيمة <code>G</code> جاهزة</strong> — ما تخترعها!).</li>
+        <li data-en-only><strong><code>G</code> (Generator, e.g. <code>1001</code>):</strong> The pre-agreed binary <strong>divisor</strong> shared by sender and receiver (in exams, <strong><code>G</code> is ALWAYS given to you</strong>!).</li>
+        <li data-ar-only><strong><code>r</code> (مثل <code>r = 3</code>):</strong> هو ببساطة <strong>عدد بتات الـ CRC اللي بنضيفها آخر البيانات</strong>، وقانونه ثابت دائماً: <strong><code>r = عدد بتات G ناقص 1</code></strong>! يعني إذا <code>G = 1001</code> (طوله 4 بت) ← فوراً <strong><code>r = 4 − 1 = 3</code></strong>!</li>
+        <li data-en-only><strong><code>r</code> (e.g. <code>r = 3</code>):</strong> Simply the <strong>number of CRC check bits</strong> to append, ALWAYS equal to <strong><code>length(G) − 1</code></strong>! So if <code>G = 1001</code> (4 bits), then <strong><code>r = 4 − 1 = 3</code></strong>!</li>
+        <li data-ar-only><strong>ليش نكتب <code>D · 2^r</code>؟</strong> ضرب أي رقم ثنائي في <code>2^r</code> معناه ببساطة <strong>«أضف <code>r</code> أصفار على يمين <code>D</code>»</strong> (مثلاً لو <code>r = 3</code> نضيف <code>000</code>). بعدها نقسم بالـ <code>XOR</code> على <code>G</code> ليطلع معنا الباقي <code>R</code> (طوله 3 بت)، ونحط <code>R</code> مكان الأصفار ونرسل <code>D + R</code>. النتيجة؟ الإطار الواصل يقبل القسمة على <code>G</code> بباقي <code>000</code> — فلو طلع عند المستقبل أي باقي غير أصفار يعني حصل خطأ!</li>
+        <li data-en-only><strong>What does <code>D · 2^r</code> mean?</strong> In binary, multiplying by <code>2^r</code> literally means <strong>"stick <code>r</code> zeros on the right end of <code>D</code>"</strong> (for <code>r = 3</code>, append <code>000</code>). Divide by <code>G</code> using XOR to get the 3-bit remainder <code>R</code>, replace the <code>000</code> with <code>R</code>, and send <code>D + R</code>. Now the frame divides cleanly by <code>G</code> (remainder <code>000</code>) — any non-zero remainder at the receiver proves an error happened!</li>
+      </ul>
+    </div>
+
     <div class="split-grid">
       <div class="sub-card">
         <h3><span data-ar-only>التكافؤ (<bdi dir="ltr">Parity</bdi>) و <bdi dir="ltr">Checksum</bdi></span><span data-en-only>Parity &amp; Internet Checksum</span></h3>
