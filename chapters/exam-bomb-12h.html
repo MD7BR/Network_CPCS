@@ -151,6 +151,8 @@
           <li data-en-only>Subtract <code>-2</code> (network + broadcast) <strong>ONLY</strong> if the prompt asks for <strong>usable host addresses</strong> (`4094`).</li>
           <li data-ar-only><strong>تقسيم <code>/24</code> إلى 4 شبكات:</strong> <code>4 = 2^2</code> ← نزيد 2 بت → <code>/26</code> ← حجم كل شبكة <code>2^6 = 64</code>: <code>.0–.63</code>، <code>.64–.127</code>، <code>.128–.191</code>، <code>.192–.255</code>.</li>
           <li data-en-only><strong>Split <code>/24</code> into 4 subnets:</strong> <code>4 = 2^2 → /26</code>, step size <code>64</code>: <code>.0–.63</code>, <code>.64–.127</code>, <code>.128–.191</code>, <code>.192–.255</code>.</li>
+          <li data-ar-only><strong>🚨 فخ الرقم <code>191.168.0.0/26</code> (من الواجب!):</strong> لا تنخدع وتظنه <code>192.168</code>! الرقم <strong><code>191</code> هو Class B</strong> (<code>128–191</code>، القناع الافتراضي <code>/16</code>) وليس Class C (<code>192–223</code>، <code>/24</code>)! إذن البتات المستعارة = <code>26 − 16 = 10</code> ← عدد الشبكات = <strong><code>2^10 = 1,024</code></strong> (مو 4!).</li>
+          <li data-en-only><strong>🚨 The <code>191.168.0.0/26</code> Class B Trap:</strong> Don't misread it as <code>192.168</code>! <strong><code>191</code> is Class B</strong> (<code>128–191</code>, default <code>/16</code>), NOT Class C (<code>192–223</code>, <code>/24</code>)! Borrowed bits = <code>26 − 16 = 10</code> → Total Subnets = <strong><code>2^10 = 1,024</code></strong> (NOT 4!).</li>
         </ul>
       </div>
 
