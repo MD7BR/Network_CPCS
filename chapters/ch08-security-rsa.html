@@ -504,6 +504,18 @@
       <div class="pill-row sg-auto"><span class="sg-pill sg-pill--high"><span data-ar-only>📌 دليل المذاكرة: أولوية عالية (شرائح 21–26)</span><span data-en-only>📌 Study Guide: High Priority (Slides 21–26)</span></span></div>
     </div>
 
+    <div class="first-time-guide">
+      <h3><span data-ar-only>قبل ما تحل <bdi dir="ltr">RSA</bdi> بيدك: 3 قواعد بسيطة (مع <bdi dir="ltr">Casio</bdi>)</span><span data-en-only>Before You Solve RSA by Hand: 3 Simple Rules (with Casio)</span></h3>
+      <ol>
+        <li data-ar-only><strong>وش يعني <code>X mod N</code>؟ (باقي القسمة في 3 ثواني على <bdi dir="ltr">Casio</bdi>):</strong> هو مجرد <strong>الباقي</strong> بعد قسمة <code>X</code> على <code>N</code>. اكتب <code>X ÷ N</code> واضغط <code>=</code> ← اطرح العدد الصحيح فقط ← اضرب الكسر الباقي في <code>N</code>! مثال: <code>144 ÷ 35 = 4.1142…</code> ← <code>− 4</code> ← <code>× 35</code> = <strong><code>4</code></strong>.</li>
+        <li data-en-only><strong>What is <code>X mod N</code>? (3-second Casio remainder trick):</strong> It is just the <strong>remainder</strong> after dividing <code>X</code> by <code>N</code>. Type <code>X ÷ N =</code> → subtract the whole-number part → multiply the decimal back by <code>N</code>! Example: <code>144 ÷ 35 = 4.1142…</code> → <code>− 4</code> → <code>× 35</code> = <strong><code>4</code></strong>.</li>
+        <li data-ar-only><strong>كيف تطلّع المفتاح الخاص <code>d</code> بدون تخمين؟</strong> استخدم القانون الواحد هذا وجرّب <code>k = 1, 2, 3…</code> لين يطلع لك <strong>عدد صحيح بدون كسور</strong>: <code>d = (k × φ(n) + 1) ÷ e</code>. مثال (<code>φ=24, e=5</code>): عند <code>k=1</code> يطلع <code>25 ÷ 5 = 5</code> ← إذن <strong><code>d = 5</code></strong> فوراً! (وعلى <bdi dir="ltr">Casio</bdi>: اضغط <code>MODE 7: TABLE</code> واكتب <code>(X×φ(n)+1)÷e</code> من 1 إلى 20 — أول عدد صحيح هو <code>d</code>!).</li>
+        <li data-en-only><strong>How to find private key <code>d</code> without guessing:</strong> Test <code>k = 1, 2, 3…</code> in <code>d = (k × φ(n) + 1) ÷ e</code> until you get a <strong>whole integer</strong> (no decimals). Example (<code>φ=24, e=5</code>): <code>k=1</code> gives <code>25 ÷ 5 = 5</code> → <strong><code>d = 5</code></strong>! (On Casio: <code>MODE 7: TABLE</code> → <code>(X×φ(n)+1)÷e</code>, Start 1, End 20, Step 1 → pick the first integer.)</li>
+        <li data-ar-only><strong>كيف تحسب <code>m^e mod n</code>؟</strong> إذا كان الناتج أقل من 10 خانات احسبه مباشرة بـ <bdi dir="ltr">Casio</bdi> مع خدعة الباقي فوق (مثال: <code>12^5 = 248832</code> ← <code>÷ 35 = 7109.4857…</code> ← <code>− 7109 × 35 = 17</code>). وإذا كان الأس كبيراً، <strong>قسّم الأس لمربعات صغيرة</strong> (مثل <code>12^5 = 12^4 × 12</code>) وخذ <code>mod 35</code> بعد كل خطوة عشان الأرقام تبقى صغيرة!</li>
+        <li data-en-only><strong>How to compute <code>m^e mod n</code>:</strong> If <code>m^e</code> is under 10 digits, run it directly on Casio with Rule 1 (e.g. <code>12^5 = 248832</code> → <code>÷ 35 = 7109.4857…</code> → <code>− 7109 × 35 = 17</code>). For huge exponents, <strong>split the exponent into small squares</strong> (e.g. <code>12^5 = 12^4 × 12</code>) and subtract multiples of <code>n</code> after every small multiply so numbers stay tiny!</li>
+      </ol>
+    </div>
+
     <div class="kinetic-stage">
       <div class="stage-top">
         <div>

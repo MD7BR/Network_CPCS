@@ -60,12 +60,12 @@
     let pw = 1;
     while (pw <= exp) {
       if (pw === 1) {
-        powers.push({ pw, val: cur, expr: `${base}^1 mod ${mod} = ${cur}` });
+        powers.push({ pw, val: cur, prev: base, raw: base, expr: `${base}^1 mod ${mod} = ${cur}` });
       } else {
         const prev = powers[powers.length - 1].val;
         const sq = prev * prev;
         cur = sq % mod;
-        powers.push({ pw, val: cur, expr: `${base}^${pw} ≡ ${prev}² = ${sq} ≡ ${cur} (mod ${mod})` });
+        powers.push({ pw, val: cur, prev, raw: sq, expr: `${base}^${pw} ≡ ${prev}² = ${sq} ≡ ${cur} (mod ${mod})` });
       }
       pw *= 2;
     }
@@ -76,8 +76,9 @@
     const multNotes = [];
     for (let i = 1; i < chosen.length; i++) {
       const prod = acc * chosen[i].val;
+      const q = Math.floor(prod / mod);
       const next = prod % mod;
-      multNotes.push(`${acc} × ${chosen[i].val} = ${prod} ≡ ${next} (mod ${mod})`);
+      multNotes.push(`${acc} × ${chosen[i].val} = ${prod}  →  ${prod} − (${q} × ${mod}) = ${next}`);
       acc = next;
       combineParts.push(`${chosen[i].val}`);
     }
@@ -106,43 +107,70 @@
       lines.push({ text: `2) Totient:  φ(n) = (p − 1)(q − 1) = (${st.p} − 1)(${st.q} − 1) = ${st.p - 1} × ${st.q - 1} = ${st.phi}`, col: ink, bold: true });
     }
     if (st.step >= 3) {
-      const ed = st.e * st.d;
-      const k = Math.floor(ed / st.phi);
-      lines.push({ text: `3) Private Key d:  find d with  ${st.e}·d ≡ 1 (mod ${st.phi})`, col: acc, bold: true });
-      lines.push({ text: `   Verify: ${st.e} × ${st.d} = ${ed} = ${k} × ${st.phi} + 1  ⇒  ${ed} mod ${st.phi} = 1  ✓   (d = ${st.d}, or ${st.dAlt})`, col: okCol, indent: true });
+      const kWin = Math.floor((st.e * st.d) / st.phi);
+      lines.push({ text: `3) Find Private Key d:  d = (k × ${st.phi} + 1) ÷ ${st.e}   (try k = 1, 2, 3... for a whole integer!)`, col: acc, bold: true });
+      if (kWin <= 5) {
+        for (let kTry = 1; kTry <= kWin; kTry++) {
+          const num = kTry * st.phi + 1;
+          if (kTry === kWin) {
+            lines.push({ text: `   k = ${kTry}:  (${kTry} × ${st.phi} + 1) ÷ ${st.e} = ${num} ÷ ${st.e} = ${st.d}  ✓ WHOLE INTEGER!  →  d = ${st.d}`, col: okCol, bold: true });
+          } else {
+            lines.push({ text: `   k = ${kTry}:  (${kTry} × ${st.phi} + 1) ÷ ${st.e} = ${num} ÷ ${st.e} = ${(num / st.e).toFixed(2)}  (decimal — skip)`, col: muted });
+          }
+        }
+      } else {
+        for (let kTry = 1; kTry <= 4; kTry++) {
+          const num = kTry * st.phi + 1;
+          lines.push({ text: `   k = ${kTry}:  (${kTry} × ${st.phi} + 1) ÷ ${st.e} = ${num} ÷ ${st.e} = ${(num / st.e).toFixed(2)}  (decimal — skip)`, col: muted });
+        }
+        const num = kWin * st.phi + 1;
+        lines.push({ text: `   ... k = ${kWin}:  (${kWin} × ${st.phi} + 1) ÷ ${st.e} = ${num} ÷ ${st.e} = ${st.d}  ✓ WHOLE INTEGER! (Casio MODE 7 finds this in 3s!)`, col: okCol, bold: true });
+      }
     }
     if (st.step >= 4) {
       const enc = modPowTrace(st.m, st.e, st.n);
-      lines.push({ text: `4) Encrypt  c = ${st.m}^${st.e} mod ${st.n}    [exponent ${st.e} = (${enc.bin})₂ = ${enc.decomp}]`, col: warnCol, bold: true });
+      const rawPow = Math.pow(st.m, st.e);
+      lines.push({ text: `4) Encrypt  c = ${st.m}^${st.e} mod ${st.n}   (reminder: "mod ${st.n}" = remainder after dividing by ${st.n})`, col: warnCol, bold: true });
+      if (rawPow < 1e9) {
+        const qD = Math.floor(rawPow / st.n);
+        lines.push({ text: `   Casio Direct:  ${st.m}^${st.e} = ${rawPow}  →  ${rawPow} ÷ ${st.n} = ${qD} remainder ${st.c}  (${rawPow} − ${qD}×${st.n} = ${st.c})`, col: okCol });
+      }
+      lines.push({ text: `   By Hand (split exponent ${st.e} = ${enc.decomp} so numbers stay small):`, col: muted });
       enc.powers.forEach(p => {
         const mark = (st.e & p.pw) ? '  ◀ use' : '';
-        lines.push({ text: `   • ${p.expr}${mark}`, col: (st.e & p.pw) ? ink : muted, indent: true });
+        const q = Math.floor(p.raw / st.n);
+        const detail = p.pw === 1 ? `${st.m}^1 = ${p.val}` : `${st.m}^${p.pw} = ${p.prev}² = ${p.raw}  →  ${p.raw} − (${q} × ${st.n}) = ${p.val}`;
+        lines.push({ text: `   • ${detail}${mark}`, col: (st.e & p.pw) ? ink : muted });
       });
-      if (enc.multNotes.length) {
-        enc.multNotes.forEach(note => {
-          lines.push({ text: `   ⇒ Multiply: ${note}`, col: okCol, indent: true });
-        });
-      }
-      lines.push({ text: `   ⇒ Ciphertext c = ${st.c}`, col: okCol, bold: true, indent: true });
+      enc.multNotes.forEach(note => {
+        lines.push({ text: `   ⇒ Combine: ${note}`, col: okCol });
+      });
+      lines.push({ text: `   ⇒ Ciphertext c = ${st.c}`, col: okCol, bold: true });
     }
     if (st.step >= 5) {
       const dec = modPowTrace(st.c, st.d, st.n);
-      lines.push({ text: `5) Decrypt  m = ${st.c}^${st.d} mod ${st.n}    [exponent ${st.d} = (${dec.bin})₂ = ${dec.decomp}]`, col: acc, bold: true });
+      const rawPow = Math.pow(st.c, st.d);
+      lines.push({ text: `5) Decrypt  m = ${st.c}^${st.d} mod ${st.n}   (reminder: "mod ${st.n}" = remainder after dividing by ${st.n})`, col: acc, bold: true });
+      if (rawPow < 1e9) {
+        const qD = Math.floor(rawPow / st.n);
+        lines.push({ text: `   Casio Direct:  ${st.c}^${st.d} = ${rawPow}  →  ${rawPow} ÷ ${st.n} = ${qD} remainder ${st.mDec}`, col: okCol });
+      }
+      lines.push({ text: `   By Hand (split exponent ${st.d} = ${dec.decomp} so numbers stay small):`, col: muted });
       dec.powers.forEach(p => {
         const mark = (st.d & p.pw) ? '  ◀ use' : '';
-        lines.push({ text: `   • ${p.expr}${mark}`, col: (st.d & p.pw) ? ink : muted, indent: true });
+        const q = Math.floor(p.raw / st.n);
+        const detail = p.pw === 1 ? `${st.c}^1 = ${p.val}` : `${st.c}^${p.pw} = ${p.prev}² = ${p.raw}  →  ${p.raw} − (${q} × ${st.n}) = ${p.val}`;
+        lines.push({ text: `   • ${detail}${mark}`, col: (st.d & p.pw) ? ink : muted });
       });
-      if (dec.multNotes.length) {
-        dec.multNotes.forEach(note => {
-          lines.push({ text: `   ⇒ Multiply: ${note}`, col: okCol, indent: true });
-        });
-      }
-      lines.push({ text: `   ⇒ Recovered Plaintext m = ${st.mDec}  ✓ (Matches original m = ${st.m}!)`, col: okCol, bold: true, indent: true, box: true });
+      dec.multNotes.forEach(note => {
+        lines.push({ text: `   ⇒ Combine: ${note}`, col: okCol });
+      });
+      lines.push({ text: `   ⇒ Recovered Plaintext m = ${st.mDec}  ✓ (Matches original m = ${st.m}!)`, col: okCol, bold: true, box: true });
     }
 
     const rowH = 24;
     const totalH = 22 + lines.length * rowH + 14;
-    const totalW = 740;
+    const totalW = 820;
     let svg = `<div class="exam-paper"><svg viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, 'IBM Plex Mono', monospace">
       <line x1="28" y1="6" x2="28" y2="${totalH - 6}" stroke="rgba(220,38,38,0.32)" stroke-width="1.2"/>`;
     lines.forEach((ln, idx) => {

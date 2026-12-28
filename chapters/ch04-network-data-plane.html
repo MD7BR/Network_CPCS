@@ -278,6 +278,36 @@
     </div>
     <!-- FIRST-TIME-GUIDE-END -->
 
+    <div class="first-time-guide">
+      <h3><span data-ar-only>فئات عناوين <bdi dir="ltr">IPv4</bdi> (<bdi dir="ltr">Class A / B / C</bdi>) وفخ الرقم <code>191</code></span><span data-en-only>IPv4 Address Classes (Class A / B / C) &amp; The <code>191</code> Trap</span></h3>
+      <p data-ar-only>قبل اختراع <bdi dir="ltr">CIDR</bdi>، كانت عناوين <bdi dir="ltr">IPv4</bdi> مقسمة لـ 3 فئات تُعرف من <strong>أول رقم في العنوان فقط</strong>:</p>
+      <p data-en-only>Before CIDR, IPv4 addresses belonged to 3 classes determined ONLY by the <strong>very first octet</strong>:</p>
+      <table class="data-table" style="margin:8px 0 12px;">
+        <thead>
+          <tr>
+            <th><span data-ar-only>الفئة</span><span data-en-only>Class</span></th>
+            <th><span data-ar-only>مدى أول خانة (1st Octet)</span><span data-en-only>1st Octet Range</span></th>
+            <th><span data-ar-only>القناع الافتراضي</span><span data-en-only>Default Mask</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Class A</strong></td><td><code>1 – 126</code></td><td><code>/8</code> (<code>255.0.0.0</code>)</td></tr>
+          <tr><td><strong>Class B</strong></td><td><code>128 – 191</code></td><td><code>/16</code> (<code>255.255.0.0</code>)</td></tr>
+          <tr><td><strong>Class C</strong></td><td><code>192 – 223</code></td><td><code>/24</code> (<code>255.255.255.0</code>)</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.84rem;color:var(--ink-muted);" data-ar-only>ملاحظة: الرقم <code>127</code> محجوز للجهاز نفسه (<code>localhost = 127.0.0.1</code>).</p>
+      <p style="font-size:0.84rem;color:var(--ink-muted);" data-en-only>Note: <code>127</code> is reserved for loopback / <code>localhost</code> (<code>127.0.0.1</code>).</p>
+      <ol>
+        <li data-ar-only><strong>مثال محلول — فخ <code>191.168.0.0/26</code>:</strong> أول رقم هو <strong><code>191</code></strong> (لا تخلطه بـ <code>192.168</code>!) ← إذن الفئة <strong>Class B</strong> والقناع الافتراضي <strong><code>/16</code></strong> (<code>255.255.0.0</code>).</li>
+        <li data-en-only><strong>Worked Example — The <code>191.168.0.0/26</code> Trap:</strong> First octet is <strong><code>191</code></strong> (don't misread it as <code>192.168</code>!) → <strong>Class B</strong>, default mask <strong><code>/16</code></strong> (<code>255.255.0.0</code>).</li>
+        <li data-ar-only>القناع المخصص <code>/26</code> = <code>255.255.255.192</code> ← البتات المستعارة = <code>26 − 16 = 10</code> ← <strong>عدد الشبكات الفرعية = <code>2^10 = 1,024</code></strong> (مو 4!).</li>
+        <li data-en-only>Custom mask <code>/26</code> = <code>255.255.255.192</code> → borrowed bits = <code>26 − 16 = 10</code> → <strong>Total Subnets = <code>2^10 = 1,024</code></strong> (NOT 4!).</li>
+        <li data-ar-only>بتات الهوست المتبقية = <code>32 − 26 = 6</code> ← إجمالي العناوين لكل شبكة = <code>2^6 = 64</code>، والصالحة للأجهزة = <code>64 − 2 = 62</code> (من <code>.1</code> إلى <code>.62</code>).</li>
+        <li data-en-only>Host bits = <code>32 − 26 = 6</code> → total addresses per subnet = <code>2^6 = 64</code>, usable hosts = <code>64 − 2 = 62</code> (<code>.1 – .62</code>).</li>
+      </ol>
+    </div>
+
     <div class="byte-ruler" aria-label="IPv4 32-bit header layout">
       <div class="br-field" style="grid-column: span 4;">Ver</div>
       <div class="br-field" style="grid-column: span 4;">HL</div>

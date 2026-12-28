@@ -147,8 +147,8 @@
         <ul>
           <li data-ar-only>لو سألك: <strong>كم عدد العناوين (<bdi dir="ltr">Addresses</bdi>)</strong> في <code>/20</code>؟ الجواب <code>2^(32−20) = 2^12 = 4096</code> <strong>بدون طرح 2!</strong></li>
           <li data-en-only>If asked for <strong>total addresses</strong> in <code>/20</code>: <code>2^12 = 4096</code> — <strong>do NOT subtract 2!</strong></li>
-          <li data-ar-only>تطرح <code>-2</code> (عنوان الشبكة + الـ Broadcast) <strong>فقط</strong> إذا قال صراحة <strong><bdi dir="ltr">Usable / Hosts</bdi></strong> (`4094`).</li>
-          <li data-en-only>Subtract <code>-2</code> (network + broadcast) <strong>ONLY</strong> if the prompt asks for <strong>usable host addresses</strong> (`4094`).</li>
+          <li data-ar-only>تطرح <code>-2</code> (عنوان الشبكة + الـ Broadcast) <strong>فقط</strong> إذا قال صراحة <strong><bdi dir="ltr">Usable / Hosts</bdi></strong> (<code>4094</code>).</li>
+          <li data-en-only>Subtract <code>-2</code> (network + broadcast) <strong>ONLY</strong> if the prompt asks for <strong>usable host addresses</strong> (<code>4094</code>).</li>
           <li data-ar-only><strong>تقسيم <code>/24</code> إلى 4 شبكات:</strong> <code>4 = 2^2</code> ← نزيد 2 بت → <code>/26</code> ← حجم كل شبكة <code>2^6 = 64</code>: <code>.0–.63</code>، <code>.64–.127</code>، <code>.128–.191</code>، <code>.192–.255</code>.</li>
           <li data-en-only><strong>Split <code>/24</code> into 4 subnets:</strong> <code>4 = 2^2 → /26</code>, step size <code>64</code>: <code>.0–.63</code>, <code>.64–.127</code>, <code>.128–.191</code>, <code>.192–.255</code>.</li>
           <li data-ar-only><strong>🚨 فخ الرقم <code>191.168.0.0/26</code> (من الواجب!):</strong> لا تنخدع وتظنه <code>192.168</code>! الرقم <strong><code>191</code> هو Class B</strong> (<code>128–191</code>، القناع الافتراضي <code>/16</code>) وليس Class C (<code>192–223</code>، <code>/24</code>)! إذن البتات المستعارة = <code>26 − 16 = 10</code> ← عدد الشبكات = <strong><code>2^10 = 1,024</code></strong> (مو 4!).</li>
@@ -163,8 +163,10 @@
           <li data-en-only>A <code>TCP</code> segment with <code>400 bytes</code> payload inside an <code>IPv4</code> datagram with <strong>no options</strong>:</li>
           <li data-ar-only><strong>هيدر TCP = 20 بايت</strong> + <strong>هيدر IPv4 = 20 بايت</strong> ← <strong><code>Header Overhead = 40 bytes</code></strong>!</li>
           <li data-en-only><strong>TCP header = 20B</strong> + <strong>IPv4 header = 20B</strong> → <strong><code>Header Overhead = 40 bytes</code></strong>!</li>
-          <li data-ar-only>الطول الكلي (<code>Total Length</code>) = <code>400 + 40 = 440 bytes</code>.</li>
-          <li data-en-only><code>Total Length</code> = <code>400 + 40 = 440 bytes</code>.</li>
+          <li data-ar-only>الطول الكلي (<code>Total Length</code>) = <code>400 + 40 = 440 bytes</code> (ولبيانات <code>500B</code> = <code>540B</code>).</li>
+          <li data-en-only><code>Total Length</code> = <code>400 + 40 = 440 bytes</code> (for <code>500B</code> payload = <code>540B</code>).</li>
+          <li data-ar-only><strong>تنبيه لو كان <bdi dir="ltr">UDP</bdi> بدل TCP:</strong> هيدر UDP = <code>8 bytes</code> فقط ← <code>Overhead = 20 + 8 = 28 bytes</code>!</li>
+          <li data-en-only><strong>What if UDP instead of TCP?</strong> UDP header = <code>8 bytes</code> → <code>Overhead = 20 + 8 = 28 bytes</code>!</li>
         </ul>
       </div>
 
@@ -202,6 +204,200 @@
           <mi>N</mi><mo>=</mo><mo>⌈</mo><mfrac><mrow><mi>U</mi><mo>·</mo><mo>(</mo><mtext>RTT</mtext><mo>+</mo><msub><mi>d</mi><mtext>trans</mtext></msub><mo>)</mo></mrow><msub><mi>d</mi><mtext>trans</mtext></msub></mfrac><mo>⌉</mo>
         </math>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== FULL WORKED SOLUTION PACK (Q2–Q15) ==================== -->
+  <section class="sheet" id="bomb-pack">
+    <div class="sheet-header">
+      <h2><span class="bomb-num">PACK</span><span data-ar-only>المسائل المحلولة بالكامل (كل الجداول والتمارين في صفحة وحدة)</span><span data-en-only>Complete Worked Problem Pack (All Tables &amp; Traces in One Page)</span></h2>
+      <span class="sheet-tag">DHCP · SUBNET · TCP · PARITY · DIJKSTRA · DV · CRC</span>
+    </div>
+
+    <!-- DHCP DORA 4-MESSAGE TABLE -->
+    <div class="sub-card" style="margin-block-end:16px;">
+      <h3><span class="bomb-num">DHCP</span><span data-ar-only>جدول رسائل <bdi dir="ltr">DHCP DORA</bdi> الأربع الكامل (مع <code>yiaddr</code> و <code>transaction ID</code>)</span><span data-en-only>DHCP DORA 4-Message Exchange Table (<code>yiaddr</code> &amp; <code>transaction ID</code>)</span></h3>
+      <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0;" data-ar-only>العنوان <code>yiaddr</code> معناه «عنوان IP الخاص بك» (Your IP Address)، و <code>transaction ID</code> يربط كل طلب برده. لاحظ إن رسالتي <code>Discover</code> و <code>Offer</code> يمكن تخطيهما إذا الجهاز يتذكر عنوانه السابق! والمعلمات الثلاثة الإضافية التي يعيدها السيرفر بجانب IP هي: <strong>(1) الراوتر الأول (Default Gateway)</strong>، <strong>(2) عنوان/اسم DNS</strong>، <strong>(3) قناع الشبكة (Subnet Mask)</strong>.</p>
+      <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0;" data-en-only><code>yiaddr</code> = "Your IP Address"; <code>transaction ID</code> matches replies to requests. <code>Discover</code> &amp; <code>Offer</code> can be skipped if the client reuses a previously leased IP. Three extra parameters returned by DHCP: <strong>(1) first-hop router (default gateway)</strong>, <strong>(2) DNS server name &amp; IP</strong>, <strong>(3) network (subnet) mask</strong>.</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th><span data-ar-only>الرسالة</span><span data-en-only>Message</span></th>
+              <th><span data-ar-only>المصدر (IP : Port)</span><span data-en-only>Source (IP : Port)</span></th>
+              <th><span data-ar-only>الوجهة (IP : Port)</span><span data-en-only>Dest (IP : Port)</span></th>
+              <th><code>yiaddr</code></th>
+              <th><code>ID / L2</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><strong>DISCOVER</strong> (Broadcast)</td><td><code>0.0.0.0 : 68</code></td><td><code>255.255.255.255 : 67</code></td><td><code>0.0.0.0</code></td><td><code>654 · FF-FF-FF-FF-FF-FF</code></td></tr>
+            <tr><td>2</td><td><strong>OFFER</strong> (Broadcast)</td><td><code>223.1.2.5 : 67</code></td><td><code>255.255.255.255 : 68</code></td><td><code>223.1.2.4</code></td><td><code>654 · lease 3600s</code></td></tr>
+            <tr><td>3</td><td><strong>REQUEST</strong> (Broadcast)</td><td><code>0.0.0.0 : 68</code></td><td><code>255.255.255.255 : 67</code></td><td><code>223.1.2.4</code></td><td><code>655 · lease 3600s</code></td></tr>
+            <tr><td>4</td><td><strong>ACK</strong> (Bcast / Unicast)</td><td><code>223.1.2.5 : 67</code></td><td><code>255.255.255.255 : 68</code></td><td><code>223.1.2.4</code></td><td><code>655 · +Mask/GW/DNS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4-SUBNET /24 -> /26 TABLE + 191.168.0.0/26 CLASS B TABLE -->
+    <div class="split-grid" style="margin-block-end:16px;">
+      <div class="sub-card">
+        <h3><span class="bomb-num">/26</span><span data-ar-only>جدول تقسيم <code>192.168.1.0/24</code> إلى 4 شبكات (<code>/26</code>)</span><span data-en-only>4-Subnet Split Table: <code>192.168.1.0/24 → /26</code></span></h3>
+        <p style="font-size:0.84rem;color:var(--ink-secondary);margin-top:0;" data-ar-only>نستعير <code>2</code> بت (<code>2^2 = 4</code>) ← <code>/26</code> (<code>255.255.255.192</code>) ← حجم البلوك <code>2^6 = 64</code> (<code>62</code> صالح).</p>
+        <p style="font-size:0.84rem;color:var(--ink-secondary);margin-top:0;" data-en-only>Borrow <code>2</code> bits (<code>2^2 = 4</code>) → <code>/26</code> (<code>255.255.255.192</code>) → block size <code>64</code> (<code>62</code> usable).</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Network</th><th>First</th><th>Last</th><th>Broadcast</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><code>192.168.1.0/26</code></td><td><code>.1</code></td><td><code>.62</code></td><td><code>.63</code></td></tr>
+              <tr><td>2</td><td><code>192.168.1.64/26</code></td><td><code>.65</code></td><td><code>.126</code></td><td><code>.127</code></td></tr>
+              <tr><td>3</td><td><code>192.168.1.128/26</code></td><td><code>.129</code></td><td><code>.190</code></td><td><code>.191</code></td></tr>
+              <tr><td>4</td><td><code>192.168.1.192/26</code></td><td><code>.193</code></td><td><code>.254</code></td><td><code>.255</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3><span class="bomb-num">191</span><span data-ar-only>جدول فخ <code>191.168.0.0/26</code> (Class B!)</span><span data-en-only>Complete <code>191.168.0.0/26</code> Table (Class B Trap!)</span></h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th><span data-ar-only>الحقل المطلوب</span><span data-en-only>Field</span></th><th><span data-ar-only>الجواب</span><span data-en-only>Answer</span></th><th><span data-ar-only>السبب</span><span data-en-only>Why</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Address Class</td><td><strong>Class B</strong></td><td><code>191 ∈ [128–191]</code></td></tr>
+              <tr><td>Default Mask</td><td><code>255.255.0.0 (/16)</code></td><td>Class B = <code>/16</code></td></tr>
+              <tr><td>Custom Mask</td><td><code>255.255.255.192</code></td><td><code>/26</code> (26 ones)</td></tr>
+              <tr><td>Total Subnets</td><td><strong><code>1,024</code></strong></td><td><code>2^(26−16) = 2^10</code></td></tr>
+              <tr><td>Total Addresses</td><td><code>64</code></td><td><code>2^(32−26) = 2^6</code></td></tr>
+              <tr><td>Usable Hosts</td><td><code>62</code></td><td><code>64 − 2</code> (<code>.1–.62</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STOP-AND-WAIT vs GBN vs SR + WORKED N=3,751 -->
+    <div class="sub-card" style="margin-block-end:16px;">
+      <h3><span class="bomb-num">U</span><span data-ar-only>مقارنة <bdi dir="ltr">Stop-and-Wait / GBN / SR</bdi> + مثال حساب <code>N = 3,751</code></span><span data-en-only>Stop-and-Wait vs. GBN vs. SR Comparison + Worked <code>N = 3,751</code></span></h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th><span data-ar-only>الخاصية</span><span data-en-only>Feature</span></th>
+              <th>Stop-and-Wait (rdt3.0)</th>
+              <th>Go-Back-N (GBN)</th>
+              <th>Selective Repeat (SR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>In-flight pkts</td><td>1</td><td>Up to <code>N</code></td><td>Up to <code>N</code></td></tr>
+            <tr><td>Utilization</td><td><code>(L/R)/(RTT+L/R)</code></td><td><code>(N·L/R)/(RTT+L/R)</code></td><td><code>(N·L/R)/(RTT+L/R)</code></td></tr>
+            <tr><td>ACK Type</td><td>Single (0/1)</td><td><strong>Cumulative ACK</strong></td><td><strong>Individual ACK</strong></td></tr>
+            <tr><td>Timers / Resend</td><td>1 timer; resend 1</td><td>1 timer; resend ALL</td><td>Timer/pkt; resend lost only</td></tr>
+            <tr><td>Buffers</td><td>No buffer</td><td>Sender buffers</td><td>Sender &amp; Receiver buffer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bit-box">
+        <div>Link: R = 1 Gbps (10⁹ bps), one-way d_prop = 15 ms (RTT = 30 ms), L = 8,000 bits</div>
+        <div>1) d_trans = L / R = 8,000 / 10⁹ = 8 µs = <strong>0.008 ms</strong></div>
+        <div>2) Stop-and-Wait: U_sw = 0.008 / (30 + 0.008) = 0.00027 = <strong>0.027%</strong></div>
+        <div>3) Pipelining (N = 3): U_3 = (3 × 0.008) / 30.008 = 0.00081 = <strong>0.081%</strong></div>
+        <div>4) Reverse N for U = 100% (flip fraction): N = (30 + 0.008) / 0.008 = <strong>3,751 packets</strong> (for U = 0.90 → <strong>3,376</strong>)</div>
+      </div>
+    </div>
+
+    <!-- 4 ACK TYPES + 5-SEGMENT TRACE -->
+    <div class="sub-card" style="margin-block-end:16px;">
+      <h3><span class="bomb-num">ACK</span><span data-ar-only>أنواع الـ <bdi dir="ltr">ACK</bdi> الأربعة (بما فيها <code>Delayed ACK 500ms</code>) + تتبع 5 قطع</span><span data-en-only>4 ACK Mechanisms (incl. <code>Delayed ACK 500ms</code>) + 5-Segment Trace</span></h3>
+      <ul>
+        <li data-ar-only><strong>Cumulative ACK (TCP &amp; GBN):</strong> يؤكد كل البايتات المستلمة بالترتيب ويطلب رقم أول بايت قادم متوقع.</li>
+        <li data-en-only><strong>Cumulative ACK (TCP &amp; GBN):</strong> confirms all in-order bytes up to (not including) the next expected byte.</li>
+        <li data-ar-only><strong>Duplicate ACK (TCP):</strong> يُرسل فوراً عند وصول قطعة خارج الترتيب؛ استلام <strong>3 مكررة (Triple Dup ACK)</strong> يشغّل <code>Fast Retransmit</code> بدون انتظار الـ Timeout.</li>
+        <li data-en-only><strong>Duplicate ACK (TCP):</strong> sent immediately on out-of-order arrival; <strong>3 Duplicate ACKs</strong> trigger <code>Fast Retransmit</code> before timeout.</li>
+        <li data-ar-only><strong>Delayed ACK (TCP):</strong> ينتظر المستقبل حتى <strong><code>500 ms</code></strong> لوصول قطعة ثانية بالترتيب فيرسل ACK تراكمي واحد لكليهما.</li>
+        <li data-en-only><strong>Delayed ACK (TCP):</strong> receiver waits up to <strong><code>500 ms</code></strong> for a second in-order segment to send one combined cumulative ACK.</li>
+        <li data-ar-only><strong>Individual ACK (SR):</strong> يؤكد كل قطعة وصلت سليمة لوحدها حتى لو وصلت خارج الترتيب.</li>
+        <li data-en-only><strong>Individual ACK (SR):</strong> acknowledges each valid packet separately, even if out of order.</li>
+      </ul>
+      <div class="bit-box">
+        <div>Given: Window = 5 segments, ISN = 138, MSS = 956 bytes. Segs 2, 3, 4 LOST; Segs 1 &amp; 5 arrive.</div>
+        <div>Seq #s:  138,  138+956=<strong>1094</strong>,  1094+956=<strong>2050</strong>,  2050+956=<strong>3006</strong>,  3006+956=<strong>3962</strong></div>
+        <div>ACK #s:  <strong>1094</strong>,  <strong>x</strong>,  <strong>x</strong>,  <strong>x</strong>,  <strong>1094</strong>  (Seg 5 sees gap at 1094 → sends Duplicate ACK = 1094!)</div>
+      </div>
+    </div>
+
+    <!-- 2D EVEN PARITY 3x5 MATRIX + CRC WORKED EXAMPLE -->
+    <div class="split-grid" style="margin-block-end:16px;">
+      <div class="sub-card">
+        <h3><span class="bomb-num">2D</span><span data-ar-only>مصفوفة <bdi dir="ltr">2D Even Parity</bdi> محلولة (<code>3×5</code>)</span><span data-en-only>Worked <code>3×5</code> 2D Even Parity Matrix</span></h3>
+        <div class="table-scroll">
+          <table class="data-table" style="text-align:center;font-family:var(--font-mono);direction:ltr;">
+            <thead><tr><th>Row</th><th>c0</th><th>c1</th><th>c2</th><th>c3</th><th>c4</th><th>Row P</th></tr></thead>
+            <tbody>
+              <tr><td>r0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td><strong>1</strong></td></tr>
+              <tr><td>r1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td><strong>1</strong></td></tr>
+              <tr><td>r2</td><td>1</td><td style="background:rgba(226,116,116,0.22);color:var(--err-bright);font-weight:700;">1→0</td><td>1</td><td>1</td><td>0</td><td><strong>0</strong></td></tr>
+              <tr><td><strong>Col P</strong></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>0</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.84rem;color:var(--ink-secondary);margin:8px 0 0;" data-ar-only>الاستقبال: <strong>Row 2</strong> فيها 3 آحاد (فردي) و <strong>Col 1</strong> فيها 1 واحد (فردي) ← التقاطع <strong><code>(Row 2, Col 1)</code></strong> ← نعكس البت من <code>0</code> إلى <code>1</code>!</p>
+        <p style="font-size:0.84rem;color:var(--ink-secondary);margin:8px 0 0;" data-en-only>Received: <strong>Row 2</strong> is odd (3 ones) and <strong>Col 1</strong> is odd (1 one) → intersection <strong><code>(Row 2, Col 1)</code></strong> → flip <code>0 → 1</code>!</p>
+      </div>
+
+      <div class="sub-card">
+        <h3><span class="bomb-num">CRC</span><span data-ar-only>مثال <bdi dir="ltr">CRC</bdi> محلول (<code>G = 1001, D = 10011111</code>)</span><span data-en-only>Worked CRC Example (<code>G = 1001, D = 10011111</code>)</span></h3>
+        <div class="bit-box">
+          <div>G = 1001 (4 bits → r = 4 − 1 = 3 zeros)</div>
+          <div>D = 10011111  →  D·2³ = 10011111<strong>000</strong></div>
+          <div>Quotient = 10001110  |  Remainder R = <strong>110</strong></div>
+          <div>Transmitted &lt;D, R&gt; = <strong>10011111110</strong></div>
+          <div>Receiver check: divide &lt;D, R&gt; by 1001 → <strong>000</strong> (OK!)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIJKSTRA BRIDGE NETWORK (A..Z) FULL 7-STEP TABLE -->
+    <div class="sub-card" style="margin-block-end:16px;">
+      <h3><span class="bomb-num">LS</span><span data-ar-only>جدول <bdi dir="ltr">Dijkstra</bdi> الكامل (شبكة الجسر <code>A → Z</code>)</span><span data-en-only>Full Dijkstra Table (Bridge Network <code>A → Z</code>)</span></h3>
+      <p style="font-size:0.84rem;color:var(--ink-secondary);margin-top:0;">Edges: <code>(A,B)=4, (A,C)=2, (C,E)=3, (C,F)=10, (B,D)=5, (B,E)=1, (E,F)=6, (D,Z)=3, (F,Z)=2</code></p>
+      <div class="table-scroll">
+        <table class="data-table" style="text-align:center;font-family:var(--font-mono);direction:ltr;">
+          <thead>
+            <tr><th>Step</th><th>N'</th><th>D(B),p</th><th>D(C),p</th><th>D(D),p</th><th>D(E),p</th><th>D(F),p</th><th>D(Z),p</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>{A}</td><td>4,A</td><td><strong>2,A</strong></td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+            <tr><td>1</td><td>{A,C}</td><td><strong>4,A</strong></td><td>—</td><td>∞</td><td>5,C</td><td>12,C</td><td>∞</td></tr>
+            <tr><td>2</td><td>{A,C,B}</td><td>—</td><td>—</td><td>9,B</td><td><strong>5,C</strong></td><td>12,C</td><td>∞</td></tr>
+            <tr><td>3</td><td>{A,C,B,E}</td><td>—</td><td>—</td><td><strong>9,B</strong></td><td>—</td><td>11,E</td><td>∞</td></tr>
+            <tr><td>4</td><td>{A,C,B,E,D}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>11,E</strong></td><td>12,D</td></tr>
+            <tr><td>5</td><td>{A,C,B,E,D,F}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>12,D</strong></td></tr>
+            <tr><td>6</td><td>{A,C,B,E,D,F,Z}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.84rem;color:var(--ink-secondary);margin:8px 0 0;"><strong>Forwarding Table at A:</strong> <code>B→(A,B) [4]</code> · <code>C→(A,C) [2]</code> · <code>D→(A,B) [9]</code> · <code>E→(A,C) [5]</code> · <code>F→(A,C) [11]</code> · <code>Z→(A,B) [12]</code></p>
+    </div>
+
+    <!-- BELLMAN-FORD DV + COUNT-TO-INFINITY -->
+    <div class="sub-card">
+      <h3><span class="bomb-num">DV</span><span data-ar-only>مثال <bdi dir="ltr">Bellman-Ford</bdi> و <bdi dir="ltr">Count-to-Infinity</bdi> + <bdi dir="ltr">Poisoned Reverse</bdi></span><span data-en-only>Bellman-Ford DV, Count-to-Infinity &amp; Poisoned Reverse</span></h3>
+      <ul>
+        <li data-ar-only><strong>معادلة Bellman-Ford:</strong> <code>D_x(y) = min_v { c(x,v) + D_v(y) }</code>.</li>
+        <li data-en-only><strong>Bellman-Ford Equation:</strong> <code>D_x(y) = min_v { c(x,v) + D_v(y) }</code>.</li>
+        <li data-ar-only><strong>الجدول الابتدائي للراوتر A:</strong> إذا <code>c(A,B)=2</code>، <code>c(A,C)=5</code>، و <code>D</code> غير متصل مباشرة: <code>(A,A,0) | (B,B,2) | (C,C,5) | (D,—,∞)</code>.</li>
+        <li data-en-only><strong>Initial DV at A:</strong> <code>c(A,B)=2</code>, <code>c(A,C)=5</code>, <code>D</code> unreachable: <code>(A,A,0) | (B,B,2) | (C,C,5) | (D,—,∞)</code>.</li>
+        <li data-ar-only><strong>حساب <code>D_b(d)</code> و Count-to-Infinity:</strong> مع <code>c(b,a)=4, c(b,c)=1, D_c(d)=2</code> ← <code>D_b(d) = min{4+∞, 1+2} = 3</code> عبر <code>c</code>. لو انقطعت الوصلة <code>(c,d)</code>: يرى <code>c</code> أن <code>b</code> يعلن تكلفة <code>3</code> فيحدّث <code>D_c(d)=1+3=4</code>، ثم يحدّث <code>b</code> إلى <code>D_b(d)=1+4=5</code> ← حلقة لا نهائية! <strong>الحل:</strong> <strong><code>Poisoned Reverse</code></strong> (بما أن <code>b</code> يصل لـ <code>d</code> عبر <code>c</code>، يرسل <code>b</code> قيمة <code>D_b(d)=∞</code> إلى <code>c</code>).</li>
+        <li data-en-only><strong><code>D_b(d)</code> &amp; Count-to-Infinity:</strong> Given <code>c(b,a)=4, c(b,c)=1, D_c(d)=2</code> → <code>D_b(d) = min{4+∞, 1+2} = 3</code> via <code>c</code>. When <code>(c,d)</code> fails: <code>c</code> sees <code>b</code> advertising 3 → updates <code>D_c(d)=4</code> → <code>b</code> updates <code>D_b(d)=5</code> → routing loop! <strong>Fix:</strong> <strong><code>Poisoned Reverse</code></strong> (since <code>b</code> routes to <code>d</code> via <code>c</code>, <code>b</code> advertises <code>D_b(d)=∞</code> back to <code>c</code>).</li>
+      </ul>
     </div>
   </section>
 </main>
